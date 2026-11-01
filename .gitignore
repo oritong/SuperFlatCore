@@ -23,3 +23,18 @@ crash-reports/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local wiki draft
+WIKI_zh-CN.md
+
+# Local dependency artifacts
+/local_maven/
+
+# Local bytecode inspection output
+/*-javap.txt
+/ldslot.txt
+/ppw.txt
+/ppw-decompiled.txt
+/simple.txt
+/simple-decompiled.txt
+/slot.txt
