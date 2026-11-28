@@ -105,6 +105,7 @@
   ],
   "client": [
     "client.GTModelUtilsMixin",
+    "client.ExtendedAEPlusJeiRuntimeProxyMixin",
     "client.RecountItemDecorationsMixin",
     "client.ContainerEventHandlerMouseClickedMixin",
     "client.CreateWorldScreenMixin",
