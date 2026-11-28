@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.4.40`
+Current version: `1.4.41`
 
 ## Features
 
@@ -48,6 +48,8 @@ Current version: `1.4.40`
 
 ### Mod integrations
 
+- **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
+- **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
 - **ME Beam Former:** Extends the straight-line connection range of both the block and cable part from 32 to 128 blocks. Omni beam bindings allow up to 128 blocks on each axis. Straight-beam facing and obstruction checks and wireless energy tower limits retain their original behavior.
 - **AE2 Crafting Co-Processing Unit:** Sneak-right-click disassembly returns `kubejs:general_circuit_ev` instead of an Engineering Processor, retaining the Crafting Unit and original return quantities.
 - **Tinkers' Construct:** Completes the server's melting and casting recipes after KubeJS finishes loading, before clients receive them. Material temperatures are set when recipes are constructed, including part recipes; loaded recipe objects and their display caches are no longer rewritten afterward.
