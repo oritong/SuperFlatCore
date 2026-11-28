@@ -36,6 +36,9 @@ public final class SFItems {
     public static final DeferredRegister<CreativeModeTab> DONT_TOUCH_ME_TABS = DeferredRegister.create(
             Registries.CREATIVE_MODE_TAB, DONT_TOUCH_ME_MODID);
 
+    public static final RegistryObject<Item> INFINITE_PROGRAMMED_CIRCUIT_CELL = ITEMS.register(
+            "infinite_programmed_circuit_cell", () -> new Item(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<ComponentItem> SUPER_INFINITE_WATER_COVER = ITEMS.register(
             "super_infinite_water_cover",
             () -> {
@@ -83,6 +86,7 @@ public final class SFItems {
                     .build());
 
     private static final List<RegistryObject<? extends Item>> CREATIVE_TAB_ITEMS = List.of(
+            INFINITE_PROGRAMMED_CIRCUIT_CELL,
             SUPER_INFINITE_WATER_COVER,
             BASIC_AIR_INTAKE_COVER,
             ADVANCED_AIR_INTAKE_COVER,

@@ -104,6 +104,7 @@
     "botania.TerrestrialAgglomerationPlateBlockEntityMixin"
   ],
   "client": [
+    "client.GTModelUtilsMixin",
     "client.RecountItemDecorationsMixin",
     "client.ContainerEventHandlerMouseClickedMixin",
     "client.CreateWorldScreenMixin",
