@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.4.39-hotfix1`
+Current version: `1.4.40`
 
 ## Features
 
@@ -48,6 +48,7 @@ Current version: `1.4.39-hotfix1`
 
 ### Mod integrations
 
+- **ME Beam Former:** Extends the straight-line connection range of both the block and cable part from 32 to 128 blocks. Omni beam bindings allow up to 128 blocks on each axis. Straight-beam facing and obstruction checks and wireless energy tower limits retain their original behavior.
 - **AE2 Crafting Co-Processing Unit:** Sneak-right-click disassembly returns `kubejs:general_circuit_ev` instead of an Engineering Processor, retaining the Crafting Unit and original return quantities.
 - **Tinkers' Construct:** Completes the server's melting and casting recipes after KubeJS finishes loading, before clients receive them. Material temperatures are set when recipes are constructed, including part recipes; loaded recipe objects and their display caches are no longer rewritten afterward.
 - **Pack recipe restrictions:** Removes all three Iron Furnaces generator categories (`ironfurnaces:generator_regular`, `generator_blasting`, and `generator_smoking`), including dynamically generated fuel/food entries; IFEU dragon/dragon-star generator, infuser, and structure-information categories; Industrial Foregoing biofuel recipes; selected Mekanism processing categories; and Tinkers' Construct modifiers, tool building, and modifier worktable recipes from EMI. Corresponding registered processing recipes are removed on reload and synchronization. Industrial Foregoing machine-output displays retain only meat, pink slime, and dry rubber. Mekanism fission reactors no longer check or form their multiblock structure, and nutritional liquifiers no longer generate food recipes.
@@ -100,7 +101,7 @@ SFC is a modpack core mod and is not intended to run without its companion mods.
 
 - **Platform:** Minecraft `1.20.1`, Forge `47+`
 - **GregTech:** GTCEu (`gtceu`) `7.5.3+`, GTMThings (`gtmthings`), GTNN (`gtnn`) `1.3.9+`, GTM QOL (`gtmqol`)
-- **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
+- **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), ME Beam Former `1.3.0+`, Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
 - **Magic and resources:** Botania, Ars Nouveau, Occultism `1.158.0+`, Embers `1.4.7+`, Technical Flowers `1.3.1+`, MoreBurners `1.20.1-0.3.5+`, AtomicEmbersDecayed, EzUnclear, RainRot
 - **Other integrations:** Minopp, ME Requester, GTMQOL, Time in a Bottle `4.0.4+`, Curios `5.14.1+`, Jade `11.13.1+`, Beyond Dimensions `0.4.17+`, Super Factory Manager
 - **Client-side required mods:** Cable Facades `2.1.3+`, JEI, EMI `1.1.24+`, Tinkers' Construct, Mantle, Reliable Recount (`o123456789`) `1.0.3+`
