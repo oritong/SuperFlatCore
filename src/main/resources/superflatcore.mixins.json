@@ -75,6 +75,8 @@
     "AE2BasicCellInventoryMixin",
     "AE2CreativeCellInventoryMixin",
     "AE2CraftingBlockItemMixin",
+    "MEBeamFormerRangeMixin",
+    "MEBeamFormerBindingRangeMixin",
     "RadioactiveFluidHatchBlockMixin",
     "AE2InterfaceLogicMixin",
     "AE2PatternProviderLogicMixin",
