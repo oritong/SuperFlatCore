@@ -27,6 +27,8 @@
     "GTMachinesMixin",
     "GTRecipeTypesMixin",
     "WorkableTieredMachineMixin",
+    "SimpleTieredMachineCircuitMixin",
+    "ItemBusCircuitMixin",
     "SimpleGeneratorMachineMixin",
     "SmallGeneratorEnergyOutputMixin",
     "EUToFEBufferedOutputMixin",
