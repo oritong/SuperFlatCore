@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.4.42`
+Current version: `1.4.43`
 
 ## Features
 
@@ -48,6 +48,7 @@ Current version: `1.4.42`
 
 ### Mod integrations
 
+- **GT ore crushing:** Triples crushed-ore outputs in GTCEu's generated ore-block and raw-ore hammering and macerating recipes, retaining existing material and ore-variant multipliers. Gem outputs, byproducts, smelting, processing time, energy cost and later processing stages retain their original values.
 - **EMI pattern encoding:** Adapts ExtendedAE Plus's ingredient-priority bookmarks to EMI's JEMI overlay. Recipe filling reads EMI favorites in order, retaining item and fluid NBT, instead of failing on a cast to JEI's internal bookmark overlay.
 - **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
 - **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
