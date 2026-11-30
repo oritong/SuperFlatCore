@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTMachines;
+import com.hepdd.gtmthings.data.CustomMachines;
 import com.oritong.superflatcore.machine.SteelComponentAssemblyLineMachine;
 import com.oritong.superflatcore.recipe.SFComponentRecipeTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -46,7 +47,8 @@ public final class SFComponentMachines {
                     .where('E', blocks(GTBlocks.CASING_STEEL_SOLID.get()))
                     .where('I', abilities(PartAbility.EXPORT_ITEMS).setExactLimit(1).setPreviewCount(1))
                     .where('B', abilities(PartAbility.IMPORT_FLUIDS_1X).setExactLimit(1).setPreviewCount(1)
-                            .or(machines(GTMachines.ITEM_IMPORT_BUS[GTValues.ULV])
+                            .or(machines(GTMachines.ITEM_IMPORT_BUS[GTValues.ULV],
+                                    CustomMachines.HUGE_ITEM_IMPORT_BUS[GTValues.ULV])
                                     .setExactLimit(9).setPreviewCount(9)))
                     .where('D', blocks(GTBlocks.CASING_STEEL_GEARBOX.get()))
                     .where('H', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))

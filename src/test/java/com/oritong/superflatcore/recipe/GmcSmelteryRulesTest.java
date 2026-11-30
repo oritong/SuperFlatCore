@@ -12,7 +12,7 @@ public final class GmcSmelteryRulesTest {
                  "result":{"fluid":"gtceu:rose_gold","amount":144},"temperature":550,"time":52}
                 """);
         adjust(roseGold);
-        require(roseGold.get("temperature").getAsInt() == 500, "Rose gold must melt at 500 C");
+        require(roseGold.get("temperature").getAsInt() == 550, "Native rose gold temperature changed");
         require(roseGold.getAsJsonObject("result").get("amount").getAsInt() == 144, "Melting amount changed");
         require(roseGold.get("time").getAsInt() == 52, "Existing melting time changed");
         String normalized = roseGold.toString();
@@ -23,18 +23,20 @@ public final class GmcSmelteryRulesTest {
                 {"type":"tconstruct:damagable_melting","result":{"fluid":"gtceu:steel","amount":432},"temperature":1200}
                 """);
         adjust(steel);
-        require(steel.get("temperature").getAsInt() == 950, "Steel must melt at 950 C");
+        require(steel.get("temperature").getAsInt() == 1200, "Existing steel recipe temperature changed");
 
         JsonObject parts = json("""
-                {"type":"tconstruct:material_melting","result":{"fluid":"gtceu:rose_gold","amount":144},"temperature":550}
+                {"type":"tconstruct:material_melting","input":"tconstruct:rose_gold",
+                 "result":{"fluid":"gtceu:rose_gold","amount":144},"temperature":550}
                 """);
         adjust(parts);
-        require(parts.get("temperature").getAsInt() == 500, "Rose gold tool-part override was missed");
+        require(parts.get("temperature").getAsInt() == 550, "Native rose gold tool-part temperature changed");
         JsonObject material = json("""
-                {"type":"tconstruct:material_fluid","fluid":{"tag":"forge:steel","amount":144},"temperature":1200}
+                {"type":"tconstruct:material_fluid","output":"tconstruct:steel",
+                 "fluid":{"tag":"forge:steel","amount":144},"temperature":1200}
                 """);
         adjust(material);
-        require(material.get("temperature").getAsInt() == 950, "Tagged steel material-fluid recipe was missed");
+        require(material.get("temperature").getAsInt() == 1200, "Native tagged steel material-fluid temperature changed");
 
         JsonObject conditional = json("""
                 {"type":"forge:conditional","recipes":[{"conditions":[],"recipe":
@@ -42,23 +44,52 @@ public final class GmcSmelteryRulesTest {
                 """);
         adjust(conditional);
         require(conditional.getAsJsonArray("recipes").get(0).getAsJsonObject().getAsJsonObject("recipe")
-                .get("temperature").getAsInt() == 500, "Conditional melting was missed");
+                .get("temperature").getAsInt() == 550, "Native conditional melting temperature changed");
 
-        // The final recipe-object pass uses this same policy, without relying on a JSON loading hook.
-        require(GmcSmelteryRules.temperature("rose_gold", false) == 500, "Direct rose gold part policy is incorrect");
-        require(GmcSmelteryRules.temperature("steel", true) == 950, "Direct steel part policy is incorrect");
-        require(GmcSmelteryRules.temperature("bronze", false) == 998, "Normal non-blast policy changed");
-        require(GmcSmelteryRules.temperature("aluminium", true) == 1500, "Normal blast policy changed");
+        // Supplementary GT item forms must use native Tinkers temperatures where a counterpart exists.
+        require(GmcSmelteryRules.temperature("rose_gold", false, 550) == 550, "Native rose gold default changed");
+        require(GmcSmelteryRules.temperature("steel", true, 950) == 950, "Native steel default changed");
+        require(GmcSmelteryRules.temperature("bronze", false, 700) == 700, "Native bronze default changed");
+        require(GmcSmelteryRules.temperature("aluminium", true, 425) == 425, "Native aluminum default changed");
+        require(GmcSmelteryRules.temperature("soldering_alloy", false, -1) == 998, "GT-only non-blast policy changed");
+        require(GmcSmelteryRules.temperature("titanium", true, -1) == 1500, "GT-only blast policy changed");
         JsonObject steelPart = json("""
                 {"type":"tconstruct:material_melting","result":{"fluid":"gtceu:steel","amount":144},"temperature":1200}
                 """);
         adjust(steelPart);
-        require(steelPart.get("temperature").getAsInt() == 950, "Steel tool-part override was missed");
+        require(steelPart.get("temperature").getAsInt() == 1200, "Steel tool-part recipe temperature changed");
         JsonObject wroughtIronPart = json("""
                 {"type":"tconstruct:material_melting","result":{"fluid":"gtceu:wrought_iron","amount":144},"temperature":998}
                 """);
         adjust(wroughtIronPart);
         require(wroughtIronPart.get("temperature").getAsInt() == 800, "Wrought iron tool-part override was missed");
+
+        JsonObject conditionalWroughtIron = json("""
+                {"type":"forge:conditional","recipes":[{"conditions":[],"recipe":
+                  {"type":"tconstruct:melting","result":{"fluid":"gtceu:wrought_iron","amount":144},"temperature":998}}]}
+                """);
+        adjust(conditionalWroughtIron);
+        require(conditionalWroughtIron.getAsJsonArray("recipes").get(0).getAsJsonObject().getAsJsonObject("recipe")
+                .get("temperature").getAsInt() == 800, "GT-only conditional melting was missed");
+
+        // Namespace protection must work even when a native composite uses an unrelated GT fluid.
+        for (String materialId : new String[]{"tconstruct:iron", "tconstruct:copper", "tconstruct:cobalt",
+                "tconstruct:rose_gold", "tconstruct:steel", "tconstruct:iron#oxidized", "tconstruct:whitestone"}) {
+            for (String type : new String[]{"material_melting", "material_fluid"}) {
+                JsonObject nativePart = json("{\"type\":\"tconstruct:" + type + "\",\""
+                        + (type.equals("material_melting") ? "input" : "output") + "\":\"" + materialId
+                        + "\",\"result\":{\"fluid\":\"gtceu:tin\"},\"fluid\":{\"tag\":\"forge:tin\"},\"temperature\":731}");
+                String before = nativePart.toString();
+                GmcSmelteryRules.adjustTemperature(nativePart, fluid -> 1500);
+                require(before.equals(nativePart.toString()), "Native material changed through a GT fluid: " + materialId);
+            }
+        }
+        JsonObject gtPart = json("""
+                {"type":"tconstruct:material_melting","input":"gm_construct:titanium",
+                 "result":{"fluid":"gtceu:titanium"},"temperature":2100}
+                """);
+        GmcSmelteryRules.adjustTemperature(gtPart, fluid -> 1500);
+        require(gtPart.get("temperature").getAsInt() == 1500, "GT-only material namespace was excluded");
 
         JsonObject blazeFuel = json("""
                 {"type":"tconstruct:melting_fuel","duration":150,"fluid":{"amount":50,"fluid":"tconstruct:blazing_blood"},
@@ -134,17 +165,17 @@ public final class GmcSmelteryRulesTest {
                 "GregTech's own blast furnace recipe was blocked");
         require(!blocked(json("{\"type\":\"tconstruct:casting_table\",\"fluid\":{\"fluid\":\"gtceu:tungsten_steel\"}}")),
                 "A casting recipe was incorrectly blocked");
-        System.out.println("Passed GMC material temperatures, melting gates, GT blaze fuel replacement and non-serializable empty fuel regression checks.");
+        System.out.println("Passed native Tinkers temperature preservation, GT-only temperatures, melting gates, GT blaze fuel replacement and non-serializable empty fuel regression checks.");
     }
 
     private static void adjust(JsonObject recipe) {
         GmcSmelteryRules.adjustTemperature(recipe, fluid -> {
             if (!fluid.isJsonObject()) return -1;
             JsonObject object = fluid.getAsJsonObject();
-            if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:rose_gold")) return GmcSmelteryRules.temperature("rose_gold", false);
-            if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:wrought_iron")) return GmcSmelteryRules.temperature("wrought_iron", false);
+            if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:rose_gold")) return GmcSmelteryRules.temperatureOverride("rose_gold", false, 550);
+            if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:wrought_iron")) return GmcSmelteryRules.temperatureOverride("wrought_iron", false, -1);
             if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:steel")
-                    || GmcSmelteryRules.string(object, "tag").equals("forge:steel")) return GmcSmelteryRules.temperature("steel", true);
+                    || GmcSmelteryRules.string(object, "tag").equals("forge:steel")) return GmcSmelteryRules.temperatureOverride("steel", true, 950);
             return -1;
         });
     }

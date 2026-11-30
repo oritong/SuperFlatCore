@@ -80,25 +80,39 @@ public final class GmcSmelteryRecipes {
         if (!fluidId.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(fluidId);
             Material material = id == null ? null : materials().get(BuiltInRegistries.FLUID.get(id));
-            return material == null ? -1 : temperature(material);
+            return material == null ? -1 : temperatureOverride(material);
         }
         // Material-fluid recipes use tags, which are not bound yet during an initial reload.
         String tag = GmcSmelteryRules.string(object, "tag");
         if (!tag.isEmpty()) {
             for (Material material : materials().values()) {
-                if (material.getFluidTag().location().toString().equals(tag)) return temperature(material);
+                if (material.getFluidTag().location().toString().equals(tag)) return temperatureOverride(material);
             }
         }
         return -1;
     }
 
     private static int temperature(Material material) {
-        return GmcSmelteryRules.temperature(material.getName(), material.hasProperty(PropertyKey.BLAST));
+        return GmcSmelteryRules.temperature(material.getName(), material.hasProperty(PropertyKey.BLAST),
+                nativeTemperature(material));
+    }
+
+    private static int temperatureOverride(Material material) {
+        return GmcSmelteryRules.temperatureOverride(material.getName(), material.hasProperty(PropertyKey.BLAST),
+                nativeTemperature(material));
+    }
+
+    private static int nativeTemperature(Material material) {
+        // GT uses the British spelling, while Tinkers' Construct registers molten_aluminum.
+        String name = material.getName().equals("aluminium") ? "aluminum" : material.getName();
+        Fluid fluid = BuiltInRegistries.FLUID.get(new ResourceLocation("tconstruct", "molten_" + name));
+        return fluid == Fluids.EMPTY ? -1 : fluid.getFluidType().getTemperature() - 300;
     }
 
     public static int meltingTemperature(Fluid fluid, int original) {
         Material material = materials().get(fluid);
-        return material == null ? original : temperature(material);
+        int temperature = material == null ? -1 : temperatureOverride(material);
+        return temperature < 0 ? original : temperature;
     }
 
     public static int materialFluidTemperature(FluidIngredient fluid, int original) {

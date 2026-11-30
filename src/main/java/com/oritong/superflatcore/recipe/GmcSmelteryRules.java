@@ -18,13 +18,18 @@ public final class GmcSmelteryRules {
         return needsBlastFurnace ? BLAST_TEMPERATURE : NON_BLAST_TEMPERATURE;
     }
 
-    public static int temperature(String materialName, boolean needsBlastFurnace) {
-        return switch (materialName) {
-            case "rose_gold" -> 500;
-            case "steel" -> 950;
-            case "wrought_iron" -> 800;
-            default -> temperature(needsBlastFurnace);
-        };
+    public static int temperature(String materialName, boolean needsBlastFurnace, int nativeTemperature) {
+        if (nativeTemperature >= 0) return nativeTemperature;
+        return materialName.equals("wrought_iron") ? 800 : temperature(needsBlastFurnace);
+    }
+
+    /** A negative result leaves the existing recipe temperature untouched. */
+    public static int temperatureOverride(String materialName, boolean needsBlastFurnace, int nativeTemperature) {
+        return nativeTemperature >= 0 ? -1 : temperature(materialName, needsBlastFurnace, nativeTemperature);
+    }
+
+    public static boolean isNativeTinkerMaterial(String materialId) {
+        return materialId.startsWith("tconstruct:");
     }
 
     public static boolean canMelt(boolean needsBlastFurnace, long blastEUt) {
@@ -83,7 +88,11 @@ public final class GmcSmelteryRules {
 
     public static void adjustTemperature(JsonObject recipe, ToIntFunction<JsonElement> fluidTemperature) {
         String type = string(recipe, "type");
-        if (recipe.has("temperature") && (isMelting(recipe)
+        boolean nativeMaterial = (type.equals("tconstruct:material_melting")
+                && isNativeTinkerMaterial(string(recipe, "input")))
+                || (type.equals("tconstruct:material_fluid")
+                && isNativeTinkerMaterial(string(recipe, "output")));
+        if (!nativeMaterial && recipe.has("temperature") && (isMelting(recipe)
                 || type.equals("tconstruct:material_fluid"))) {
             JsonElement fluid = recipe.get(type.equals("tconstruct:material_fluid") ? "fluid" : "result");
             int temperature = fluid == null ? -1 : fluidTemperature.applyAsInt(fluid);
