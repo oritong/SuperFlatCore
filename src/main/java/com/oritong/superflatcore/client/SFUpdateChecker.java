@@ -134,10 +134,11 @@ public final class SFUpdateChecker {
                 .withColor(ChatFormatting.AQUA)
                 .withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, manifest.downloadUrl())));
-        player.sendSystemMessage(Component.literal("——————————————"));
-        player.sendSystemMessage(Component.literal("当前最新版本为：" + manifest.latestVersion()));
-        player.sendSystemMessage(Component.literal("点击该").append(link).append("以下载最新版本！"));
-        player.sendSystemMessage(Component.literal("——————————————"));
+        player.sendSystemMessage(Component.literal("————————————————"));
+        player.sendSystemMessage(Component.literal("您当前的整合包版本为：" + CURRENT_PACK_VERSION));
+        player.sendSystemMessage(Component.literal("目前最新整合包版本为：" + manifest.latestVersion()));
+        player.sendSystemMessage(Component.literal("您可以点击该").append(link).append("下载正式版或在QQ群获取最新测试版"));
+        player.sendSystemMessage(Component.literal("————————————————"));
     }
 
     private static boolean isHttpsUrl(String value) {
