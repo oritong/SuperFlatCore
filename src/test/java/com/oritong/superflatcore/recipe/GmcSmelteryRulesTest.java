@@ -50,7 +50,8 @@ public final class GmcSmelteryRulesTest {
         require(GmcSmelteryRules.temperature("rose_gold", false, 550) == 550, "Native rose gold default changed");
         require(GmcSmelteryRules.temperature("steel", true, 950) == 950, "Native steel default changed");
         require(GmcSmelteryRules.temperature("bronze", false, 700) == 700, "Native bronze default changed");
-        require(GmcSmelteryRules.temperature("aluminium", true, 425) == 425, "Native aluminum default changed");
+        require(GmcSmelteryRules.temperature("aluminium", true, 425) == 1250, "Aluminum must use 1250 C");
+        require(GmcSmelteryRules.temperatureOverride("aluminium", true, 425) == 1250, "Aluminum override was suppressed by its native temperature");
         require(GmcSmelteryRules.temperature("soldering_alloy", false, -1) == 998, "GT-only non-blast policy changed");
         require(GmcSmelteryRules.temperature("titanium", true, -1) == 1500, "GT-only blast policy changed");
         JsonObject steelPart = json("""
@@ -90,6 +91,26 @@ public final class GmcSmelteryRulesTest {
                 """);
         GmcSmelteryRules.adjustTemperature(gtPart, fluid -> 1500);
         require(gtPart.get("temperature").getAsInt() == 1500, "GT-only material namespace was excluded");
+
+        for (String alias : new String[]{"aluminium", "aluminum", "gtceu:aluminium", "gtceu:aluminum",
+                "tconstruct:aluminum", "tconstruct:aluminum#test", "tconstruct:molten_aluminum",
+                "tconstruct:flowing_molten_aluminum", "forge:aluminium", "forge:aluminum",
+                "forge:molten_aluminum", "forge:molten_aluminium"}) {
+            require(GmcSmelteryRules.specifiedTemperature(alias) == 1250, "Aluminum alias was missed: " + alias);
+        }
+        require(GmcSmelteryRules.specifiedTemperature("gtceu:aluminium_bronze") == -1, "An aluminum alloy was overridden");
+        for (String type : new String[]{"melting", "ore_melting", "damagable_melting", "material_melting", "material_fluid"}) {
+            for (String fluid : new String[]{"{\"fluid\":\"gtceu:aluminium\",\"amount\":144}",
+                    "{\"fluid\":\"tconstruct:molten_aluminum\",\"amount\":144}",
+                    "{\"tag\":\"forge:molten_aluminum\",\"amount\":144}"}) {
+                JsonObject aluminum = json("{\"type\":\"tconstruct:" + type + "\",\"input\":\"tconstruct:aluminum\","
+                        + "\"output\":\"tconstruct:aluminum\",\"result\":" + fluid + ",\"fluid\":" + fluid
+                        + ",\"temperature\":425,\"time\":52}");
+                adjust(aluminum);
+                require(aluminum.get("temperature").getAsInt() == 1250, "Aluminum override was missed for " + type);
+                require(aluminum.get("time").getAsInt() == 52, "Aluminum recipe time changed");
+            }
+        }
 
         JsonObject blazeFuel = json("""
                 {"type":"tconstruct:melting_fuel","duration":150,"fluid":{"amount":50,"fluid":"tconstruct:blazing_blood"},
@@ -172,6 +193,9 @@ public final class GmcSmelteryRulesTest {
         GmcSmelteryRules.adjustTemperature(recipe, fluid -> {
             if (!fluid.isJsonObject()) return -1;
             JsonObject object = fluid.getAsJsonObject();
+            int specified = GmcSmelteryRules.specifiedTemperature(GmcSmelteryRules.string(object, "fluid"));
+            if (specified < 0) specified = GmcSmelteryRules.specifiedTemperature(GmcSmelteryRules.string(object, "tag"));
+            if (specified >= 0) return specified;
             if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:rose_gold")) return GmcSmelteryRules.temperatureOverride("rose_gold", false, 550);
             if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:wrought_iron")) return GmcSmelteryRules.temperatureOverride("wrought_iron", false, -1);
             if (GmcSmelteryRules.string(object, "fluid").equals("gtceu:steel")

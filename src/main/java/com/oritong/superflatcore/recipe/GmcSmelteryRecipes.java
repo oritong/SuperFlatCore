@@ -78,6 +78,8 @@ public final class GmcSmelteryRecipes {
         JsonObject object = json.getAsJsonObject();
         String fluidId = GmcSmelteryRules.string(object, "fluid");
         if (!fluidId.isEmpty()) {
+            int specified = GmcSmelteryRules.specifiedTemperature(fluidId);
+            if (specified >= 0) return specified;
             ResourceLocation id = ResourceLocation.tryParse(fluidId);
             Material material = id == null ? null : materials().get(BuiltInRegistries.FLUID.get(id));
             return material == null ? -1 : temperatureOverride(material);
@@ -85,6 +87,8 @@ public final class GmcSmelteryRecipes {
         // Material-fluid recipes use tags, which are not bound yet during an initial reload.
         String tag = GmcSmelteryRules.string(object, "tag");
         if (!tag.isEmpty()) {
+            int specified = GmcSmelteryRules.specifiedTemperature(tag);
+            if (specified >= 0) return specified;
             for (Material material : materials().values()) {
                 if (material.getFluidTag().location().toString().equals(tag)) return temperatureOverride(material);
             }
@@ -110,6 +114,8 @@ public final class GmcSmelteryRecipes {
     }
 
     public static int meltingTemperature(Fluid fluid, int original) {
+        int specified = GmcSmelteryRules.specifiedTemperature(BuiltInRegistries.FLUID.getKey(fluid).toString());
+        if (specified >= 0) return specified;
         Material material = materials().get(fluid);
         int temperature = material == null ? -1 : temperatureOverride(material);
         return temperature < 0 ? original : temperature;

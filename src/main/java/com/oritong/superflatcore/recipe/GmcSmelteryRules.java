@@ -11,6 +11,7 @@ import java.util.function.Function;
 public final class GmcSmelteryRules {
     public static final int NON_BLAST_TEMPERATURE = 998;
     public static final int BLAST_TEMPERATURE = 1500;
+    public static final int ALUMINIUM_TEMPERATURE = 1250;
 
     private GmcSmelteryRules() {}
 
@@ -19,13 +20,27 @@ public final class GmcSmelteryRules {
     }
 
     public static int temperature(String materialName, boolean needsBlastFurnace, int nativeTemperature) {
+        int specified = specifiedTemperature(materialName);
+        if (specified >= 0) return specified;
         if (nativeTemperature >= 0) return nativeTemperature;
         return materialName.equals("wrought_iron") ? 800 : temperature(needsBlastFurnace);
     }
 
     /** A negative result leaves the existing recipe temperature untouched. */
     public static int temperatureOverride(String materialName, boolean needsBlastFurnace, int nativeTemperature) {
+        int specified = specifiedTemperature(materialName);
+        if (specified >= 0) return specified;
         return nativeTemperature >= 0 ? -1 : temperature(materialName, needsBlastFurnace, nativeTemperature);
+    }
+
+    /** Accepts GT/Tinkers material IDs and their fluid or tag names, including both aluminum spellings. */
+    public static int specifiedTemperature(String materialId) {
+        String name = materialId.substring(materialId.indexOf(':') + 1);
+        int variant = name.indexOf('#');
+        if (variant >= 0) name = name.substring(0, variant);
+        if (name.startsWith("flowing_")) name = name.substring("flowing_".length());
+        if (name.startsWith("molten_")) name = name.substring("molten_".length());
+        return name.equals("aluminium") || name.equals("aluminum") ? ALUMINIUM_TEMPERATURE : -1;
     }
 
     public static boolean isNativeTinkerMaterial(String materialId) {
@@ -88,14 +103,13 @@ public final class GmcSmelteryRules {
 
     public static void adjustTemperature(JsonObject recipe, ToIntFunction<JsonElement> fluidTemperature) {
         String type = string(recipe, "type");
-        boolean nativeMaterial = (type.equals("tconstruct:material_melting")
-                && isNativeTinkerMaterial(string(recipe, "input")))
-                || (type.equals("tconstruct:material_fluid")
-                && isNativeTinkerMaterial(string(recipe, "output")));
-        if (!nativeMaterial && recipe.has("temperature") && (isMelting(recipe)
+        String materialId = type.equals("tconstruct:material_melting") ? string(recipe, "input")
+                : type.equals("tconstruct:material_fluid") ? string(recipe, "output") : "";
+        int specified = specifiedTemperature(materialId);
+        if ((specified >= 0 || !isNativeTinkerMaterial(materialId)) && recipe.has("temperature") && (isMelting(recipe)
                 || type.equals("tconstruct:material_fluid"))) {
             JsonElement fluid = recipe.get(type.equals("tconstruct:material_fluid") ? "fluid" : "result");
-            int temperature = fluid == null ? -1 : fluidTemperature.applyAsInt(fluid);
+            int temperature = specified >= 0 ? specified : fluid == null ? -1 : fluidTemperature.applyAsInt(fluid);
             if (temperature >= 0) {
                 recipe.addProperty("temperature", temperature);
             }
