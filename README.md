@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.4.45`
+Current version: `1.5.0`
 
 ## Features
 
@@ -91,6 +91,7 @@ Common configuration file: `config/superflatcore-common.toml`.
 | `windGeneratorBaseProduction` | 60 EU/t | Wind Generator base output |
 | `windGeneratorActiveRotorWear` | 6 per second | Rotor durability loss while generating |
 | `windGeneratorFullRotorWear` | 2 per second | Rotor durability loss while the energy buffer is full and wind conditions are met |
+| `intSizedMEInterface` | `true` | **int大小的ME接口：** sets AE ME interface item capacity to 2,147,483,647; disable it to restore AE2's default stack-size limit. Changes apply when the config reloads; restart is not required. |
 
 ## Build
 
