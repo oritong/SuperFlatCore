@@ -19,6 +19,10 @@ public final class SFConfig {
             .comment("Wind rotor durability lost per second while the energy buffer is full.")
             .defineInRange("windGeneratorFullRotorWear", 2, 0, 32_768);
 
+    public static final ForgeConfigSpec.BooleanValue INT_SIZED_ME_INTERFACE = BUILDER
+            .comment("int大小的ME接口。启用后，物品容量上限为 2,147,483,647；关闭后恢复 AE2 原版的最大物品堆叠数量。保存配置后立即生效，无需重启。")
+            .define("intSizedMEInterface", true);
+
     private static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private SFConfig() {}
