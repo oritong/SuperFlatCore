@@ -1,6 +1,7 @@
 package com.oritong.superflatcore.mixin;
 
 import com.oritong.superflatcore.recipe.GmcSmelteryRecipes;
+import com.oritong.superflatcore.recipe.GmcSmelteryRules;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +19,7 @@ public abstract class GmcMaterialMeltingRecipeMixin {
     private static int superflatcore$setMaterialTemperature(int temperature, ResourceLocation id,
                                                            MaterialVariantId input, int originalTemperature,
                                                            FluidOutput result, List<FluidOutput> byproducts) {
+        if (GmcSmelteryRules.isNativeTinkerMaterial(input.getId().toString())) return temperature;
         return GmcSmelteryRecipes.meltingTemperature(result.get().getFluid(), temperature);
     }
 }
