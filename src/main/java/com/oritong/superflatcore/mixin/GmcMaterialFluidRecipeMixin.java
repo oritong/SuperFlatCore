@@ -16,6 +16,8 @@ public abstract class GmcMaterialFluidRecipeMixin {
     private static int superflatcore$setCastingMaterialTemperature(int temperature, ResourceLocation id,
                                                                   FluidIngredient fluid, int originalTemperature,
                                                                   MaterialVariantId input, MaterialVariantId output) {
+        int specified = GmcSmelteryRules.specifiedTemperature(output.getId().toString());
+        if (specified >= 0) return specified;
         if (GmcSmelteryRules.isNativeTinkerMaterial(output.getId().toString())) return temperature;
         return GmcSmelteryRecipes.materialFluidTemperature(fluid, temperature);
     }
