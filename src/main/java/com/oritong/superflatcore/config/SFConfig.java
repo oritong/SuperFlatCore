@@ -9,7 +9,7 @@ public final class SFConfig {
 
     public static final ForgeConfigSpec.IntValue WIND_GENERATOR_BASE_PRODUCTION = BUILDER
             .comment("Base wind generator output in EU/t. Changes apply to newly placed generators.")
-            .defineInRange("windGeneratorBaseProduction", 60, 1, 32_768);
+            .defineInRange("windGeneratorBaseProduction", 64, 1, 32_768);
 
     public static final ForgeConfigSpec.IntValue WIND_GENERATOR_ACTIVE_ROTOR_WEAR = BUILDER
             .comment("Wind rotor durability lost per second while generating.")
