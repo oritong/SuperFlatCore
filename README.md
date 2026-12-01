@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.1`
+Current version: `1.5.2`
 
 ## Features
 
@@ -14,7 +14,7 @@ Current version: `1.5.1`
 
 ### Machines and parts
 
-- **Soft mallet immediate stop:** Restores the [legacy GregTech behavior](https://github.com/GregTechCEu/GregTech/blob/52c04cd7bf03e5749a653580c12ef5856cc12e31/src/main/java/gregtech/api/capability/impl/AbstractRecipeLogic.java#L217): striking a running machine immediately pauses its current recipe and per-tick energy/fluid use. Progress and already consumed inputs are retained; striking it again resumes the same batch. The shutdown message reports that work is paused. This change applies to soft mallet interactions.
+- **Soft mallet control:** A normal strike immediately pauses the current recipe and per-tick energy/fluid use, preserving progress and already consumed inputs as in [legacy GregTech](https://github.com/GregTechCEu/GregTech/blob/52c04cd7bf03e5749a653580c12ef5856cc12e31/src/main/java/gregtech/api/capability/impl/AbstractRecipeLogic.java#L217). A sneaking strike lets the current cycle finish before stopping. Striking a paused machine resumes it. Each shutdown mode uses its corresponding pause message.
 - **Angel Block:** Ports AngelBlockRenewed's midair building block. Right-click air to place it 4.5 blocks along the player's view, or place it normally against a block. It breaks instantly and returns to the player's inventory in survival. Includes the original texture under the MIT license; crafting recipes are supplied by the pack. Source: [LaidBackSloth/AngelBlockRenewed](https://github.com/LaidBackSloth/AngelBlockRenewed).
 - GTM's Large Assembling Factory also accepts the pack's `gtceu:ae_assembler` recipe type.
 - GT singleblock steam, gas, and combustion generators, plus GTNN rocket engines and naquadah reactors, produce up to `2 × tier voltage` EU/t and output 2A at their existing voltage. Their existing output tooltip reports this doubled EU/t while retaining the voltage tier. Fuel use scales with generation at the original efficiency.

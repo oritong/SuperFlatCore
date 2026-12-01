@@ -5,6 +5,11 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -15,9 +20,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class SoftMalletInstantStopMixin {
     @Redirect(method = "onSoftMalletClick", at = @At(value = "INVOKE",
             target = "Lcom/gregtechceu/gtceu/api/capability/IControllable;setWorkingEnabled(Z)V"), remap = false)
-    private void superflatcore$stopImmediately(IControllable controllable, boolean workingEnabled) {
+    private void superflatcore$stopImmediately(IControllable controllable, boolean workingEnabled,
+                                              Player player, InteractionHand hand, Direction side,
+                                              BlockHitResult hitResult) {
         controllable.setWorkingEnabled(workingEnabled);
-        if (workingEnabled) {
+        if (workingEnabled || player.isShiftKeyDown()) {
             return;
         }
 
@@ -37,7 +44,8 @@ public abstract class SoftMalletInstantStopMixin {
 
     @ModifyConstant(method = "onSoftMalletClick",
             constant = @Constant(stringValue = "behaviour.soft_hammer.disabled_cycle"), remap = false)
-    private String superflatcore$immediateStopMessage(String original) {
-        return "behaviour.soft_hammer.disabled";
+    private String superflatcore$immediateStopMessage(String original, Player player, InteractionHand hand,
+                                                     Direction side, BlockHitResult hitResult) {
+        return player.isShiftKeyDown() ? original : "behaviour.soft_hammer.disabled";
     }
 }
