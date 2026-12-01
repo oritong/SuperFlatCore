@@ -28,6 +28,7 @@
     "GTMachinesMixin",
     "GTRecipeTypesMixin",
     "WorkableTieredMachineMixin",
+    "SoftMalletInstantStopMixin",
     "SimpleTieredMachineCircuitMixin",
     "ItemBusCircuitMixin",
     "SimpleGeneratorMachineMixin",
