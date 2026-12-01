@@ -1,0 +1,17 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:cobbled_deepslate"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "pickaxe_dig"
+  }
+}

@@ -49,7 +49,13 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
         this.sound = sound;
     }
 
-    public static void register(IEventBus bus) { TYPES.register(bus); SERIALIZERS.register(bus); }
+    public static void register(IEventBus bus) {
+        TYPES.register(bus);
+        SERIALIZERS.register(bus);
+        bus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
+                net.minecraftforge.common.crafting.CraftingHelper.register(
+                        SuperFlatCore.id("tool_action"), ToolActionIngredient.SERIALIZER)));
+    }
     public Ingredient getTool() { return tool; }
     public List<Output> getOutputs() { return outputs; }
     public String getSound() { return sound; }

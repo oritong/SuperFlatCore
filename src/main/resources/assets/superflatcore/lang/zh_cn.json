@@ -357,5 +357,6 @@
     "gtceu.twist_space_technology": "深度化学扭曲仪",
   "block.superflatcore.cutting_board": "砧板",
   "effect.superflatcore.nourishment": "滋养",
-  "recipe.superflatcore.cutting": "砧板加工"
+  "recipe.superflatcore.cutting": "砧板",
+  "superflatcore.jei.chance": "%1$s%% 的概率"
 }

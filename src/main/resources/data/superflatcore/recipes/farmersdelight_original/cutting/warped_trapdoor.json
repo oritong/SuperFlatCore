@@ -1,0 +1,17 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_trapdoor"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:warped_planks"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "axe_dig"
+  }
+}

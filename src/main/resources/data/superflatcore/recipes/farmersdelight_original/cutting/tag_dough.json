@@ -1,0 +1,22 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "tag": "forge:dough"
+    }
+  ],
+  "result": [
+    {
+      "item": "farmersdelight:raw_pasta"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:raw_pasta"
+    }
+  ]
+}

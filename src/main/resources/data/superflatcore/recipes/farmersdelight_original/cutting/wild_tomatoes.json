@@ -1,0 +1,38 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wild_tomatoes"
+    }
+  ],
+  "result": [
+    {
+      "item": "farmersdelight:tomato_seeds"
+    },
+    {
+      "chance": 0.2,
+      "item": "farmersdelight:tomato"
+    },
+    {
+      "chance": 0.1,
+      "item": "minecraft:green_dye"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:tomato"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:tomato_seeds"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:wild_tomatoes"
+    }
+  ]
+}

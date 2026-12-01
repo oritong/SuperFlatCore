@@ -1,0 +1,17 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:cherry_hanging_sign"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:cherry_planks"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "axe_dig"
+  }
+}

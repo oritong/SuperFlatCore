@@ -357,5 +357,6 @@
     "gtceu.twist_space_technology": "Deep Chemical Distorter",
   "block.superflatcore.cutting_board": "Cutting Board",
   "effect.superflatcore.nourishment": "Nourishment",
-  "recipe.superflatcore.cutting": "Cutting"
+  "recipe.superflatcore.cutting": "Cutting Board",
+  "superflatcore.jei.chance": "%1$s%% chance"
 }
