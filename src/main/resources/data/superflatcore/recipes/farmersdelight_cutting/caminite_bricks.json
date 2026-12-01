@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "embers:caminite_bricks"
+    }
+  ],
+  "tool": {
+    "tag": "minecraft:pickaxes"
+  },
+  "result": [
+    {
+      "item": "embers:caminite_brick",
+      "count": 4
+    }
+  ],
+  "sound": "minecraft:block.stone.break",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ]
+}

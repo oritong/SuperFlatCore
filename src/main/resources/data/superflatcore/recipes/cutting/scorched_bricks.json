@@ -1,0 +1,18 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "tconstruct:scorched_bricks"
+    }
+  ],
+  "tool": {
+    "tag": "minecraft:pickaxes"
+  },
+  "result": [
+    {
+      "item": "tconstruct:scorched_brick",
+      "count": 4
+    }
+  ],
+  "sound": "minecraft:block.stone.break"
+}

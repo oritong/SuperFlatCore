@@ -1,0 +1,32 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:bone_meal"
+    }
+  ],
+  "tool": {
+    "tag": "gtceu:tools/crafting_hammers"
+  },
+  "result": [
+    {
+      "item": "minecraft:white_dye",
+      "chance": 0.6
+    },
+    {
+      "item": "minecraft:white_dye",
+      "chance": 0.4
+    },
+    {
+      "item": "minecraft:white_dye",
+      "chance": 0.2
+    }
+  ],
+  "sound": "minecraft:block.stone.break",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ]
+}

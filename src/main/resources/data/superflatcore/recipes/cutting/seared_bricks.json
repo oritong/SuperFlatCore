@@ -1,0 +1,18 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "tconstruct:seared_bricks"
+    }
+  ],
+  "tool": {
+    "tag": "minecraft:pickaxes"
+  },
+  "result": [
+    {
+      "item": "tconstruct:seared_brick",
+      "count": 4
+    }
+  ],
+  "sound": "minecraft:block.stone.break"
+}

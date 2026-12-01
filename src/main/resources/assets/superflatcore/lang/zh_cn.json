@@ -354,5 +354,8 @@
     "block.superflatcore.large_void_miner": "大型虚空采矿机",
     "gtceu.large_void_miner": "大型虚空采矿机",
     "block.superflatcore.twist_space_technology": "深度化学扭曲仪",
-    "gtceu.twist_space_technology": "深度化学扭曲仪"
+    "gtceu.twist_space_technology": "深度化学扭曲仪",
+  "block.superflatcore.cutting_board": "砧板",
+  "effect.superflatcore.nourishment": "滋养",
+  "recipe.superflatcore.cutting": "砧板加工"
 }

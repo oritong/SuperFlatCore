@@ -46,6 +46,7 @@ public final class SFClientRegistration {
 
     @SubscribeEvent
     public static void onRegisterBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(SFBlockEntities.CUTTING_BOARD.get(), CuttingBoardRenderer::new);
         event.registerBlockEntityRenderer(SFBlockEntities.BLACK_HOLE.get(), BlackHoleBlockEntityRenderer::new);
     }
 }
