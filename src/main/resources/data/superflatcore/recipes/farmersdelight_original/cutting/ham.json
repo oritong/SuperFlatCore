@@ -1,0 +1,26 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "farmersdelight:ham"
+    }
+  ],
+  "result": [
+    {
+      "count": 2,
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:ham"
+    }
+  ]
+}

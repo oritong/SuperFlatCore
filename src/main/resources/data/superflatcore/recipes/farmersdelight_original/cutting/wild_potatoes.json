@@ -1,0 +1,27 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wild_potatoes"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "chance": 0.5,
+      "count": 2,
+      "item": "minecraft:purple_dye"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:wild_potatoes"
+    }
+  ]
+}

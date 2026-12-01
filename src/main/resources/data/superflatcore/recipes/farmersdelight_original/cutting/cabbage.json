@@ -1,0 +1,27 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "farmersdelight:cabbage"
+    }
+  ],
+  "result": [
+    {
+      "count": 2,
+      "item": "farmersdelight:cabbage_leaf"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:cabbage"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:cabbage_leaf"
+    }
+  ]
+}

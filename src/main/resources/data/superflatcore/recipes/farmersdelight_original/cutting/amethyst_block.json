@@ -1,0 +1,18 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_block"
+    }
+  ],
+  "result": [
+    {
+      "count": 4,
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "pickaxe_dig"
+  }
+}

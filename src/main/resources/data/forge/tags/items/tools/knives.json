@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#gtceu:tools/crafting_knives",
+      "required": false
+    }
+  ]
+}

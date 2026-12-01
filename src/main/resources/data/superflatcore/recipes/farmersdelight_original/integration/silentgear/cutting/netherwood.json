@@ -1,0 +1,39 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "silentgear"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:tree_bark"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "silentgear:netherwood_log"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "silentgear:stripped_netherwood_log"
+    }
+  ],
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "silentgear:netherwood_log"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "axe_strip"
+  },
+  "result": [
+    {
+      "item": "silentgear:stripped_netherwood_log"
+    },
+    {
+      "item": "farmersdelight:tree_bark"
+    }
+  ],
+  "sound": "minecraft:item.axe.strip"
+}

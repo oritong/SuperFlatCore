@@ -1,3 +1,3 @@
-Cutting board model, textures and renderer, and Nourishment effect adapted from Farmer's Delight by vectorwing.
+Cutting board model, textures, renderer, JEI category, tool-action ingredient and original recipes, and Nourishment effect adapted from Farmer's Delight by vectorwing.
 https://github.com/vectorwing/FarmersDelight
 Licensed under the MIT License; see FarmersDelight-MIT-LICENSE.txt.

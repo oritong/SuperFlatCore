@@ -1,0 +1,18 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:quartz_block"
+    }
+  ],
+  "result": [
+    {
+      "count": 4,
+      "item": "minecraft:quartz"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "pickaxe_dig"
+  }
+}

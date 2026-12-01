@@ -1,0 +1,34 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wild_onions"
+    }
+  ],
+  "result": [
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "count": 2,
+      "item": "minecraft:magenta_dye"
+    },
+    {
+      "chance": 0.1,
+      "item": "minecraft:lime_dye"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/knives"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:onion"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:wild_onions"
+    }
+  ]
+}

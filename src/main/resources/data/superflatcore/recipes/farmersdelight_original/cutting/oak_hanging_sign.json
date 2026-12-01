@@ -1,0 +1,17 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:oak_hanging_sign"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:oak_planks"
+    }
+  ],
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "axe_dig"
+  }
+}

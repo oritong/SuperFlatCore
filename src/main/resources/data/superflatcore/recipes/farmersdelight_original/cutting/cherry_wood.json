@@ -1,0 +1,27 @@
+{
+  "type": "superflatcore:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:cherry_wood"
+    }
+  ],
+  "result": [
+    {
+      "item": "minecraft:stripped_cherry_wood"
+    },
+    {
+      "item": "farmersdelight:tree_bark"
+    }
+  ],
+  "sound": "minecraft:item.axe.strip",
+  "tool": {
+    "type": "superflatcore:tool_action",
+    "action": "axe_strip"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farmersdelight:tree_bark"
+    }
+  ]
+}
