@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##/",
+    "##/"
+  ],
+  "key": {
+    "/": {
+      "item": "gtceu:stone_rod"
+    },
+    "#": {
+      "item": "kubejs:wood_ingot"
+    }
+  },
+  "result": {
+    "item": "superflatcore:cutting_board"
+  }
+}

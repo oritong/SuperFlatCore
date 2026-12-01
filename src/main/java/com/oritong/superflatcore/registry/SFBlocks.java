@@ -3,6 +3,7 @@ package com.oritong.superflatcore.registry;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.block.AccelerationRailBlock;
 import com.oritong.superflatcore.block.AngelBlock;
+import com.oritong.superflatcore.block.CuttingBoardBlock;
 import com.oritong.superflatcore.block.RadioactiveFluidTankBlock;
 import com.oritong.superflatcore.block.CorundumClusterBlock;
 import com.oritong.superflatcore.block.WindGeneratorCollisionBlock;
@@ -45,6 +46,17 @@ public final class SFBlocks {
             new ResourceLocation("forge", "mineable/wrench"));
     public static final TagKey<Block> BLACK_HOLE_BLACKLIST = TagKey.create(Registries.BLOCK,
             SuperFlatCore.id("blackhole_blacklist"));
+
+    public static final BlockEntry<CuttingBoardBlock> CUTTING_BOARD = SFRegistrate.REGISTRATE
+            .block("cutting_board", CuttingBoardBlock::new)
+            .initialProperties(() -> Blocks.OAK_PLANKS)
+            .properties(properties -> properties.strength(2).noOcclusion())
+            .addLayer(() -> RenderType::cutout)
+            .tag(BlockTags.MINEABLE_WITH_AXE)
+            .defaultLoot()
+            .item(BlockItem::new)
+            .build()
+            .register();
 
     public static final BlockEntry<AngelBlock> ANGEL_BLOCK = SFRegistrate.REGISTRATE
             .block("angel_block", AngelBlock::new)
@@ -157,6 +169,7 @@ public final class SFBlocks {
 
     public static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
         if (GTCEu.id("item").equals(event.getTabKey().location())) {
+            event.accept(CUTTING_BOARD.asStack());
             event.accept(ANGEL_BLOCK.asStack());
             event.accept(NAQUADAH_ALLOY_CASING.asStack());
             event.accept(ACCELERATION_RAIL_1.asStack());

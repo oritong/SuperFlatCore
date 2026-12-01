@@ -91,7 +91,8 @@ public final class SFJeiPluginRegistry {
             "ca.teamdman.sfmgui.client.jei.SfmGuiJeiPlugin",
             "mezz.itemzoom.client.compat.JeiModPlugin",
             "com.pureneko.vjrm.client.VjrmJeiPlugin",
-            "com.oritong.superflatcore.integration.jei.SFBlackHoleJeiPlugin"
+            "com.oritong.superflatcore.integration.jei.SFBlackHoleJeiPlugin",
+            "com.oritong.superflatcore.integration.jei.SFCuttingBoardJeiPlugin"
     );
 
     private SFJeiPluginRegistry() {

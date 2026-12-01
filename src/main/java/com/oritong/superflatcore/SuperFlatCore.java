@@ -64,6 +64,7 @@ public class SuperFlatCore {
         SFFluids.register(modBus);
         SFItems.register(modBus);
         SFMobEffects.register(modBus);
+        com.oritong.superflatcore.recipe.CuttingBoardRecipe.register(modBus);
         modBus.addGenericListener(CoverDefinition.class, SFCovers::registerCovers);
         modBus.addGenericListener(com.gregtechceu.gtceu.api.recipe.GTRecipeType.class,
                 SFToolRecipeTypes::registerRecipeTypes);

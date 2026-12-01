@@ -354,5 +354,8 @@
     "block.superflatcore.large_void_miner": "Large Void Miner",
     "gtceu.large_void_miner": "Large Void Miner",
     "block.superflatcore.twist_space_technology": "Deep Chemical Distorter",
-    "gtceu.twist_space_technology": "Deep Chemical Distorter"
+    "gtceu.twist_space_technology": "Deep Chemical Distorter",
+  "block.superflatcore.cutting_board": "Cutting Board",
+  "effect.superflatcore.nourishment": "Nourishment",
+  "recipe.superflatcore.cutting": "Cutting"
 }
