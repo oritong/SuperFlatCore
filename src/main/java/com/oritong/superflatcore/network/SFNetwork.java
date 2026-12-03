@@ -1,6 +1,7 @@
 package com.oritong.superflatcore.network;
 
 import com.oritong.superflatcore.SuperFlatCore;
+import com.oritong.superflatcore.integration.ae2stock.SyncNetworkInventoryPacket;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +30,11 @@ public final class SFNetwork {
                 DontTouchMeStagePacket::encode,
                 DontTouchMeStagePacket::decode,
                 DontTouchMeStagePacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, SyncNetworkInventoryPacket.class,
+                SyncNetworkInventoryPacket::encode,
+                SyncNetworkInventoryPacket::decode,
+                SyncNetworkInventoryPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 

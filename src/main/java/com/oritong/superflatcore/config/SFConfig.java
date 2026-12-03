@@ -23,6 +23,10 @@ public final class SFConfig {
             .comment("int大小的ME接口。启用后，物品容量上限为 2,147,483,647；关闭后恢复 AE2 原版的最大物品堆叠数量。保存配置后立即生效，无需重启。")
             .define("intSizedMEInterface", true);
 
+    public static final ForgeConfigSpec.BooleanValue AE2_NETWORK_STOCK_OVERLAY = BUILDER
+            .comment("在 JEI/EMI 物品列表显示 AE2 网络库存与可合成状态。ExtendedAE Plus 已加载时由其自身实现接管。")
+            .define("ae2NetworkStockOverlay", true);
+
     private static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private SFConfig() {}
