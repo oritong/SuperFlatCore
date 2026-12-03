@@ -17,6 +17,8 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
             "com.oritong.superflatcore.mixin.diamondcore.ae2.MixinSetProcessingPatternAmountScreen";
     private static final String RECOUNT_ITEM_DECORATIONS_MIXIN =
             "com.oritong.superflatcore.mixin.client.RecountItemDecorationsMixin";
+    private static final String EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN =
+            "com.oritong.superflatcore.mixin.client.ExtendedAEPlusJeiRuntimeProxyMixin";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -29,6 +31,10 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN.equals(mixinClassName)) {
+            LoadingModList loadingModList = FMLLoader.getLoadingModList();
+            return loadingModList != null && loadingModList.getModFileById("extendedae_plus") != null;
+        }
         if (!PROCESSING_PATTERN_AMOUNT_MIXIN.equals(mixinClassName)) {
             return true;
         }

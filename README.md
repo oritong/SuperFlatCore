@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.2`
+Current version: `1.5.3-hotfix2`
 
 ## Features
 
@@ -50,7 +50,7 @@ Current version: `1.5.2`
 ### Mod integrations
 
 - **GT ore crushing:** Triples crushed-ore outputs in GTCEu's generated ore-block and raw-ore hammering and macerating recipes, retaining existing material and ore-variant multipliers. Gem outputs, byproducts, smelting, processing time, energy cost and later processing stages retain their original values.
-- **EMI pattern encoding:** Adapts ExtendedAE Plus's ingredient-priority bookmarks to EMI's JEMI overlay. Recipe filling reads EMI favorites in order, retaining item and fluid NBT, instead of failing on a cast to JEI's internal bookmark overlay.
+- **EMI pattern encoding:** When ExtendedAE Plus (`extendedae_plus`) is installed, adapts its ingredient-priority bookmarks to EMI's JEMI overlay. Recipe filling reads EMI favorites in order, retaining item and fluid NBT, instead of failing on a cast to JEI's internal bookmark overlay. The compatibility mixin and ExtendedAE Plus JEI plugin are skipped when the mod is absent.
 - **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
 - **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
 - **Automatic circuit configuration:** Inserting GT programmed circuits (0-32) into single-block machines or item input buses replaces their ghost circuit configuration, accepting the supplied stack and retaining one ghost copy like GTLCore. Ordinary input slots remain available for materials, even when switching configurations with full inputs. Simulation does not change the circuit or supplied stack; recipe checks never consume the ghost circuit. Existing input filters, output-side restrictions and controllers that disable circuit slots remain effective. Dual input hatches inherit this behavior.
@@ -108,7 +108,8 @@ SFC is a modpack core mod and is not intended to run without its companion mods.
 
 - **Platform:** Minecraft `1.20.1`, Forge `47+`
 - **GregTech:** GTCEu (`gtceu`) `7.5.3+`, GTMThings (`gtmthings`), GTNN (`gtnn`) `1.3.9+`, GTM QOL (`gtmqol`)
-- **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), ExtendedAE Plus `1.6.4+`, ME Beam Former `1.3.0+`, Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
+- **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), ME Beam Former `1.3.0+`, Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
+- **Optional integration:** ExtendedAE Plus (`extendedae_plus`) `1.6.4+`; its integrations activate only when the mod is installed.
 - **Magic and resources:** Botania, Ars Nouveau, Occultism `1.158.0+`, Embers `1.4.7+`, Technical Flowers `1.3.1+`, MoreBurners `1.20.1-0.3.5+`, AtomicEmbersDecayed, EzUnclear, RainRot
 - **Other integrations:** Minopp, ME Requester, GTMQOL, Time in a Bottle `4.0.4+`, Curios `5.14.1+`, Jade `11.13.1+`, Beyond Dimensions `0.4.17+`, Super Factory Manager
 - **Client-side required mods:** Cable Facades `2.1.3+`, JEI, EMI `1.1.24+`, Tinkers' Construct, Mantle, Reliable Recount (`o123456789`) `1.0.3+`

@@ -5,7 +5,7 @@ issueTrackerURL=""
 
 [[mods]]
 modId="superflatcore"
-version="1.5.3-hotfix1"
+version="1.5.3-hotfix2"
 displayName="SuperFlatCore"
 logoFile="superflatcore.png"
 authors="oritong(use ChatGPT)"
@@ -29,7 +29,7 @@ Core mod for the pack **Diamond Continent Jiahao Version**
 
 [[dependencies.superflatcore]]
     modId="extendedae_plus"
-    mandatory=true
+    mandatory=false
     versionRange="[1.6.4,)"
     ordering="AFTER"
     side="BOTH"
