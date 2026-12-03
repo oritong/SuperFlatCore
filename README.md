@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.3-hotfix2`
+Current version: `1.5.4`
 
 ## Features
 
@@ -51,6 +51,7 @@ Current version: `1.5.3-hotfix2`
 
 - **GT ore crushing:** Triples crushed-ore outputs in GTCEu's generated ore-block and raw-ore hammering and macerating recipes, retaining existing material and ore-variant multipliers. Gem outputs, byproducts, smelting, processing time, energy cost and later processing stages retain their original values.
 - **EMI pattern encoding:** When ExtendedAE Plus (`extendedae_plus`) is installed, adapts its ingredient-priority bookmarks to EMI's JEMI overlay. Recipe filling reads EMI favorites in order, retaining item and fluid NBT, instead of failing on a cast to JEI's internal bookmark overlay. The compatibility mixin and ExtendedAE Plus JEI plugin are skipped when the mod is absent.
+- **AE2 network stock display:** When ExtendedAE Plus is absent, displays stored amounts and craftable markers in JEI and EMI while a powered AE2 wireless terminal on the player is connected. The common `ae2NetworkStockOverlay` setting controls the fallback; when ExtendedAE Plus is installed, SuperFlatCore automatically disables its own synchronization and rendering so EAEP remains the sole implementation.
 - **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
 - **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
 - **Automatic circuit configuration:** Inserting GT programmed circuits (0-32) into single-block machines or item input buses replaces their ghost circuit configuration, accepting the supplied stack and retaining one ghost copy like GTLCore. Ordinary input slots remain available for materials, even when switching configurations with full inputs. Simulation does not change the circuit or supplied stack; recipe checks never consume the ghost circuit. Existing input filters, output-side restrictions and controllers that disable circuit slots remain effective. Dual input hatches inherit this behavior.

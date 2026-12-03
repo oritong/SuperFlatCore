@@ -19,6 +19,10 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
             "com.oritong.superflatcore.mixin.client.RecountItemDecorationsMixin";
     private static final String EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN =
             "com.oritong.superflatcore.mixin.client.ExtendedAEPlusJeiRuntimeProxyMixin";
+    private static final String EA2_JEI_STOCK_OVERLAY_MIXIN =
+            "com.oritong.superflatcore.mixin.client.Ea2JeiStockOverlayMixin";
+    private static final String EA2_EMI_STOCK_OVERLAY_MIXIN =
+            "com.oritong.superflatcore.mixin.client.Ea2EmiStockOverlayMixin";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -34,6 +38,11 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
         if (EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN.equals(mixinClassName)) {
             LoadingModList loadingModList = FMLLoader.getLoadingModList();
             return loadingModList != null && loadingModList.getModFileById("extendedae_plus") != null;
+        }
+        if (EA2_JEI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)
+                || EA2_EMI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)) {
+            LoadingModList loadingModList = FMLLoader.getLoadingModList();
+            return loadingModList == null || loadingModList.getModFileById("extendedae_plus") == null;
         }
         if (!PROCESSING_PATTERN_AMOUNT_MIXIN.equals(mixinClassName)) {
             return true;
