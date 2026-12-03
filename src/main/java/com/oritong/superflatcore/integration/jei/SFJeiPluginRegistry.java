@@ -1,6 +1,7 @@
 package com.oritong.superflatcore.integration.jei;
 
 import mezz.jei.api.IModPlugin;
+import net.minecraftforge.fml.ModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,6 +21,8 @@ import java.util.Set;
  */
 public final class SFJeiPluginRegistry {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final String EXTENDED_AE_PLUS_PLUGIN_CLASS =
+            "com.extendedae_plus.integration.jei.ExtendedAEJeiPlugin";
 
     private static final List<String> PLUGIN_CLASSES = List.of(
             "mezz.jei.library.plugins.vanilla.VanillaPlugin",
@@ -78,7 +81,6 @@ public final class SFJeiPluginRegistry {
             "com.mrh0.createaddition.compat.jei.CreateAdditionJEI",
             "top.theillusivec4.curios.common.integration.jei.CuriosJeiPlugin",
             "cyb0124.curvy_pipes.compat.JEICompat",
-            "com.extendedae_plus.integration.jei.ExtendedAEJeiPlugin",
             "dev.ftb.mods.ftbfiltersystem.integration.jei.JEIIntegration",
             "dev.ftb.mods.ftblibrary.integration.forge.JEIIntegration",
             "dev.ftb.mods.ftbxmodcompat.ftbquests.jei.FTBQuestsJEIIntegration",
@@ -100,6 +102,9 @@ public final class SFJeiPluginRegistry {
 
     public static List<IModPlugin> createPlugins() {
         Set<String> uniqueClasses = new LinkedHashSet<>(PLUGIN_CLASSES);
+        if (ModList.get().isLoaded("extendedae_plus")) {
+            uniqueClasses.add(EXTENDED_AE_PLUS_PLUGIN_CLASS);
+        }
         List<IModPlugin> plugins = new ArrayList<>(uniqueClasses.size());
         for (String className : uniqueClasses) {
             try {
