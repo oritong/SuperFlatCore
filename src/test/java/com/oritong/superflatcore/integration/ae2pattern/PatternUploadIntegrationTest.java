@@ -5,6 +5,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -24,10 +25,29 @@ public final class PatternUploadIntegrationTest {
             verifyHooks(ae2, "client/AE2GeneralCircuitPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
             verifyHooks(ae2, "client/AE2BookmarkPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
             verifyBlockingInputs(ae2, "appeng/helpers/patternprovider/PatternProviderLogic");
+            verifyHooks(ae2, "AE2StockCounterMixin", "appeng/api/stacks/VariantCounter");
+            ClassNode counter;
+            try (var stream = ae2.getInputStream(ae2.getEntry("appeng/api/stacks/VariantCounter.class"))) {
+                counter = read(stream);
+            }
+            check(counter.methods.stream().anyMatch(method -> method.name.equals("get")
+                    && method.desc.equals("(Lappeng/api/stacks/AEKey;)J")), "stock counter get shadow");
+            check(counter.methods.stream().anyMatch(method -> method.name.equals("set")
+                    && method.desc.equals("(Lappeng/api/stacks/AEKey;J)V")), "stock counter set shadow");
         }
         try (var advancedAe = new ZipFile(args[2])) {
             verifyBlockingInputs(advancedAe, "net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic");
         }
+        var circuitCell = readResource("com/oritong/superflatcore/integration/ae2/InfiniteProgrammedCircuitCell.class");
+        boolean reportsInfiniteCount = false;
+        for (var method : circuitCell.methods) {
+            if (!method.name.startsWith("lambda$getAvailableStacks$")) continue;
+            for (var instruction : method.instructions) {
+                if (instruction instanceof LdcInsnNode constant
+                        && Long.valueOf(Long.MAX_VALUE).equals(constant.cst)) reportsInfiniteCount = true;
+            }
+        }
+        check(reportsInfiniteCount, "circuit cell advertises 9.22E instead of the old 32-bit quantity");
         try (var jei = new ZipFile(args[1])) {
             ClassNode renderer;
             try (var stream = jei.getInputStream(jei.getEntry("mezz/jei/gui/overlay/ingredients/IngredientListRenderer.class"))) {

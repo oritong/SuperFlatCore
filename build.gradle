@@ -6,7 +6,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
 }
 
-version = '1.5.8'
+version = '1.5.8-hotfix1'
 group = 'com.oritong.superflatcore'
 archivesBaseName = 'superflatcore'
 
@@ -178,6 +178,14 @@ tasks.register('verifyPatternUploadIntegration', JavaExec) {
 }
 
 tasks.named('check') { dependsOn tasks.named('verifyPatternUploadIntegration') }
+
+tasks.register('verifyStockCounter', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.oritong.superflatcore.integration.ae2.StockCounterTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyStockCounter') }
 
 tasks.register('verifyEaepContent', JavaExec) {
     dependsOn tasks.named('testClasses')
