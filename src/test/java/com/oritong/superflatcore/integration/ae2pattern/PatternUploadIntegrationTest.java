@@ -18,11 +18,15 @@ import java.util.zip.ZipFile;
 public final class PatternUploadIntegrationTest {
     public static void main(String[] args) throws IOException {
         try (var ae2 = new ZipFile(args[0])) {
-            verifyHooks(ae2, "AE2PatternEncodeButtonMixin", "appeng/client/gui/me/items/PatternEncodingTermScreen");
-            verifyHooks(ae2, "AE2JeiPatternRecipeMixin", "appeng/integration/modules/jei/transfer/EncodePatternTransferHandler");
-            verifyHooks(ae2, "AE2EmiPatternRecipeMixin", "appeng/integration/modules/emi/EmiEncodePatternHandler");
-            verifyHooks(ae2, "AE2GeneralCircuitPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
-            verifyHooks(ae2, "AE2BookmarkPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
+            verifyHooks(ae2, "client/AE2PatternEncodeButtonMixin", "appeng/client/gui/me/items/PatternEncodingTermScreen");
+            verifyHooks(ae2, "client/AE2JeiPatternRecipeMixin", "appeng/integration/modules/jei/transfer/EncodePatternTransferHandler");
+            verifyHooks(ae2, "client/AE2EmiPatternRecipeMixin", "appeng/integration/modules/emi/EmiEncodePatternHandler");
+            verifyHooks(ae2, "client/AE2GeneralCircuitPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
+            verifyHooks(ae2, "client/AE2BookmarkPriorityMixin", "appeng/integration/modules/jeirei/EncodingHelper");
+            verifyBlockingInputs(ae2, "appeng/helpers/patternprovider/PatternProviderLogic");
+        }
+        try (var advancedAe = new ZipFile(args[2])) {
+            verifyBlockingInputs(advancedAe, "net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic");
         }
         try (var jei = new ZipFile(args[1])) {
             ClassNode renderer;
@@ -57,11 +61,36 @@ public final class PatternUploadIntegrationTest {
             }
         }
         check(hasLabel, "AE2 tooltip still has a label");
-        System.out.println("AE2 upload/bookmark/recipe hooks, JEI stock wrapper and single tooltip path verified");
+        System.out.println("AE2 upload/bookmark/recipe hooks, provider circuit-blocking hooks, JEI stock wrapper and single tooltip path verified");
+    }
+
+    private static void verifyBlockingInputs(ZipFile jar, String targetName) throws IOException {
+        verifyHooks(jar, "AE2PatternProviderBlockingMixin", targetName);
+        ClassNode target;
+        try (var stream = jar.getInputStream(jar.getEntry(targetName + ".class"))) {
+            target = read(stream);
+        }
+        check(target.fields.stream().anyMatch(field -> field.name.equals("patternInputs")
+                && field.desc.equals("Ljava/util/Set;") && (field.access & Opcodes.ACC_FINAL) != 0),
+                targetName + " blocking input shadow matches the runtime field");
+        boolean normalizesInputs = false;
+        boolean checksBlockingInputs = false;
+        for (var method : target.methods) {
+            for (var instruction : method.instructions) {
+                if (instruction instanceof MethodInsnNode call) {
+                    if (method.name.equals("updatePatterns") && call.owner.equals("appeng/api/stacks/AEKey")
+                            && call.name.equals("dropSecondary")) normalizesInputs = true;
+                    if (method.name.equals("pushPattern") && call.name.equals("containsPatternInput")
+                            && call.desc.equals("(Ljava/util/Set;)Z")) checksBlockingInputs = true;
+                }
+            }
+        }
+        check(normalizesInputs, targetName + " circuit configurations share a normalized blocking key");
+        check(checksBlockingInputs, targetName + " dispatch uses the blocking input set");
     }
 
     private static void verifyHooks(ZipFile ae2, String mixinName, String targetName) throws IOException {
-        var mixin = readResource("com/oritong/superflatcore/mixin/client/" + mixinName + ".class");
+        var mixin = readResource("com/oritong/superflatcore/mixin/" + mixinName + ".class");
         ClassNode target;
         try (var stream = ae2.getInputStream(ae2.getEntry(targetName + ".class"))) {
             target = read(stream);

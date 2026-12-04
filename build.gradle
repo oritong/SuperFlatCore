@@ -6,7 +6,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
 }
 
-version = '1.5.7'
+version = '1.5.8'
 group = 'com.oritong.superflatcore'
 archivesBaseName = 'superflatcore'
 
@@ -174,6 +174,7 @@ tasks.register('verifyPatternUploadIntegration', JavaExec) {
     args file('local_maven/appeng/appliedenergistics2-forge/15.4.10/appliedenergistics2-forge-15.4.10.jar').absolutePath
     args file(findProperty('jeiRuntimeJar') ?:
             'local_maven/mezz/jei/15.20.0.134/jei-1.20.1-forge-15.20.0.134.jar').absolutePath
+    args file('local_maven/net/pedroksl/advanced_ae/1.3.6/AdvancedAE-1.3.6-1.20.1.jar').absolutePath
 }
 
 tasks.named('check') { dependsOn tasks.named('verifyPatternUploadIntegration') }

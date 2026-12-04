@@ -87,6 +87,7 @@
     "RadioactiveFluidHatchBlockMixin",
     "AE2InterfaceLogicMixin",
     "AE2PatternProviderLogicMixin",
+    "AE2PatternProviderBlockingMixin",
     "AE2PatternUploadMenuMixin",
     "diamondcore.ae2.MixinGenericStackInv",
     "diamondcore.bettergtae.BGTAEMultiblockAMixin",
