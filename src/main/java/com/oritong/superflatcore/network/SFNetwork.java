@@ -2,6 +2,8 @@ package com.oritong.superflatcore.network;
 
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.integration.ae2stock.SyncNetworkInventoryPacket;
+import com.oritong.superflatcore.integration.ae2pattern.PatternProvidersPacket;
+import com.oritong.superflatcore.integration.ae2pattern.PatternUploadRequest;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +37,16 @@ public final class SFNetwork {
                 SyncNetworkInventoryPacket::encode,
                 SyncNetworkInventoryPacket::decode,
                 SyncNetworkInventoryPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, PatternUploadRequest.class,
+                PatternUploadRequest::encode,
+                PatternUploadRequest::decode,
+                PatternUploadRequest::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(packetId++, PatternProvidersPacket.class,
+                PatternProvidersPacket::encode,
+                PatternProvidersPacket::decode,
+                PatternProvidersPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 

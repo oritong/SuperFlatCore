@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.4`
+Current version: `1.5.5`
 
 ## Features
 
@@ -52,6 +52,8 @@ Current version: `1.5.4`
 - **GT ore crushing:** Triples crushed-ore outputs in GTCEu's generated ore-block and raw-ore hammering and macerating recipes, retaining existing material and ore-variant multipliers. Gem outputs, byproducts, smelting, processing time, energy cost and later processing stages retain their original values.
 - **EMI pattern encoding:** When ExtendedAE Plus (`extendedae_plus`) is installed, adapts its ingredient-priority bookmarks to EMI's JEMI overlay. Recipe filling reads EMI favorites in order, retaining item and fluid NBT, instead of failing on a cast to JEI's internal bookmark overlay. The compatibility mixin and ExtendedAE Plus JEI plugin are skipped when the mod is absent.
 - **AE2 network stock display:** When ExtendedAE Plus is absent, displays stored amounts and craftable markers in JEI and EMI while a powered AE2 wireless terminal on the player is connected. The common `ae2NetworkStockOverlay` setting controls the fallback; when ExtendedAE Plus is installed, SuperFlatCore automatically disables its own synchronization and rendering so EAEP remains the sole implementation.
+- **AE2 pattern upload:** When ExtendedAE Plus is absent, adds an upload arrow beside the encoding button. Choose a provider from the searchable list of available providers on the terminal's network; same-name providers share a choice and fall back to another free slot. Duplicate patterns return a blank pattern. Shift-click the arrow to retrieve the last uploaded pattern. Provider inventory filters are respected, including crafting-only assembler matrices. With EAEP installed, Core's upload UI, menu mixin and server operations are disabled so EAEP handles the feature.
+- **General circuit encoding preference:** JEI/EMI recipe transfer into AE2 patterns prefers the 15 `kubejs:general_circuit_*` items (ULV through MAX) when the matching circuit is craftable in the terminal's network. Only valid recipe alternatives are considered; amounts and NBT are preserved. This rule also applies when EAEP is installed and takes priority over recipe-viewer bookmarks.
 - **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
 - **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
 - **Automatic circuit configuration:** Inserting GT programmed circuits (0-32) into single-block machines or item input buses replaces their ghost circuit configuration, accepting the supplied stack and retaining one ghost copy like GTLCore. Ordinary input slots remain available for materials, even when switching configurations with full inputs. Simulation does not change the circuit or supplied stack; recipe checks never consume the ghost circuit. Existing input filters, output-side restrictions and controllers that disable circuit slots remain effective. Dual input hatches inherit this behavior.

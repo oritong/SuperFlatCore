@@ -358,5 +358,20 @@
   "block.superflatcore.cutting_board": "Cutting Board",
   "effect.superflatcore.nourishment": "Nourishment",
   "recipe.superflatcore.cutting": "Cutting Board",
-  "superflatcore.jei.chance": "%1$s%% chance"
+  "superflatcore.jei.chance": "%1$s%% chance",
+  "superflatcore.pattern_upload.title": "Upload pattern",
+  "superflatcore.pattern_upload.return_last": "Retrieve the last uploaded pattern",
+  "superflatcore.pattern_upload.search": "Search pattern providers",
+  "superflatcore.pattern_upload.refresh": "Refresh list",
+  "superflatcore.pattern_upload.loading": "Loading providers from the network…",
+  "superflatcore.pattern_upload.no_providers": "No matching pattern providers with free slots",
+  "superflatcore.pattern_upload.page": "%s / %s",
+  "superflatcore.pattern_upload.provider": "%s (%s free slots)",
+  "superflatcore.pattern_upload.unavailable": "Provider disconnected or left this network; refresh the list",
+  "superflatcore.pattern_upload.invalid_pattern": "Encode a valid pattern in the terminal first",
+  "superflatcore.pattern_upload.duplicate": "%s already has this pattern; a blank pattern was returned",
+  "superflatcore.pattern_upload.success": "Pattern uploaded to %s",
+  "superflatcore.pattern_upload.full": "%s is full or rejects this pattern; the pattern remains in the terminal",
+  "superflatcore.pattern_upload.nothing_to_return": "Cannot retrieve the last upload: the provider disconnected or the pattern moved",
+  "superflatcore.pattern_upload.returned": "The last uploaded pattern was returned to your inventory"
 }
