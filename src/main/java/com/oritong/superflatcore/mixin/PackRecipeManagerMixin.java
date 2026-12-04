@@ -41,7 +41,7 @@ public abstract class PackRecipeManagerMixin implements PackRecipeManagerAccess 
     private static void superflatcore$normalizeGmcMeltingTemperature(ResourceLocation id, JsonObject json,
                                                                      ICondition.IContext context,
                                                                      CallbackInfoReturnable<Recipe<?>> cir) {
-        if (GmcSmelteryRecipes.isBlockedMelting(json)) {
+        if (GmcSmelteryRecipes.isBlockedMelting(id, json)) {
             cir.setReturnValue(null);
         } else {
             GmcSmelteryRecipes.adjustTemperature(json);

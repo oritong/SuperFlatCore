@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.oritong.superflatcore.SuperFlatCore;
+import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.mixin.GmcMaterialMeltingRecipeAccessor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -137,8 +138,20 @@ public final class GmcSmelteryRecipes {
         return material != null && !canMelt(material);
     }
 
-    public static boolean isBlockedMelting(JsonObject json) {
-        return GmcSmelteryRules.isBlockedMelting(json, GmcSmelteryRecipes::isBlockedFluidJson);
+    public static boolean isBlockedMelting(ResourceLocation id, JsonObject json) {
+        if (GmcSmelteryRules.isBlockedMelting(json, GmcSmelteryRecipes::isBlockedFluidJson)) return true;
+        if (!GmcSmelteryRules.isMelting(json)) return false;
+        JsonElement result = json.get("result");
+        if (result == null || !result.isJsonObject()) return false;
+        ResourceLocation fluidId = ResourceLocation.tryParse(GmcSmelteryRules.string(result.getAsJsonObject(), "fluid"));
+        return fluidId != null && isBlockedBlastDustMelting(id, BuiltInRegistries.FLUID.get(fluidId));
+    }
+
+    public static boolean isBlockedBlastDustMelting(ResourceLocation id, Fluid fluid) {
+        if (!GmcSmelteryRules.isConvertedDustMelting(id.getNamespace(), id.getPath())) return false;
+        Material material = materials().get(fluid);
+        return material != null && !GmcSmelteryRules.canMeltForm(material.hasProperty(PropertyKey.BLAST),
+                "dust", SFConfig.MERCIFUL_MODE.get());
     }
 
     private static boolean isBlockedFluidJson(JsonElement json) {
@@ -154,7 +167,8 @@ public final class GmcSmelteryRecipes {
 
     private static boolean isBlockedMelting(Recipe<?> recipe) {
         if (recipe instanceof MeltingRecipe source) {
-            return source.getOutputWithByproducts().stream().flatMap(List::stream)
+            return isBlockedBlastDustMelting(recipe.getId(), source.getOutput().getFluid())
+                    || source.getOutputWithByproducts().stream().flatMap(List::stream)
                     .anyMatch(fluid -> isBlockedFluid(fluid.getFluid()));
         }
         if (recipe instanceof MaterialMeltingRecipe) {
@@ -193,11 +207,13 @@ public final class GmcSmelteryRecipes {
         }
 
         // These materials no longer depend on GMC's tool/armor whitelist.
+        boolean mercifulMode = SFConfig.MERCIFUL_MODE.get();
         int melted = 0;
         for (Map.Entry<Fluid, Material> entry : materials().entrySet()) {
             Material material = entry.getValue();
             if (!canMelt(material)) continue;
             for (Form form : FORMS) {
+                if (!GmcSmelteryRules.canMeltForm(material.hasProperty(PropertyKey.BLAST), form.name(), mercifulMode)) continue;
                 ItemStack output = ChemicalHelper.get(form.prefix(), material);
                 if (output.isEmpty() || hasMelting(meltingIndex.getOrDefault(entry.getKey(), List.of()), material, form, output)) continue;
                 int amount = form.amount(material);
@@ -251,7 +267,7 @@ public final class GmcSmelteryRecipes {
         recipes.put(meltingType, Collections.unmodifiableMap(melting));
         recipes.put(TinkerRecipeTypes.CASTING_TABLE.get(), Collections.unmodifiableMap(table));
         recipes.put(TinkerRecipeTypes.CASTING_BASIN.get(), Collections.unmodifiableMap(basin));
-        LOGGER.info("Completed GMC smeltery recipes: {} additional melting recipes, {} additional casting recipes, {} EV+ melting recipes removed",
+        LOGGER.info("Completed GMC smeltery recipes: {} additional melting recipes, {} additional casting recipes, {} restricted melting recipes removed",
                 melted, cast, blocked);
     }
 

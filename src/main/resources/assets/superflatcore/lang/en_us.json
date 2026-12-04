@@ -1,4 +1,5 @@
 {
+    "superflatcore.config.mercifulMode": "Merciful Mode",
     "item.superflatcore.infinite_programmed_circuit_cell": "Infinite Programmed Circuit Cell",
     "superflatcore.me_beam_former.binding.out_of_range": "Connection distance out of range! Limit: 128 blocks on each axis",
     "block.superflatcore.angel_block": "Angel Block",

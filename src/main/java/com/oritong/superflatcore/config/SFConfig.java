@@ -7,6 +7,11 @@ import net.minecraftforge.fml.config.ModConfig;
 public final class SFConfig {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
+    public static final ForgeConfigSpec.BooleanValue MERCIFUL_MODE = BUILDER
+            .comment("仁慈模式：启用后添加由高炉材料转换而来的粉熔融成流体的匠魂配方。默认关闭，其他转换配方不受影响。修改后重启游戏或在服务端执行 /reload 生效。")
+            .translation("superflatcore.config.mercifulMode")
+            .define("mercifulMode", false);
+
     public static final ForgeConfigSpec.IntValue WIND_GENERATOR_BASE_PRODUCTION = BUILDER
             .comment("Base wind generator output in EU/t. Changes apply to newly placed generators.")
             .defineInRange("windGeneratorBaseProduction", 64, 1, 32_768);
