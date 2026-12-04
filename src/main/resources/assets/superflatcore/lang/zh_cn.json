@@ -358,5 +358,20 @@
   "block.superflatcore.cutting_board": "砧板",
   "effect.superflatcore.nourishment": "滋养",
   "recipe.superflatcore.cutting": "砧板",
-  "superflatcore.jei.chance": "%1$s%% 的概率"
+  "superflatcore.jei.chance": "%1$s%% 的概率",
+  "superflatcore.pattern_upload.title": "上传样板",
+  "superflatcore.pattern_upload.return_last": "取回上一个上传的样板",
+  "superflatcore.pattern_upload.search": "搜索样板供应器",
+  "superflatcore.pattern_upload.refresh": "刷新列表",
+  "superflatcore.pattern_upload.loading": "正在读取网络中的供应器…",
+  "superflatcore.pattern_upload.no_providers": "没有匹配且有空位的样板供应器",
+  "superflatcore.pattern_upload.page": "%s / %s",
+  "superflatcore.pattern_upload.provider": "%s（%s 个空位）",
+  "superflatcore.pattern_upload.unavailable": "供应器已离线或不在当前网络中，请刷新列表",
+  "superflatcore.pattern_upload.invalid_pattern": "请先在终端中编码一个有效样板",
+  "superflatcore.pattern_upload.duplicate": "%s 已有相同样板，已返还空白样板",
+  "superflatcore.pattern_upload.success": "样板已上传至 %s",
+  "superflatcore.pattern_upload.full": "%s 已满或不接受此样板，样板保留在终端中",
+  "superflatcore.pattern_upload.nothing_to_return": "无法取回上一个上传的样板：目标已离线或样板已被移动",
+  "superflatcore.pattern_upload.returned": "已将上一个上传的样板取回背包"
 }
