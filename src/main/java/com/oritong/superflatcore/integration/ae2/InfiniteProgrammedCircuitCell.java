@@ -65,9 +65,8 @@ public final class InfiniteProgrammedCircuitCell implements StorageCell {
 
     @Override
     public void getAvailableStacks(KeyCounter out) {
-        // Match AE2 creative cells: the advertised count is a display value,
-        // not a stock limit. Long.MAX_VALUE would overflow when cells are combined.
-        CIRCUITS.forEach(key -> out.add(key, Integer.MAX_VALUE));
+        // Match the ExtendedAE infinity cells' advertised item quantity.
+        CIRCUITS.forEach(key -> out.add(key, Long.MAX_VALUE));
     }
 
     @Override
