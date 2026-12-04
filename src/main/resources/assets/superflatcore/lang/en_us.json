@@ -373,5 +373,15 @@
   "superflatcore.pattern_upload.success": "Pattern uploaded to %s",
   "superflatcore.pattern_upload.full": "%s is full or rejects this pattern; the pattern remains in the terminal",
   "superflatcore.pattern_upload.nothing_to_return": "Cannot retrieve the last upload: the provider disconnected or the pattern moved",
-  "superflatcore.pattern_upload.returned": "The last uploaded pattern was returned to your inventory"
+  "superflatcore.pattern_upload.returned": "The last uploaded pattern was returned to your inventory",
+  "superflatcore.pattern_upload.auto_unique": "Auto-upload unique match: %s",
+  "superflatcore.pattern_upload.show_mappings": "Show mapping editor: %s",
+  "superflatcore.pattern_upload.mapping_key": "Recipe type ID or search alias",
+  "superflatcore.pattern_upload.mapping_name": "Provider name / search term",
+  "superflatcore.pattern_upload.mapping_list": "Manage mappings",
+  "superflatcore.pattern_upload.save": "Save",
+  "superflatcore.pattern_upload.delete": "Delete",
+  "superflatcore.pattern_upload.mapping_saved": "Mapping saved",
+  "superflatcore.pattern_upload.mapping_failed": "Cannot save mapping: enter a type and name; ambiguous types require a full ID",
+  "superflatcore.pattern_upload.settings_failed": "Cannot save upload settings; check the config directory permissions"
 }

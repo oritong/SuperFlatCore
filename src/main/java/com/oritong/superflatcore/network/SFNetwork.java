@@ -4,6 +4,7 @@ import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.integration.ae2stock.SyncNetworkInventoryPacket;
 import com.oritong.superflatcore.integration.ae2pattern.PatternProvidersPacket;
 import com.oritong.superflatcore.integration.ae2pattern.PatternUploadRequest;
+import com.oritong.superflatcore.integration.ae2pattern.EncodeAndUploadPacket;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +49,9 @@ public final class SFNetwork {
                 PatternProvidersPacket::decode,
                 PatternProvidersPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, EncodeAndUploadPacket.class,
+                EncodeAndUploadPacket::encode, EncodeAndUploadPacket::decode, EncodeAndUploadPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void sendDontTouchMeStage(ServerPlayer player, int stage) {
