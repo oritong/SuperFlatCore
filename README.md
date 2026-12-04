@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.8-hotfix1`
+Current version: `1.5.9`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -97,6 +97,7 @@ Common configuration file: `config/superflatcore-common.toml`.
 
 | Setting | Default | Description |
 | --- | ---: | --- |
+| `mercifulMode` | `false` | **仁慈模式 (Merciful Mode):** enables GMC/SFC dust-to-fluid melting conversions for materials that require a blast furnace, subject to the existing HV melting limit. Other melting forms, non-blast dust and casting recipes retain their existing rules. Restart the game or run `/reload` on the server after changing this setting. |
 | `windGeneratorBaseProduction` | 64 EU/t | Wind Generator base output |
 | `windGeneratorActiveRotorWear` | 6 per second | Rotor durability loss while generating |
 | `windGeneratorFullRotorWear` | 2 per second | Rotor durability loss while the energy buffer is full and wind conditions are met |

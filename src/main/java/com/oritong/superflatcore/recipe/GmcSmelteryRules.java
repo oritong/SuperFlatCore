@@ -52,6 +52,16 @@ public final class GmcSmelteryRules {
         return !needsBlastFurnace || blastEUt <= 512;
     }
 
+    public static boolean canMeltForm(boolean needsBlastFurnace, String form, boolean mercifulMode) {
+        return mercifulMode || !needsBlastFurnace || !form.equals("dust");
+    }
+
+    /** Only GMC's material conversions and SFC's supplementary conversions are affected. */
+    public static boolean isConvertedDustMelting(String namespace, String path) {
+        return (namespace.equals("gm_construct") && path.startsWith("smeltery/melting/metal/") && path.endsWith("/dust"))
+                || (namespace.equals("superflatcore") && path.startsWith("gmc_smeltery/") && path.endsWith("/melting/dust"));
+    }
+
     public static <T> T replaceFuelInput(T input, T empty, Function<T, JsonElement> serialize,
                                          Function<JsonElement, T> deserialize) {
         // Mantle's EMPTY has amount 0 and cannot be serialized. Also preserve identity for solid fuel.

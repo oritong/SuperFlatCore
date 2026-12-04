@@ -7,6 +7,27 @@ import com.google.gson.JsonParser;
 /** Regression cases for GMC's static recipes, material recipes and conditional recipes. */
 public final class GmcSmelteryRulesTest {
     public static void main(String[] args) {
+        require(!GmcSmelteryRules.canMeltForm(true, "dust", false), "Blast dust melts with merciful mode disabled");
+        require(GmcSmelteryRules.canMeltForm(true, "dust", true), "Blast dust is missing with merciful mode enabled");
+        for (boolean enabled : new boolean[]{false, true}) {
+            require(GmcSmelteryRules.canMeltForm(false, "dust", enabled), "Non-blast dust was gated");
+            for (String form : new String[]{"ingot", "nugget", "block", "rod", "plate", "gear", "wire"}) {
+                require(GmcSmelteryRules.canMeltForm(true, form, enabled), "Non-dust blast form was gated: " + form);
+            }
+        }
+        require(GmcSmelteryRules.isConvertedDustMelting("gm_construct", "smeltery/melting/metal/steel/dust"),
+                "GMC's existing dust conversion was missed");
+        require(GmcSmelteryRules.isConvertedDustMelting("superflatcore", "gmc_smeltery/gtceu/aluminium/melting/dust"),
+                "SFC's supplementary dust conversion was missed");
+        for (String namespace : new String[]{"tconstruct", "kubejs", "other_mod"}) {
+            require(!GmcSmelteryRules.isConvertedDustMelting(namespace, "smeltery/melting/metal/steel/dust"),
+                    "Unrelated dust melting was gated: " + namespace);
+        }
+        require(!GmcSmelteryRules.isConvertedDustMelting("gm_construct", "smeltery/melting/metal/steel/ingot"),
+                "Existing ingot melting was gated");
+        require(!GmcSmelteryRules.isConvertedDustMelting("superflatcore", "gmc_smeltery/gtceu/steel/casting/ingot_gold_cast"),
+                "Supplementary casting was gated");
+
         JsonObject roseGold = json("""
                 {"type":"tconstruct:melting","ingredient":{"tag":"forge:ingots/rose_gold"},
                  "result":{"fluid":"gtceu:rose_gold","amount":144},"temperature":550,"time":52}
@@ -186,7 +207,7 @@ public final class GmcSmelteryRulesTest {
                 "GregTech's own blast furnace recipe was blocked");
         require(!blocked(json("{\"type\":\"tconstruct:casting_table\",\"fluid\":{\"fluid\":\"gtceu:tungsten_steel\"}}")),
                 "A casting recipe was incorrectly blocked");
-        System.out.println("Passed native Tinkers temperature preservation, GT-only temperatures, melting gates, GT blaze fuel replacement and non-serializable empty fuel regression checks.");
+        System.out.println("Passed merciful-mode conversion scope, native Tinkers temperature preservation, GT-only temperatures, melting gates, GT blaze fuel replacement and non-serializable empty fuel regression checks.");
     }
 
     private static void adjust(JsonObject recipe) {
