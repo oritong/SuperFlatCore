@@ -53,6 +53,7 @@ public class SuperFlatCore {
     public SuperFlatCore() {
         SFConfig.register();
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.oritong.superflatcore.integration.eaep.ExtendedAEPlus.register(modBus);
         modBus.addListener(PackRecipeRestrictions::removeGTNNHeavyAlloyPlateRecipes);
         SFRegistrate.REGISTRATE.registerEventListeners(modBus);
         modBus.addListener(SFMineralProcessingMaterials::registerMaterials);

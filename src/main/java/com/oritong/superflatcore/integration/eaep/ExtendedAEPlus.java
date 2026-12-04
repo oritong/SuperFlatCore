@@ -1,0 +1,52 @@
+package com.oritong.superflatcore.integration.eaep;
+
+import com.oritong.superflatcore.integration.ae2pattern.PatternUploadCompat;
+import com.oritong.superflatcore.integration.eaep.init.*;
+import com.oritong.superflatcore.integration.eaep.ae.wireless.WirelessMasterRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+
+/** Owns only the requested EAEP fallback content; this is not a second mod container. */
+@Mod.EventBusSubscriber(modid = "superflatcore")
+public final class ExtendedAEPlus {
+    public static final String MODID = "extendedae_plus";
+    private ExtendedAEPlus() {}
+    public static ResourceLocation id(String path) { return new ResourceLocation(MODID, path); }
+    public static boolean enabled() { return PatternUploadCompat.useFallback(); }
+
+    public static void register(IEventBus bus) {
+        if (!enabled()) return;
+        ModBlocks.BLOCKS.register(bus);
+        ModItems.ITEMS.register(bus);
+        ModBlockEntities.TYPES.register(bus);
+        ModMenuTypes.MENUS.register(bus);
+        bus.addListener(ExtendedAEPlus::setup);
+        bus.addListener(ModItems::creativeItems);
+    }
+
+    private static void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            bindMirror();
+            UpgradeCards.register();
+            ModNetwork.register();
+        });
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void bindMirror() {
+        appeng.block.AEBaseEntityBlock block = ModBlocks.MIRROR_PATTERN_PROVIDER.get();
+        net.minecraft.world.level.block.entity.BlockEntityTicker<com.oritong.superflatcore.integration.eaep.content.ae2.MirrorPatternProviderBlockEntity> ticker =
+                com.oritong.superflatcore.integration.eaep.content.ae2.MirrorPatternProviderBlockEntity::serverTick;
+        block.setBlockEntity(com.oritong.superflatcore.integration.eaep.content.ae2.MirrorPatternProviderBlockEntity.class,
+                ModBlockEntities.MIRROR_PATTERN_PROVIDER_BE.get(), null, ticker);
+    }
+
+    @SubscribeEvent
+    public static void stopped(ServerStoppedEvent event) {
+        WirelessMasterRegistry.clear();
+    }
+}

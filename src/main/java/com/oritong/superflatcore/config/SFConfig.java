@@ -27,6 +27,16 @@ public final class SFConfig {
             .comment("在 JEI/EMI 物品列表显示 AE2 网络库存与可合成状态。ExtendedAE Plus 已加载时由其自身实现接管。")
             .define("ae2NetworkStockOverlay", true);
 
+    public static final ForgeConfigSpec.BooleanValue EAEP_WIRELESS_CROSS_DIM = BUILDER
+            .comment("EAEP 未加载时：无线收发器允许跨维度连接。")
+            .define("eaepWirelessCrossDimension", true);
+    public static final ForgeConfigSpec.DoubleValue EAEP_WIRELESS_RANGE = BUILDER
+            .comment("EAEP 未加载且关闭跨维度时，无线收发器的最大连接距离。")
+            .defineInRange("eaepWirelessRange", 256.0, 1.0, 30_000_000.0);
+    public static final ForgeConfigSpec.DoubleValue EAEP_WIRELESS_POWER = BUILDER
+            .comment("EAEP 未加载时：每个无线收发器的待机功耗（AE/t），重新放置后生效。")
+            .defineInRange("eaepWirelessIdlePower", 100.0, 0.0, 1_000_000.0);
+
     private static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private SFConfig() {}
