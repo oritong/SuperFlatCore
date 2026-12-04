@@ -38,6 +38,12 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("com.oritong.superflatcore.mixin.eaep.")) {
+            LoadingModList mods = FMLLoader.getLoadingModList();
+            if (mixinClassName.contains(".advancedae.") && mods != null && mods.getModFileById("advanced_ae") == null) return false;
+            if (mixinClassName.contains(".emi.") && mods != null && mods.getModFileById("emi") == null) return false;
+            return mods == null || mods.getModFileById("extendedae_plus") == null;
+        }
         if (EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN.equals(mixinClassName)) {
             LoadingModList loadingModList = FMLLoader.getLoadingModList();
             return loadingModList != null && loadingModList.getModFileById("extendedae_plus") != null;

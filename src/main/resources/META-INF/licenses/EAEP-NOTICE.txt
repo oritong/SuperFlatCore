@@ -1,0 +1,19 @@
+Selected wireless, upgrade-card, mirror-provider and crafting-accelerator code
+was ported from ExtendedAE Plus by GaLi and contributors.
+Source: https://github.com/GaLicn/ExtendedAE_Plus
+Authoritative reference: modpack extendedae_plus-1.6.4.jar.disabled, decompiled with CFR 0.152.
+SHA-256: d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae
+Readable source cross-check: f47161b4991513a3e8097028f5efc9a50bfa0fcf
+Selected recipes/models/loot/advancements are copied from the modpack JAR.
+Core adaptations: conditional registration/resources/network hooks, distinct packet
+channel, explicit constructor selector, idempotent unload cleanup, adjacent
+transceiver recursion guard, synchronized frequency/lock state, and virtual
+completion on the executing CPU only after its successful dispatch accounting.
+The ported Java files are identified by their source headers. They are adapted
+under LGPL-3.0-or-later; see EAEP-LGPL-3.0.txt. Source and modifications are
+available in https://github.com/oritong/SuperFlatCore.
+
+Original resources bundled under eaep_fallback retain the upstream resource
+license; see EAEP-RESOURCES.txt. Their authors retain their rights. This
+conditional pack contains only the resources for the requested items/blocks
+and is not mounted when the original ExtendedAE Plus mod is present.
