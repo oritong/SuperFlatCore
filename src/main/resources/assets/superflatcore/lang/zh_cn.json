@@ -373,5 +373,15 @@
   "superflatcore.pattern_upload.success": "样板已上传至 %s",
   "superflatcore.pattern_upload.full": "%s 已满或不接受此样板，样板保留在终端中",
   "superflatcore.pattern_upload.nothing_to_return": "无法取回上一个上传的样板：目标已离线或样板已被移动",
-  "superflatcore.pattern_upload.returned": "已将上一个上传的样板取回背包"
+  "superflatcore.pattern_upload.returned": "已将上一个上传的样板取回背包",
+  "superflatcore.pattern_upload.auto_unique": "唯一匹配自动上传：%s",
+  "superflatcore.pattern_upload.show_mappings": "显示映射编辑：%s",
+  "superflatcore.pattern_upload.mapping_key": "配方类型 ID 或搜索别名",
+  "superflatcore.pattern_upload.mapping_name": "供应器名称 / 搜索词",
+  "superflatcore.pattern_upload.mapping_list": "映射管理",
+  "superflatcore.pattern_upload.save": "保存",
+  "superflatcore.pattern_upload.delete": "删除",
+  "superflatcore.pattern_upload.mapping_saved": "映射已保存",
+  "superflatcore.pattern_upload.mapping_failed": "无法保存映射：请填写类型和名称；重名类型须填写完整 ID",
+  "superflatcore.pattern_upload.settings_failed": "无法保存上传设置，请检查配置目录权限"
 }

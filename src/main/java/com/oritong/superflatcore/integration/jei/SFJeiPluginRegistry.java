@@ -104,6 +104,8 @@ public final class SFJeiPluginRegistry {
         Set<String> uniqueClasses = new LinkedHashSet<>(PLUGIN_CLASSES);
         if (ModList.get().isLoaded("extendedae_plus")) {
             uniqueClasses.add(EXTENDED_AE_PLUS_PLUGIN_CLASS);
+        } else {
+            uniqueClasses.add("com.oritong.superflatcore.client.ae2pattern.PatternRecipeContext");
         }
         List<IModPlugin> plugins = new ArrayList<>(uniqueClasses.size());
         for (String className : uniqueClasses) {

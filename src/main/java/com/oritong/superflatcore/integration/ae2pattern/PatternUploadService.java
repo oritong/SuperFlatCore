@@ -50,6 +50,8 @@ public final class PatternUploadService {
     private record LastUpload(WeakReference<PatternContainer> target, int slot, ItemStack pattern) {
     }
 
+    private enum UploadResult { SUCCESS, DUPLICATE, FAILED }
+
     private static PatternEncodingTermMenu validMenu(ServerPlayer player, int menuId) {
         if (!PatternUploadCompat.useFallback() || player == null
                 || !(player.containerMenu instanceof PatternEncodingTermMenu menu)
@@ -99,11 +101,7 @@ public final class PatternUploadService {
             message(player, "unavailable");
             return;
         }
-        var slots = (PatternUploadMenu) menu;
-        Slot encodedSlot = slots.superflatcore$getEncodedPatternSlot();
-        ItemStack pattern = encodedSlot.getItem();
-        if (pattern.isEmpty() || !PatternDetailsHelper.isEncodedPattern(pattern)
-                || PatternDetailsHelper.decodePattern(pattern, player.level()) == null) {
+        if (!hasPattern(player, menu)) {
             message(player, "invalid_pattern");
             return;
         }
@@ -116,16 +114,45 @@ public final class PatternUploadService {
                 candidates.add(provider);
             }
         }
-        // Same-name providers form a single choice. Detect duplicates throughout
-        // that group before attempting its next free slot.
+        if (uploadTo(player, menu, candidates) == UploadResult.FAILED) {
+            message(player, "full", target.getTerminalGroup().name());
+        }
+    }
+
+    public static void encodeAndUpload(ServerPlayer player, int menuId, boolean shift, String providerName) {
+        var menu = validMenu(player, menuId);
+        if (menu == null) return;
+        menu.encode();
+        if (shift || !hasPattern(player, menu)) return;
+
+        if (!providerName.isBlank()) {
+            var matches = providers(menu.getNetworkNode().getGrid()).stream()
+                    .filter(provider -> groupKey(provider).equals(providerName))
+                    .sorted(Comparator.comparingInt((PatternContainer provider) ->
+                            freeSlots(provider.getTerminalPatternInventory())).reversed()).toList();
+            if (uploadTo(player, menu, matches) != UploadResult.FAILED) return;
+        }
+    }
+
+    private static boolean hasPattern(ServerPlayer player, PatternEncodingTermMenu menu) {
+        ItemStack pattern = ((PatternUploadMenu) menu).superflatcore$getEncodedPatternSlot().getItem();
+        return !pattern.isEmpty() && PatternDetailsHelper.isEncodedPattern(pattern)
+                && PatternDetailsHelper.decodePattern(pattern, player.level()) != null;
+    }
+
+    private static UploadResult uploadTo(ServerPlayer player, PatternEncodingTermMenu menu,
+                                         List<PatternContainer> candidates) {
+        var slots = (PatternUploadMenu) menu;
+        Slot encodedSlot = slots.superflatcore$getEncodedPatternSlot();
+        ItemStack pattern = encodedSlot.getItem();
         for (var provider : candidates) {
             if (containsPattern(provider.getTerminalPatternInventory(), pattern)) {
                 encodedSlot.set(shrinkOne(pattern));
                 var remainder = slots.superflatcore$getBlankPatternSlot().safeInsert(AEItems.BLANK_PATTERN.stack());
                 player.getInventory().placeItemBackInInventory(remainder);
                 menu.broadcastChanges();
-                message(player, "duplicate", target.getTerminalGroup().name());
-                return;
+                message(player, "duplicate", provider.getTerminalGroup().name());
+                return UploadResult.DUPLICATE;
             }
         }
         for (var provider : candidates) {
@@ -144,11 +171,11 @@ public final class PatternUploadService {
                             new WeakReference<>(provider), slot, single.copy()));
                     menu.broadcastChanges();
                     message(player, "success", provider.getTerminalGroup().name());
-                    return;
+                    return UploadResult.SUCCESS;
                 }
             }
         }
-        message(player, "full", target.getTerminalGroup().name());
+        return UploadResult.FAILED;
     }
 
     public static void returnLast(ServerPlayer player, int menuId) {

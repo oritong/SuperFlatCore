@@ -6,9 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.Unique;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -22,8 +20,9 @@ public abstract class Ea2JeiStockOverlayMixin {
     @Final
     private List<?> slots;
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("TAIL"), remap = false)
-    private void superflatcore$renderStock(GuiGraphics graphics, CallbackInfo ci) {
+    // Called by the mixin plugin's wrapper, with the original receiver intact.
+    @Unique
+    public void superflatcore$renderStock(GuiGraphics graphics) {
         if (!NetworkStockOverlayClient.isEnabled()) {
             return;
         }

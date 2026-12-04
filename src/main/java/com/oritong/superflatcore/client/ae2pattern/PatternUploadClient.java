@@ -3,15 +3,18 @@ package com.oritong.superflatcore.client.ae2pattern;
 import appeng.client.gui.Icon;
 import appeng.client.gui.me.items.PatternEncodingTermScreen;
 import appeng.client.gui.widgets.IconButton;
+import appeng.menu.me.items.PatternEncodingTermMenu;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.integration.ae2pattern.PatternProvidersPacket;
 import com.oritong.superflatcore.integration.ae2pattern.PatternUploadCompat;
 import com.oritong.superflatcore.integration.ae2pattern.PatternUploadRequest;
+import com.oritong.superflatcore.integration.ae2pattern.EncodeAndUploadPacket;
+import com.oritong.superflatcore.integration.ae2pattern.PatternUploadRules;
+import com.oritong.superflatcore.integration.ae2pattern.PatternUploadService.ProviderEntry;
 import com.oritong.superflatcore.network.SFNetwork;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -20,8 +23,14 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.lang.ref.WeakReference;
+import java.util.List;
+
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID, value = Dist.CLIENT)
 public final class PatternUploadClient {
+    private static WeakReference<PatternEncodingTermMenu> cachedMenu = new WeakReference<>(null);
+    private static List<ProviderEntry> cachedProviders = List.of();
+
     private PatternUploadClient() {
     }
 
@@ -31,6 +40,11 @@ public final class PatternUploadClient {
                 || !(event.getScreen() instanceof PatternEncodingTermScreen<?> screen)) {
             return;
         }
+        if (cachedMenu.get() != screen.getMenu()) {
+            cachedMenu = new WeakReference<>(screen.getMenu());
+            cachedProviders = List.of();
+        }
+        refresh(screen.getMenu());
         var bounds = new Rect2i(screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize());
         var anchor = screen.getStyle().getWidget("encodePattern").resolve(bounds);
         var button = new IconButton(ignored -> {
@@ -55,7 +69,8 @@ public final class PatternUploadClient {
                 var label = Component.translatable(Screen.hasShiftDown()
                         ? "superflatcore.pattern_upload.return_last" : "superflatcore.pattern_upload.title");
                 setMessage(label);
-                setTooltip(Tooltip.create(label));
+                // AE2 reads IconButton's ITooltip. Do not also register a
+                // vanilla Tooltip: that renders a second box over the first.
                 // Scale only the visual; the hitbox matches the 12-pixel button.
                 RenderSystem.disableDepthTest();
                 RenderSystem.enableBlend();
@@ -81,10 +96,34 @@ public final class PatternUploadClient {
     }
 
     public static void receive(PatternProvidersPacket packet) {
-        if (PatternUploadCompat.useFallback()
-                && Minecraft.getInstance().screen instanceof PatternProviderScreen screen
+        var player = Minecraft.getInstance().player;
+        if (!PatternUploadCompat.useFallback() || player == null
+                || !(player.containerMenu instanceof PatternEncodingTermMenu menu)
+                || menu.containerId != packet.menuId()) return;
+        cachedMenu = new WeakReference<>(menu);
+        cachedProviders = packet.providers();
+        if (Minecraft.getInstance().screen instanceof PatternProviderScreen screen
                 && screen.menuId() == packet.menuId()) {
             screen.updateProviders(packet.providers());
         }
+    }
+
+    public static void refresh(PatternEncodingTermMenu menu) {
+        SFNetwork.CHANNEL.sendToServer(new PatternUploadRequest(menu.containerId, PatternUploadRequest.Action.LIST, 0));
+    }
+
+    public static void encode(PatternEncodingTermMenu menu) {
+        if (!PatternUploadCompat.useFallback()) return;
+        var category = PatternRecipeContext.get(menu);
+        ProviderEntry unique = null;
+        if (!Screen.hasShiftDown() && PatternUploadSettings.get().autoUpload()
+                && category != null && cachedMenu.get() == menu) {
+            unique = PatternUploadRules.uniqueMatch(cachedProviders, category.search(),
+                    entry -> entry.name().getString(), entry -> Component.Serializer.toJson(entry.name()));
+        }
+        SFNetwork.CHANNEL.sendToServer(new EncodeAndUploadPacket(menu.containerId, Screen.hasShiftDown(),
+                unique == null ? "" : Component.Serializer.toJson(unique.name())));
+        if (unique != null) PatternRecipeContext.consume(menu);
+        refresh(menu);
     }
 }

@@ -6,7 +6,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
 }
 
-version = '1.5.5'
+version = '1.5.5-hotfix1'
 group = 'com.oritong.superflatcore'
 archivesBaseName = 'superflatcore'
 
@@ -156,6 +156,25 @@ tasks.register('verifyGeneralCircuitPriority', JavaExec) {
 }
 
 tasks.named('check') { dependsOn tasks.named('verifyGeneralCircuitPriority') }
+
+tasks.register('verifyPatternUploadRules', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.oritong.superflatcore.integration.ae2pattern.PatternUploadRulesTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyPatternUploadRules') }
+
+tasks.register('verifyPatternUploadIntegration', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.oritong.superflatcore.integration.ae2pattern.PatternUploadIntegrationTest'
+    args file('local_maven/appeng/appliedenergistics2-forge/15.4.10/appliedenergistics2-forge-15.4.10.jar').absolutePath
+    args file(findProperty('jeiRuntimeJar') ?:
+            'local_maven/mezz/jei/15.20.0.134/jei-1.20.1-forge-15.20.0.134.jar').absolutePath
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyPatternUploadIntegration') }
 
 publishing {
     publications {

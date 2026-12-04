@@ -1,6 +1,7 @@
 package com.oritong.superflatcore.mixin;
 
 import com.oritong.superflatcore.asm.RecountItemDecorationPatch;
+import com.oritong.superflatcore.asm.JeiStockOverlayPatch;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
@@ -43,7 +44,11 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
         }
         if (EA2_JEI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)
                 || EA2_EMI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)
-                || AE2_PATTERN_UPLOAD_MIXIN.equals(mixinClassName)) {
+                || AE2_PATTERN_UPLOAD_MIXIN.equals(mixinClassName)
+                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2PatternEncodeButtonMixin")
+                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2JeiPatternRecipeMixin")
+                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2BookmarkPriorityMixin")
+                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2EmiPatternRecipeMixin")) {
             LoadingModList loadingModList = FMLLoader.getLoadingModList();
             return loadingModList == null || loadingModList.getModFileById("extendedae_plus") == null;
         }
@@ -71,6 +76,9 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (RECOUNT_ITEM_DECORATIONS_MIXIN.equals(mixinClassName)) {
             RecountItemDecorationPatch.apply(targetClass);
+        }
+        if (EA2_JEI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)) {
+            JeiStockOverlayPatch.apply(targetClass);
         }
     }
 }
