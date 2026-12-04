@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.7`
+Current version: `1.5.8`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -61,6 +61,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **GT model registration:** Uses a thread-safe listener list during parallel mod construction, preventing startup crashes and lost renderer registrations when covers and other models initialize concurrently.
 - **Infinite Programmed Circuit Cell:** `superflatcore:infinite_programmed_circuit_cell` supplies all 33 GT programmed circuits (configurations 0-32) without depletion through AE2 drives and chests. Only those exact circuit variants are accepted as returns. Uses ExtendedAE's infinity-cell item texture, drive model and configured idle energy cost.
 - **Automatic circuit configuration:** Inserting GT programmed circuits (0-32) into single-block machines or item input buses replaces their ghost circuit configuration, accepting the supplied stack and retaining one ghost copy like GTLCore. Ordinary input slots remain available for materials, even when switching configurations with full inputs. Simulation does not change the circuit or supplied stack; recipe checks never consume the ghost circuit. Existing input filters, output-side restrictions and controllers that disable circuit slots remain effective. Dual input hatches inherit this behavior.
+- **Pattern provider blocking:** Follows GTLCore by excluding GT programmed circuits from blocking-mode input checks, so a configured ghost circuit in a machine or input bus does not prevent the next batch. Applies to AE2, ExtendedAE and AdvancedAE providers. Other item and fluid inputs still block normally; encoded circuit inputs are still delivered.
 - **ME Beam Former:** Extends the straight-line connection range of both the block and cable part from 32 to 128 blocks. Omni beam bindings allow up to 128 blocks on each axis. Straight-beam facing and obstruction checks and wireless energy tower limits retain their original behavior.
 - **AE2 Crafting Co-Processing Unit:** Sneak-right-click disassembly returns `kubejs:general_circuit_ev` instead of an Engineering Processor, retaining the Crafting Unit and original return quantities.
 - **Tinkers' Construct:** Completes the server's melting and casting recipes after KubeJS finishes loading, before clients receive them. Temperature adjustments apply to GT-only materials, with aluminum explicitly set to 1250 C across melting, tool parts and material casting (both aluminum/aluminium names and fluid tags). Other native Tinkers materials keep each existing recipe temperature, including parts and composites using GT fluids; supplementary GT item forms use the matching Tinkers molten-fluid temperature. Loaded recipe objects and their display caches are not rewritten afterward.
