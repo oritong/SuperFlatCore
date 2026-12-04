@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "superflatcore:block/wireless_transceiver/wireless_transceiver_4"
+  }
+}

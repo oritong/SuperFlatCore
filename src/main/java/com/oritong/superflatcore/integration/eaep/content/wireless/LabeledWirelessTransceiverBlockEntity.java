@@ -91,7 +91,7 @@ public class LabeledWirelessTransceiverBlockEntity extends AEBaseBlockEntity imp
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.extendedae_plus.labeled_wireless_transceiver");
+        return Component.translatable("block.superflatcore.labeled_wireless_transceiver");
     }
 
     @Override

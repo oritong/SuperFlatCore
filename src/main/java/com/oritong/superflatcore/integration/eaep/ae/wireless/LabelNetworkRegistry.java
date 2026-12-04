@@ -36,7 +36,7 @@ import java.util.Comparator;
  * - 记录在线端点集合，端点卸载后需调用 unregister。
  */
 public class LabelNetworkRegistry extends SavedData {
-    public static final String SAVE_ID = ExtendedAEPlus.MODID + "_label_networks";
+    public static final String SAVE_ID = ExtendedAEPlus.LEGACY_MODID + "_label_networks";
 
     private static final long CHANNEL_START = 1_000_000L;
 

@@ -1,0 +1,33 @@
+{
+  "variants": {
+    "push_direction=all": {
+      "model": "superflatcore:block/mirror_pattern_provider"
+    },
+    "push_direction=down": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented",
+      "x": 180
+    },
+    "push_direction=east": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented",
+      "x": 90,
+      "y": 90
+    },
+    "push_direction=north": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented",
+      "x": 90
+    },
+    "push_direction=south": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented",
+      "x": 90,
+      "y": 180
+    },
+    "push_direction=up": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented"
+    },
+    "push_direction=west": {
+      "model": "superflatcore:block/mirror_pattern_provider_oriented",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

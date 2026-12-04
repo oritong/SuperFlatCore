@@ -100,9 +100,9 @@ public class ChannelCardItem extends UpgradeCardItem {
         // 显示频道
         long ch = getChannel(stack);
         if (ch == 0L) {
-            lines.add(Component.translatable("item.extendedae_plus.channel_card.channel.unset"));
+            lines.add(Component.translatable("item.superflatcore.channel_card.channel.unset"));
         } else {
-            lines.add(Component.translatable("item.extendedae_plus.channel_card.channel", ch));
+            lines.add(Component.translatable("item.superflatcore.channel_card.channel", ch));
         }
 
         // 显示所有者信息
@@ -111,12 +111,12 @@ public class ChannelCardItem extends UpgradeCardItem {
 
         if (ownerUUID != null) {
             if (teamName != null && !teamName.isEmpty()) {
-                lines.add(Component.translatable("item.extendedae_plus.channel_card.owner.team", teamName));
+                lines.add(Component.translatable("item.superflatcore.channel_card.owner.team", teamName));
             } else {
-                lines.add(Component.translatable("item.extendedae_plus.channel_card.owner.player", ownerUUID.toString().substring(0, 8)));
+                lines.add(Component.translatable("item.superflatcore.channel_card.owner.player", ownerUUID.toString().substring(0, 8)));
             }
         } else {
-            lines.add(Component.translatable("item.extendedae_plus.channel_card.owner.unset"));
+            lines.add(Component.translatable("item.superflatcore.channel_card.owner.unset"));
         }
     }
 
@@ -143,7 +143,7 @@ public class ChannelCardItem extends UpgradeCardItem {
 
             if (next != ch) {
                 setChannel(stack, next);
-                player.displayClientMessage(Component.translatable("item.extendedae_plus.channel_card.set", next), true);
+                player.displayClientMessage(Component.translatable("item.superflatcore.channel_card.set", next), true);
             }
         }
 
@@ -185,7 +185,7 @@ public class ChannelCardItem extends UpgradeCardItem {
                 // 已有所有者，清除
                 clearOwner(stack);
                 player.displayClientMessage(
-                    Component.translatable("item.extendedae_plus.channel_card.owner.cleared"),
+                    Component.translatable("item.superflatcore.channel_card.owner.cleared"),
                     true
                 );
             } else {
@@ -198,7 +198,7 @@ public class ChannelCardItem extends UpgradeCardItem {
                 setTeamName(stack, teamName.getString());
 
                 player.displayClientMessage(
-                    Component.translatable("item.extendedae_plus.channel_card.owner.bound", teamName),
+                    Component.translatable("item.superflatcore.channel_card.owner.bound", teamName),
                     true
                 );
             }

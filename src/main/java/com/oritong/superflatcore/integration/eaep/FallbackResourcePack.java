@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
-/** Keep original EAEP registry/model IDs without overriding an installed EAEP's resources. */
+/** Mount the port's superflatcore resources only while the EAEP fallback is active. */
 @Mod.EventBusSubscriber(modid = "superflatcore", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class FallbackResourcePack {
     @SubscribeEvent

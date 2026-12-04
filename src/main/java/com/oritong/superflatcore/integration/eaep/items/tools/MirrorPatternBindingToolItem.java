@@ -122,34 +122,34 @@ public class MirrorPatternBindingToolItem extends Item {
             TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
 
-        tooltipComponents.add(Component.translatable("item.extendedae_plus.mirror_pattern_binding_tool.tip.select"));
-        tooltipComponents.add(Component.translatable("item.extendedae_plus.mirror_pattern_binding_tool.tip.bind"));
-        tooltipComponents.add(Component.translatable("item.extendedae_plus.mirror_pattern_binding_tool.tip.unbind"));
-        tooltipComponents.add(Component.translatable("item.extendedae_plus.mirror_pattern_binding_tool.tip.range"));
+        tooltipComponents.add(Component.translatable("item.superflatcore.mirror_pattern_binding_tool.tip.select"));
+        tooltipComponents.add(Component.translatable("item.superflatcore.mirror_pattern_binding_tool.tip.bind"));
+        tooltipComponents.add(Component.translatable("item.superflatcore.mirror_pattern_binding_tool.tip.unbind"));
+        tooltipComponents.add(Component.translatable("item.superflatcore.mirror_pattern_binding_tool.tip.range"));
 
         var selectedMaster = getSelectedMaster(stack);
         if (selectedMaster != null) {
             var pos = selectedMaster.pos();
             tooltipComponents.add(Component.translatable(
-                    "item.extendedae_plus.mirror_pattern_binding_tool.selected",
+                    "item.superflatcore.mirror_pattern_binding_tool.selected",
                     pos.getX(),
                     pos.getY(),
                     pos.getZ()));
             tooltipComponents.add(Component.translatable(
-                    "item.extendedae_plus.mirror_pattern_binding_tool.dimension",
+                    "item.superflatcore.mirror_pattern_binding_tool.dimension",
                     selectedMaster.dimension().location().toString()));
             if (selectedMaster.side() != null) {
                 tooltipComponents.add(Component.literal("方向: " + selectedMaster.side().getSerializedName()));
             }
         } else {
-            tooltipComponents.add(Component.translatable("item.extendedae_plus.mirror_pattern_binding_tool.unset"));
+            tooltipComponents.add(Component.translatable("item.superflatcore.mirror_pattern_binding_tool.unset"));
         }
 
         var selectedRangeStart = getSelectedRangeStart(stack);
         if (selectedRangeStart != null) {
             var pos = selectedRangeStart.pos();
             tooltipComponents.add(Component.translatable(
-                    "item.extendedae_plus.mirror_pattern_binding_tool.range_start",
+                    "item.superflatcore.mirror_pattern_binding_tool.range_start",
                     pos.getX(),
                     pos.getY(),
                     pos.getZ()));

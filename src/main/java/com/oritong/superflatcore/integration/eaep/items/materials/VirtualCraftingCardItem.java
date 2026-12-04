@@ -29,7 +29,7 @@ public class VirtualCraftingCardItem extends UpgradeCardItem {
                                  List<Component> lines,
                                  TooltipFlag flag) {
         super.appendHoverText(stack, level, lines, flag);
-        lines.add(Component.translatable("item.extendedae_plus.virtual_crafting_card.tooltip_main"));
-        lines.add(Component.translatable("item.extendedae_plus.virtual_crafting_card.tooltip_detail"));
+        lines.add(Component.translatable("item.superflatcore.virtual_crafting_card.tooltip_main"));
+        lines.add(Component.translatable("item.superflatcore.virtual_crafting_card.tooltip_detail"));
     }
 }
