@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_default",
+    "down": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_back",
+    "up": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_front",
+    "north": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_side",
+    "south": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_side",
+    "east": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_side",
+    "west": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_side"
+  }
+}

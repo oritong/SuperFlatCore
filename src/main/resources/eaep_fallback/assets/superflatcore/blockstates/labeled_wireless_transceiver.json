@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "state=false": {
+      "model": "superflatcore:block/wirelesstransceiver/lable_wireless_transceiver_off"
+    },
+    "state=true": {
+      "model": "superflatcore:block/wirelesstransceiver/lable_wireless_transceiver_on"
+    }
+  }
+}

@@ -4,11 +4,14 @@ Source: https://github.com/GaLicn/ExtendedAE_Plus
 Authoritative reference: modpack extendedae_plus-1.6.4.jar.disabled, decompiled with CFR 0.152.
 SHA-256: d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae
 Readable source cross-check: f47161b4991513a3e8097028f5efc9a50bfa0fcf
-Selected recipes/models/loot/advancements are copied from the modpack JAR.
+Selected recipes/models/loot/advancements are copied from the modpack JAR,
+with resource and registry references adapted to the superflatcore namespace.
 Core adaptations: conditional registration/resources/network hooks, distinct packet
 channel, explicit constructor selector, idempotent unload cleanup, adjacent
 transceiver recursion guard, synchronized frequency/lock state, and virtual
 completion on the executing CPU only after its successful dispatch accounting.
+Since 1.5.7 the port registers only superflatcore objects, with conditional
+Forge aliases and missing mappings for the selected legacy extendedae_plus IDs.
 The ported Java files are identified by their source headers. They are adapted
 under LGPL-3.0-or-later; see EAEP-LGPL-3.0.txt. Source and modifications are
 available in https://github.com/oritong/SuperFlatCore.

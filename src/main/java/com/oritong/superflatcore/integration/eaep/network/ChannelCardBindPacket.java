@@ -57,7 +57,7 @@ public class ChannelCardBindPacket {
                 // 已有所有者，清除
                 ChannelCardItem.clearOwner(stack);
                 player.displayClientMessage(
-                    Component.translatable("item.extendedae_plus.channel_card.owner.cleared"),
+                    Component.translatable("item.superflatcore.channel_card.owner.cleared"),
                     true
                 );
             } else {
@@ -70,7 +70,7 @@ public class ChannelCardBindPacket {
                 ChannelCardItem.setTeamName(stack, teamName.getString());
 
                 player.displayClientMessage(
-                    Component.translatable("item.extendedae_plus.channel_card.owner.bound", teamName),
+                    Component.translatable("item.superflatcore.channel_card.owner.bound", teamName),
                     true
                 );
             }

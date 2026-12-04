@@ -1,6 +1,6 @@
 # EAEP 功能核对
 
-当前版本：`1.5.6`。
+当前版本：`1.5.7`。
 
 移植基准是整合包里的 `extendedae_plus-1.6.4.jar.disabled`，已用 CFR 0.152 反编译核对。
 SHA-256：`d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae`。
@@ -22,9 +22,9 @@ GitHub 主分支 `f47161b` 仅用于可读源码交叉核对，最终配方、�
 
 ## 1.5.6 新增的物品和方块
 
-下面 11 个注册 ID 均保留 `extendedae_plus:` 命名空间。不安装 EAEP 时由 Core 注册，安装 EAEP 时 Core 不注册这些内容，也不挂载对应资源包或应用移植 mixin。可在 JEI/EMI 搜索中文名、完整 ID，或从原版“功能方块”及 GT 物品分页取得。
+下面 11 个注册 ID 从 1.5.7 起使用 `superflatcore:` 命名空间。不安装 EAEP 时，旧 `extendedae_plus:*` 名称通过 Forge 别名和缺失映射转为对应的 SFC 对象；背包、容器、已放置方块、方块实体及升级卡的 NBT 保持原样。保存后使用 SFC 注册名。旧名称仅作为兼容查询别名，不额外注册重复物品。安装 EAEP 时 Core 不注册这些内容、不启用转换，也不挂载对应资源包或应用移植 mixin。可在 JEI/EMI 搜索中文名、完整 ID，或从原版“功能方块”及 GT 物品分页取得。
 
-| ID（省略 `extendedae_plus:`） | 功能/使用方法 |
+| ID（省略 `superflatcore:`） | 功能/使用方法 |
 | --- | --- |
 | `wireless_transceiver` | 无线收发器。右键切换主从；潜行右键加频道，潜行左键减频道；红石火把/木棍步长为 10。扳手右键锁定/解锁，潜行左键打开频道输入框，潜行右键拆卸。 |
 | `labeled_wireless_transceiver` | 标签无线收发器。右键打开标签管理界面，同所有者/队伍、同标签加入同一网络。 |
@@ -37,6 +37,8 @@ GitHub 主分支 `f47161b` 仅用于可读源码交叉核对，最终配方、�
 | `64x_crafting_accelerator` | 64 线程合成加速器。 |
 | `256x_crafting_accelerator` | 256 线程合成加速器。 |
 | `1024x_crafting_accelerator` | 1024 线程合成加速器。 |
+
+原来的 `extendedae_plus_label_networks.dat` 文件名保持兼容，已有无线标签、频道和绑定继续使用；只有以上 11 个物品、8 个方块及对应的 3 个方块实体参与转换，其他 EAEP 内容不映射。
 
 无线默认允许跨维度；关闭 `eaepWirelessCrossDimension` 后使用 `eaepWirelessRange`（默认 256 格）。`eaepWirelessIdlePower` 默认 100 AE/t。
 

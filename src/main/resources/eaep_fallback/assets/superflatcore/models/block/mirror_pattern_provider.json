@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "superflatcore:block/mirror_pattern_provider/mirror_pattern_provider_default"
+  }
+}

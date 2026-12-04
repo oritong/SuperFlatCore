@@ -13,7 +13,8 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 /** Owns only the requested EAEP fallback content; this is not a second mod container. */
 @Mod.EventBusSubscriber(modid = "superflatcore")
 public final class ExtendedAEPlus {
-    public static final String MODID = "extendedae_plus";
+    public static final String MODID = "superflatcore";
+    public static final String LEGACY_MODID = "extendedae_plus";
     private ExtendedAEPlus() {}
     public static ResourceLocation id(String path) { return new ResourceLocation(MODID, path); }
     public static boolean enabled() { return PatternUploadCompat.useFallback(); }
@@ -24,6 +25,7 @@ public final class ExtendedAEPlus {
         ModItems.ITEMS.register(bus);
         ModBlockEntities.TYPES.register(bus);
         ModMenuTypes.MENUS.register(bus);
+        bus.addListener(EaepRegistryMigration::registerAliases);
         bus.addListener(ExtendedAEPlus::setup);
         bus.addListener(ModItems::creativeItems);
     }

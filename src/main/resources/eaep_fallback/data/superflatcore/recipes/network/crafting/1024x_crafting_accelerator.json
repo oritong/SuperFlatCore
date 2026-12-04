@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "ae2:cell_component_256k"
+    },
+    "C": {
+      "item": "superflatcore:256x_crafting_accelerator"
+    }
+  },
+  "pattern": [
+    "   ",
+    "ACA",
+    "   "
+  ],
+  "result": {
+    "item": "superflatcore:1024x_crafting_accelerator"
+  },
+  "show_notification": true
+}

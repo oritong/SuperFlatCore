@@ -87,19 +87,20 @@ public final class EaepContentTest {
                 }
             }
         }
+        net.minecraftforge.registries.EaepMigrationTestHarness.verify();
         Path root = project.resolve("src/main/resources/eaep_fallback");
         Set<String> recipes = new HashSet<>();
-        try (var files = Files.walk(root.resolve("data/extendedae_plus/recipes"))) {
+        try (var files = Files.walk(root.resolve("data/superflatcore/recipes"))) {
             for (var path : files.filter(p -> p.toString().endsWith(".json")).toList()) {
                 var recipe = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
                 String result = recipe.getAsJsonObject("result").get("item").getAsString();
-                if (result.startsWith("extendedae_plus:")) recipes.add(result.substring("extendedae_plus:".length()));
+                if (result.startsWith("superflatcore:")) recipes.add(result.substring("superflatcore:".length()));
             }
         }
         check(recipes.equals(IDS), "Recipe set must cover exactly the 11 requested items: " + recipes);
-        var lang = JsonParser.parseString(Files.readString(root.resolve("assets/extendedae_plus/lang/zh_cn.json"))).getAsJsonObject();
+        var lang = JsonParser.parseString(Files.readString(root.resolve("assets/superflatcore/lang/zh_cn.json"))).getAsJsonObject();
         try (var files = Files.walk(project.resolve("src/main/java/com/oritong/superflatcore/integration/eaep"))) {
-            var keys = java.util.regex.Pattern.compile("\"((?:item\\.|block\\.|tooltip\\.)?extendedae_plus\\.[a-zA-Z0-9_.]+)\"");
+            var keys = java.util.regex.Pattern.compile("\"((?:(?:item|block)\\.superflatcore|(?:tooltip\\.)?extendedae_plus)\\.[a-zA-Z0-9_.]+)\"");
             for (var source : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                 var matcher = keys.matcher(Files.readString(source));
                 while (matcher.find()) {
@@ -116,14 +117,14 @@ public final class EaepContentTest {
         var commonStyle = JsonParser.parseString(readJarResource(args, "assets/ae2/screens/common/common.json")).getAsJsonObject();
         check(commonStyle.getAsJsonObject("widgets").has("upgrades"), "Upgrade panel layout must exist");
         for (String id : IDS) {
-            check(Files.exists(root.resolve("assets/extendedae_plus/models/item/" + id + ".json")), "Missing item model " + id);
-            check(lang.has("item.extendedae_plus." + id) || lang.has("block.extendedae_plus." + id), "Missing Chinese name " + id);
+            check(Files.exists(root.resolve("assets/superflatcore/models/item/" + id + ".json")), "Missing item model " + id);
+            check(lang.has("item.superflatcore." + id) || lang.has("block.superflatcore." + id), "Missing Chinese name " + id);
             if (id.contains("transceiver") || id.contains("accelerator") || id.equals("mirror_pattern_provider")) {
-                check(Files.exists(root.resolve("assets/extendedae_plus/blockstates/" + id + ".json")), "Missing blockstate " + id);
-                check(Files.exists(root.resolve("data/extendedae_plus/loot_tables/blocks/" + id + ".json")), "Missing loot " + id);
+                check(Files.exists(root.resolve("assets/superflatcore/blockstates/" + id + ".json")), "Missing blockstate " + id);
+                check(Files.exists(root.resolve("data/superflatcore/loot_tables/blocks/" + id + ".json")), "Missing loot " + id);
             }
         }
-        try (var files = Files.walk(root.resolve("assets/extendedae_plus"))) {
+        try (var files = Files.walk(root.resolve("assets/superflatcore"))) {
             for (var path : files.filter(p -> p.toString().endsWith(".json") && !p.toString().contains("lang")).toList()) {
                 validateReferences(root, JsonParser.parseString(Files.readString(path)));
             }
@@ -133,8 +134,8 @@ public final class EaepContentTest {
         check("中文_Alpha-12".equals(LabelNetworkRegistry.normalizeLabel(" 中文_Alpha-12 ")), "Label unicode/trim");
         check(LabelNetworkRegistry.normalizeLabel("a/b") == null, "Illegal label");
         check(LabelNetworkRegistry.normalizeLabel(" ") == null, "Empty label");
-        check(Files.exists(root.resolve("assets/extendedae_plus/textures/gui/show_ae2_inventory_on.png")), "Missing enabled overlay button");
-        check(Files.exists(root.resolve("assets/extendedae_plus/textures/gui/show_ae2_inventory_off.png")), "Missing disabled overlay button");
+        check(Files.exists(root.resolve("assets/superflatcore/textures/gui/show_ae2_inventory_on.png")), "Missing enabled overlay button");
+        check(Files.exists(root.resolve("assets/superflatcore/textures/gui/show_ae2_inventory_off.png")), "Missing disabled overlay button");
         Object cpu = new Object(), otherCpu = new Object(), job = new Object(), otherJob = new Object();
         VirtualCraftingExecution.begin(cpu, job);
         check(VirtualCraftingExecution.currentLogic() == cpu, "Track actual executing CPU");
@@ -167,11 +168,11 @@ public final class EaepContentTest {
         else if (element.isJsonArray()) for (var value : element.getAsJsonArray()) validateReferences(root, value);
         else if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
             String ref = element.getAsString();
-            if (!ref.startsWith("extendedae_plus:")) return;
-            String path = ref.substring("extendedae_plus:".length());
+            if (!ref.startsWith("superflatcore:")) return;
+            String path = ref.substring("superflatcore:".length());
             if (path.matches("block/crafting/[0-9]+x_accelerator_formed_v2")) return; // Native AE2 connected model.
-            check(Files.exists(root.resolve("assets/extendedae_plus/models/" + path + ".json"))
-                    || Files.exists(root.resolve("assets/extendedae_plus/textures/" + path + ".png")), "Missing model/texture " + ref);
+            check(Files.exists(root.resolve("assets/superflatcore/models/" + path + ".json"))
+                    || Files.exists(root.resolve("assets/superflatcore/textures/" + path + ".png")), "Missing model/texture " + ref);
         }
     }
     private static ClassNode readClass(String name) throws IOException {

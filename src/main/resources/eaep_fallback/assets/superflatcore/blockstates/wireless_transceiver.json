@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "state=0": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_0" },
+    "state=1": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_1" },
+    "state=2": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_2" },
+    "state=3": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_3" },
+    "state=4": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_4" },
+    "state=5": { "model": "superflatcore:block/wirelesstransceiver/wireless_transceiver_5" }
+  }
+}
