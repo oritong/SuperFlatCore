@@ -4,6 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -259,6 +261,8 @@ public final class LargeRocketEngineRulesTest {
             }
         }
 
+        verifyCasingPalettes(res);
+
         // Verify controller model references only existing superflatcore textures
         JsonObject ctrlModel = JsonParser.parseString(
                 Files.readString(res.resolve("assets/superflatcore/models/block/machine/large_rocket_engine.json"),
@@ -378,6 +382,75 @@ public final class LargeRocketEngineRulesTest {
                         && !machineSrc.contains("getHolderEfficiency")
                         && !machineSrc.contains("getHolderPowerMultiplier"),
                 "LargeRocketEngineMachine must ignore rotor holder and rotor stats in power generation");
+    }
+
+    private static void verifyCasingPalettes(Path res) throws IOException {
+        verifyTurbodynePalette(res.resolve("assets/superflatcore/textures/block/turbodyne_casing.png"), 16, true);
+        verifyTurbodynePalette(res.resolve("assets/superflatcore/textures/block/turbodyne_casing_ctm.png"), 32, false);
+        verifyInconelSilverWhitePalette(res.resolve("assets/superflatcore/textures/block/inconel_reinforced_casing.png"), 16);
+        verifyInconelSilverWhitePalette(res.resolve("assets/superflatcore/textures/block/inconel_reinforced_casing_ctm.png"), 32);
+    }
+
+    private static void verifyTurbodynePalette(Path path, int expectedSize, boolean baseTile) throws IOException {
+        BufferedImage img = ImageIO.read(path.toFile());
+        assertEquals(expectedSize, img.getWidth(), "width for " + path.getFileName());
+        assertEquals(expectedSize, img.getHeight(), "height for " + path.getFileName());
+        for (int y = 0; y < expectedSize; y++) {
+            for (int x = 0; x < expectedSize; x++) {
+                int argb = img.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                assertEquals(255, a, "opaque pixel in " + path.getFileName());
+                assertTrue(!(g - r > 20 && b - r > 20),
+                        "turbodyne must not retain cyan-teal trim at (" + x + "," + y + ") in " + path.getFileName());
+            }
+        }
+        int minX = baseTile ? 6 : 0;
+        int maxX = baseTile ? 9 : 15;
+        int minY = baseTile ? 6 : 0;
+        int maxY = baseTile ? 9 : 15;
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = minX; x <= maxX; x++) {
+                int argb = img.getRGB(x, y);
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                assertTrue(r > g && b > g,
+                        "turbodyne titanium plate must have lavender-titanium hue at (" + x + "," + y + ") in " + path.getFileName());
+                int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                assertTrue(lum >= 105 && lum <= 200,
+                        "turbodyne titanium plate brightness out of range at (" + x + "," + y + "): " + lum);
+            }
+        }
+    }
+
+    private static void verifyInconelSilverWhitePalette(Path path, int expectedSize) throws IOException {
+        BufferedImage img = ImageIO.read(path.toFile());
+        assertEquals(expectedSize, img.getWidth(), "width for " + path.getFileName());
+        assertEquals(expectedSize, img.getHeight(), "height for " + path.getFileName());
+        long lumSum = 0L;
+        for (int y = 0; y < expectedSize; y++) {
+            for (int x = 0; x < expectedSize; x++) {
+                int argb = img.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                assertEquals(255, a, "opaque pixel in " + path.getFileName());
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                assertTrue(max - min <= 26,
+                        "inconel silver-white chroma too high at (" + x + "," + y + ") in " + path.getFileName());
+                assertTrue(!(r > b + 5 || g > b + 5),
+                        "inconel must not retain olive/warm cast at (" + x + "," + y + ") in " + path.getFileName());
+                lumSum += (r * 299L + g * 587L + b * 114L) / 1000L;
+            }
+        }
+        long meanLum = lumSum / ((long) expectedSize * expectedSize);
+        assertTrue(meanLum >= 170L,
+                "inconel silver-white mean luminance too dark for " + path.getFileName() + ": " + meanLum);
     }
 
     private static int readIntBE(byte[] bytes, int offset) {
