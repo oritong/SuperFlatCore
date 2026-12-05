@@ -201,6 +201,7 @@ public final class LargeRocketEngineRulesTest {
         // Verify textures exist, have valid PNG signature, and animated strips have valid .mcmeta
         List<String> textures = List.of(
                 "assets/superflatcore/textures/block/turbodyne_casing.png",
+                "assets/superflatcore/textures/block/turbodyne_casing_ctm.png",
                 "assets/superflatcore/textures/block/inconel_reinforced_casing.png",
                 "assets/superflatcore/textures/block/inconel_reinforced_casing_ctm.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front.png",
@@ -208,12 +209,14 @@ public final class LargeRocketEngineRulesTest {
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active_emissive.png"
         );
-        JsonObject inconelMcmeta = JsonParser.parseString(Files.readString(
-                res.resolve("assets/superflatcore/textures/block/inconel_reinforced_casing.png.mcmeta"),
-                StandardCharsets.UTF_8)).getAsJsonObject();
-        assertTrue("superflatcore:block/inconel_reinforced_casing_ctm".equals(
-                        inconelMcmeta.getAsJsonObject("ldlib").get("connection").getAsString()),
-                "inconel_reinforced_casing.png.mcmeta must point to inconel_reinforced_casing_ctm");
+        for (String casingId : List.of("turbodyne_casing", "inconel_reinforced_casing")) {
+            JsonObject ctmMcmeta = JsonParser.parseString(Files.readString(
+                    res.resolve("assets/superflatcore/textures/block/" + casingId + ".png.mcmeta"),
+                    StandardCharsets.UTF_8)).getAsJsonObject();
+            assertTrue(("superflatcore:block/" + casingId + "_ctm").equals(
+                            ctmMcmeta.getAsJsonObject("ldlib").get("connection").getAsString()),
+                    casingId + ".png.mcmeta must point to " + casingId + "_ctm");
+        }
         for (String rel : textures) {
             Path p = res.resolve(rel);
             assertTrue(Files.isRegularFile(p), "missing texture: " + rel);
