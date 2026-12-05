@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
@@ -99,6 +100,19 @@ public class SFGTAddon implements IGTAddon {
         addWirelessEnergyHatchRecipes(provider);
         addElectrolyzerRecipes(provider);
         addParallelHatchRecipes(provider);
+        addLiquidHydrogenRecipe(provider);
+    }
+
+    private static void addLiquidHydrogenRecipe(Consumer<FinishedRecipe> provider) {
+        if (!Hydrogen.hasFluid() || Hydrogen.getFluid(FluidStorageKeys.LIQUID) == null) {
+            return;
+        }
+        GTRecipeTypes.VACUUM_RECIPES.recipeBuilder(SuperFlatCore.id("liquid_hydrogen"))
+                .inputFluids(Hydrogen.getFluid(1000))
+                .outputFluids(Hydrogen.getFluid(FluidStorageKeys.LIQUID, 1000))
+                .duration(240)
+                .EUt(VA[EV])
+                .save(provider);
     }
 
     private static void addParallelHatchRecipes(Consumer<FinishedRecipe> provider) {

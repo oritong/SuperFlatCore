@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "superflatcore:naquadah_alloy_casing",
+    "superflatcore:turbodyne_casing",
+    "superflatcore:inconel_reinforced_casing",
     "superflatcore:acceleration_rail_1",
     "superflatcore:acceleration_rail_2",
     "superflatcore:acceleration_rail_3",

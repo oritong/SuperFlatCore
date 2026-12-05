@@ -385,5 +385,22 @@
   "superflatcore.pattern_upload.mapping_saved": "映射已保存",
   "superflatcore.pattern_upload.mapping_failed": "无法保存映射：请填写类型和名称；重名类型须填写完整 ID",
   "superflatcore.pattern_upload.settings_failed": "无法保存上传设置，请检查配置目录权限",
-  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "扩展样板供应器页数倍率"
+  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "扩展样板供应器页数倍率",
+  "block.superflatcore.large_rocket_engine": "火箭引擎 F-1A",
+  "block.superflatcore.turbodyne_casing": "涡轮动力机械方块",
+  "block.superflatcore.inconel_reinforced_casing": "镍铬基合金强化机械方块",
+  "block.superflatcore.air_intake_hatch": "进气仓",
+  "block.superflatcore.extreme_air_intake_hatch": "极限进气仓",
+  "block.superflatcore.atmospheric_air_intake_hatch": "大气进气仓",
+  "superflatcore.multiblock.ability.air_intake_hatch": "任意进气仓",
+  "superflatcore.multiblock.large_rocket_engine.output": "当前输出：%s EU/t (%s§r)",
+  "superflatcore.multiblock.large_rocket_engine.max_output": "目标上限：%s EU/t",
+  "superflatcore.multiblock.large_rocket_engine.efficiency": "预热效率：%s%%",
+  "superflatcore.multiblock.large_rocket_engine.boosted": "液态氢促燃：已启用 (3x)",
+  "superflatcore.multiblock.large_rocket_engine.unboosted": "液态氢促燃：未启用",
+  "superflatcore.multiblock.large_rocket_engine.air_use": "空气消耗：%s mB/t",
+  "superflatcore.multiblock.large_rocket_engine.no_air": "空气不足",
+  "superflatcore.multiblock.large_rocket_engine.no_co2": "缺少二氧化碳",
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "已因空气耗尽停机，请补充空气后重新启动",
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "已因维护故障过多停机，请修复后重新启动"
 }

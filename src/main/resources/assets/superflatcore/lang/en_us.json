@@ -385,5 +385,22 @@
   "superflatcore.pattern_upload.mapping_saved": "Mapping saved",
   "superflatcore.pattern_upload.mapping_failed": "Cannot save mapping: enter a type and name; ambiguous types require a full ID",
   "superflatcore.pattern_upload.settings_failed": "Cannot save upload settings; check the config directory permissions",
-  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "Extended Pattern Provider Page Multiplier"
+  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "Extended Pattern Provider Page Multiplier",
+  "block.superflatcore.large_rocket_engine": "Rocketdyne F-1A Engine",
+  "block.superflatcore.turbodyne_casing": "Turbodyne Casing",
+  "block.superflatcore.inconel_reinforced_casing": "Inconel Reinforced Casing",
+  "block.superflatcore.air_intake_hatch": "Air Intake Hatch",
+  "block.superflatcore.extreme_air_intake_hatch": "Extreme Air Intake Hatch",
+  "block.superflatcore.atmospheric_air_intake_hatch": "Atmospheric Intake Hatch",
+  "superflatcore.multiblock.ability.air_intake_hatch": "Any air intake hatch",
+  "superflatcore.multiblock.large_rocket_engine.output": "Current Output: %s EU/t (%s§r)",
+  "superflatcore.multiblock.large_rocket_engine.max_output": "Target Max Output: %s EU/t",
+  "superflatcore.multiblock.large_rocket_engine.efficiency": "Warmup Efficiency: %s%%",
+  "superflatcore.multiblock.large_rocket_engine.boosted": "Liquid Hydrogen Boost: Active (3x)",
+  "superflatcore.multiblock.large_rocket_engine.unboosted": "Liquid Hydrogen Boost: Inactive",
+  "superflatcore.multiblock.large_rocket_engine.air_use": "Air Consumption: %s mB/t",
+  "superflatcore.multiblock.large_rocket_engine.no_air": "Insufficient air",
+  "superflatcore.multiblock.large_rocket_engine.no_co2": "Missing Carbon Dioxide",
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "Shut down: out of air. Restore air intake and restart.",
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "Shut down: too many maintenance issues. Repair and restart."
 }
