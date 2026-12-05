@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.9`
+Current version: `1.5.10`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -76,6 +76,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **Create, GregTech, and Industrial Foregoing:** Adds wind rotor material recipes and corundum growth; updates the Infinity Nuke ignition item and Latex Processing Unit fluid; hides selected automatically generated Industrial Foregoing recipes from JEI.
 - Industrial Foregoing speed, efficiency, processing, and range addons work in upgrade slots even when obtained without NBT. Their original upgrade values are initialized when needed, preserving existing item data and the machines' restrictions on duplicate or unsupported upgrades.
 - This also applies to Industrial Foregoing: Extra Upgrades (`ifeu`) tier 3-6 speed, efficiency, and processing addons, with their original upgrade values.
+- **Mob Slaughter Factory:** Doubles Industrial Foregoing Pink Slime output (`2 ×`, clamped at `Integer.MAX_VALUE`) for both animals and non-animals while leaving Liquid Meat output, energy cost, working speed, and tank capacities unchanged.
 - **Other integrations:** RainRot drink effects and a 64-item Data Pearl stack limit; GTNN mining output; AE2 radioactive-fluid restrictions; Super Factory Manager catalyst display; GT multiblock preview panning; spring bounce behavior; and TIAB/Jade machine effect displays.
 - **Merged Diamond Core fixes:** AE2 pattern amount limits and ExtendedAE Infinity Cell handling; GT parallel hatch initialization; Pipez energy transfer into GT machines; GTMThings wireless FE input; BetterGTAE pattern hatch/assembler behavior; EMI recipe filling for TConstruct crafting stations and Botania fluid outputs; and fixes for ME Requester fields, GTMQOL data-stick rendering, and Industrial Foregoing JEI subtype lookup.
 - **GTMQOL fluid bars:** Restores Forge item decorators after Reliable Recount (`o123456789`) draws its compact stack counts, so tank capacity bars and other registered decorations render again.
