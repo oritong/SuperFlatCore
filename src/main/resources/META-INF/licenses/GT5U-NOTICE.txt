@@ -18,7 +18,7 @@ Upstream texture files copied into assets/superflatcore/textures/block/:
 
 Custom / repository-derived casing textures (since 1.5.15 / 1.5.16):
 - inconel_reinforced_casing.png (+ _ctm.png, .mcmeta): olive-brass recolor of SuperFlatCore's naquadah_alloy_casing textures.
-- turbodyne_casing.png (+ _ctm.png, .mcmeta): original GTM-turbine-style beveled steel frame (flange joints, directional brushing, corner bolts, 2px inner AO) with low-contrast staggered 16x8 horizontal riveted anodized cyan-teal cladding and 32x32 LDLib CTM, modeled after GTCEu Modern's turbine casing layout.
+- turbodyne_casing.png (+ _ctm.png, .mcmeta): original GTM-turbine-style beveled steel frame (flange joints, directional brushing, corner bolts) with a recessed 1px cyan-teal sealing gasket trim, heavy flat 16x16 bolted dark-titanium alloy plates, and 32x32 LDLib CTM, modeled after GTCEu Modern's turbine casing layout.
 
 Core adaptations:
 - Adapted to Minecraft 1.20.1 / GTCEu 7.5.3 / GTNN 1.3.9 (reusing gtceu:rocket_engine recipes).
