@@ -70,6 +70,7 @@
     "RainrotDataPearlStackSizeMixin",
     "SourceJarTileMixin",
     "LatexProcessingUnitTileMixin",
+    "SlaughterFactoryTileMixin",
     "RecipeLogicMixin",
     "OccultismOtherstoneTradeMixin",
     "OccultismDimensionalMineshaftMixin",
