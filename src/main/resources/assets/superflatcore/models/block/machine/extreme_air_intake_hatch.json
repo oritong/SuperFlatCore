@@ -12,9 +12,9 @@
       "model": {
         "parent": "gtceu:block/machine/part/muffler_hatch",
         "textures": {
-          "bottom": "gtceu:block/casings/voltage/zpm/bottom",
-          "side": "gtceu:block/casings/voltage/zpm/side",
-          "top": "gtceu:block/casings/voltage/zpm/top"
+          "bottom": "gtceu:block/casings/voltage/luv/bottom",
+          "side": "gtceu:block/casings/voltage/luv/side",
+          "top": "gtceu:block/casings/voltage/luv/top"
         }
       }
     },
@@ -22,9 +22,9 @@
       "model": {
         "parent": "gtceu:block/machine/part/muffler_hatch",
         "textures": {
-          "bottom": "gtceu:block/casings/voltage/zpm/bottom",
-          "side": "gtceu:block/casings/voltage/zpm/side",
-          "top": "gtceu:block/casings/voltage/zpm/top"
+          "bottom": "gtceu:block/casings/voltage/luv/bottom",
+          "side": "gtceu:block/casings/voltage/luv/side",
+          "top": "gtceu:block/casings/voltage/luv/top"
         }
       }
     }
