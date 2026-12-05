@@ -1,6 +1,6 @@
 # EAEP 功能核对
 
-当前版本：`1.5.15`。
+当前版本：`1.5.16`。
 
 移植基准是整合包里的 `extendedae_plus-1.6.4.jar.disabled`，已用 CFR 0.152 反编译核对。
 SHA-256：`d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae`。
