@@ -13,10 +13,10 @@ Upstream Java references (master):
 Upstream texture files copied into assets/superflatcore/textures/block/:
 - turbodyne_casing.png <- assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ROCKETDYNE.png
 - inconel_reinforced_casing.png <- assets/gregtech/textures/blocks/iconsets/INCONEL_REINFORCED_CASING.png
-- multiblock/large_rocket_engine/overlay_front.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngine.png
-- multiblock/large_rocket_engine/overlay_front_emissive.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineGlow.png
-- multiblock/large_rocket_engine/overlay_front_active.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActive.png
-- multiblock/large_rocket_engine/overlay_front_active_emissive.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActiveGlow.png
+- multiblock/large_rocket_engine/overlay_front.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngine.png (+ .mcmeta)
+- multiblock/large_rocket_engine/overlay_front_emissive.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineGlow.png (+ .mcmeta)
+- multiblock/large_rocket_engine/overlay_front_active.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActive.png (+ .mcmeta)
+- multiblock/large_rocket_engine/overlay_front_active_emissive.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActiveGlow.png (+ .mcmeta)
 
 Core adaptations:
 - Adapted to Minecraft 1.20.1 / GTCEu 7.5.3 / GTNN 1.3.9 (reusing gtceu:rocket_engine recipes).

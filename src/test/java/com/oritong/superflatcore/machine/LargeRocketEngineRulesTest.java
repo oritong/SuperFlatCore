@@ -211,8 +211,25 @@ public final class LargeRocketEngineRulesTest {
             Path p = res.resolve(rel);
             assertTrue(Files.isRegularFile(p), "missing texture: " + rel);
             byte[] bytes = Files.readAllBytes(p);
-            assertTrue(bytes.length > 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P'
+            assertTrue(bytes.length >= 24 && bytes[0] == (byte) 0x89 && bytes[1] == 'P'
                     && bytes[2] == 'N' && bytes[3] == 'G', "not a valid PNG: " + rel);
+            int width = readIntBE(bytes, 16);
+            int height = readIntBE(bytes, 20);
+            assertTrue(width > 0 && height > 0, "invalid PNG dimensions for " + rel);
+            if (height != width) {
+                assertTrue(height > width && height % width == 0,
+                        "animated strip height must be a multiple of width for " + rel + " (" + width + "x" + height + ")");
+                Path mcmetaPath = res.resolve(rel + ".mcmeta");
+                assertTrue(Files.isRegularFile(mcmetaPath),
+                        "animated texture missing .mcmeta: " + rel + ".mcmeta");
+                JsonObject mcmeta = JsonParser.parseString(
+                        Files.readString(mcmetaPath, StandardCharsets.UTF_8)).getAsJsonObject();
+                assertTrue(mcmeta.has("animation") && mcmeta.get("animation").isJsonObject(),
+                        "missing animation object in " + rel + ".mcmeta");
+                JsonObject anim = mcmeta.getAsJsonObject("animation");
+                assertTrue(anim.has("frametime") && anim.get("frametime").getAsInt() > 0,
+                        "missing positive frametime in " + rel + ".mcmeta");
+            }
         }
 
         // Verify controller model references only existing superflatcore textures
@@ -288,6 +305,13 @@ public final class LargeRocketEngineRulesTest {
                 StandardCharsets.UTF_8);
         assertTrue(!machineSrc.contains("spreadEnvironmentalHazard") && !machineSrc.contains("afterWorking("),
                 "LargeRocketEngineMachine must not emit pollution / environmental hazards");
+    }
+
+    private static int readIntBE(byte[] bytes, int offset) {
+        return ((bytes[offset] & 0xFF) << 24)
+                | ((bytes[offset + 1] & 0xFF) << 16)
+                | ((bytes[offset + 2] & 0xFF) << 8)
+                | (bytes[offset + 3] & 0xFF);
     }
 
     private static void assertEquals(long expected, long actual, String message) {
