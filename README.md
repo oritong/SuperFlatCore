@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.23`
+Current version: `1.5.24`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 

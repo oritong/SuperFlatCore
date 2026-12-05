@@ -10,8 +10,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Verifies Rocketdyne F-1A Engine math rules, pack modifications, assets, and version declaration. */
 public final class LargeRocketEngineRulesTest {
@@ -339,9 +342,34 @@ public final class LargeRocketEngineRulesTest {
                 "SFRocketEngineMachines must not require a minimum turbodyne_casing count");
         assertTrue(registrySrc.contains("abilities(PartAbility.MUFFLER).setMinGlobalLimited(1, 1)"),
                 "SFRocketEngineMachines must require at least one muffler hatch");
-        assertTrue(registrySrc.contains(".setMaxGlobalLimited(2, 1)")
-                        && registrySrc.contains(".setMaxGlobalLimited(1, 0)"),
-                "SFRocketEngineMachines must limit energy/substation outputs to 2 and laser output to 1");
+        assertTrue(registrySrc.contains("PartAbility.SUBSTATION_OUTPUT_ENERGY,\n                        PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1, 1)"),
+                "energy, substation and laser outputs must share a limit of one");
+        assertTrue(registrySrc.contains(".where('K', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()).or(airIntake))")
+                        && registrySrc.contains(".where('N', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()))")
+                        && registrySrc.contains(".where('T', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()).or(energyOutput))"),
+                "intakes, insulating casing and output must use their designated positions");
+        List<List<String>> aisles = new ArrayList<>();
+        Matcher aisleMatcher = Pattern.compile("\\.aisle\\(([^\\r\\n]+)\\)").matcher(registrySrc);
+        while (aisleMatcher.find()) {
+            Matcher rowMatcher = Pattern.compile("\"([^\"]*)\"").matcher(aisleMatcher.group(1));
+            List<String> rows = new ArrayList<>();
+            while (rowMatcher.find()) {
+                rows.add(rowMatcher.group(1));
+            }
+            aisles.add(rows);
+        }
+        assertEquals(7, aisles.size(), "rocket engine aisle count");
+        for (int aisle = 2; aisle <= 4; aisle++) {
+            for (int row = 2; row <= 4; row++) {
+                char expected = aisle == 3 && row == 3 ? 'T' : 'N';
+                assertEquals(expected, aisles.get(aisle).get(row).charAt(29),
+                        "insulated output end at aisle " + aisle + ", row " + row);
+            }
+        }
+        String turbodynePredicate = registrySrc.substring(registrySrc.indexOf(".where('M',"),
+                registrySrc.indexOf(".where('N',"));
+        assertTrue(!turbodynePredicate.contains("energyOutput"),
+                "turbodyne casing positions must not allow energy output");
         assertTrue(registrySrc.contains("CASING_TITANIUM_PIPE") && registrySrc.contains("CASING_TITANIUM_GEARBOX"),
                 "SFRocketEngineMachines must use the updated 7x7x30 multiblock pattern");
         assertTrue(registrySrc.contains(".shapeInfos("),
