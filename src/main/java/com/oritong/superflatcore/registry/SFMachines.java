@@ -37,6 +37,7 @@ import com.oritong.superflatcore.machine.LargeCokeOvenMachine;
 import com.oritong.superflatcore.machine.ManaFluidHatchPartMachine;
 import com.oritong.superflatcore.machine.ManaOppressorMachine;
 import com.oritong.superflatcore.machine.RadioactiveFluidHatchPartMachine;
+import com.oritong.superflatcore.machine.RotorHatchPartMachine;
 import com.oritong.superflatcore.machine.WindGeneratorMachine;
 import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.machine.WirelessEnergyHatchPartMachine;
@@ -150,6 +151,15 @@ public final class SFMachines {
     public static final MachineDefinition TRANSDIMENSIONAL_PARALLEL_HATCH = registerParallelHatch(
             "transdimensional_parallel_hatch", MAX, "block/machines/parallel_hatch_mk4",
             "Transdimensional Parallel Control Hatch", Integer.MAX_VALUE, true);
+
+    public static final MachineDefinition ROTOR_HATCH = SFRegistrate.REGISTRATE
+            .machine("rotor_hatch", RotorHatchPartMachine::new)
+            .langValue("Rotor Hatch")
+            .rotationState(RotationState.ALL)
+            .tier(GTValues.EV)
+            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+            .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/rotor_hatch"))
+            .register();
 
     public static final MachineDefinition[] WIRELESS_LASER_INPUT_HATCH_262144 = registerWirelessLaserHatch(IO.IN,
             262144, PartAbility.INPUT_LASER);
@@ -492,6 +502,7 @@ public final class SFMachines {
             addTieredMachines(event, SUBSTATION_ENERGY_OUTPUT_HATCH);
             event.accept(EV_PARALLEL_HATCH.asStack());
             event.accept(TRANSDIMENSIONAL_PARALLEL_HATCH.asStack());
+            event.accept(ROTOR_HATCH.asStack());
             addTieredMachines(event, WIRELESS_LASER_INPUT_HATCH_262144);
             addTieredMachines(event, WIRELESS_LASER_OUTPUT_HATCH_262144);
             addTieredMachines(event, WIRELESS_LASER_INPUT_HATCH_1048576);

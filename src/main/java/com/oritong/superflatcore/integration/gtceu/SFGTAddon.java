@@ -100,6 +100,7 @@ public class SFGTAddon implements IGTAddon {
         addWirelessEnergyHatchRecipes(provider);
         addElectrolyzerRecipes(provider);
         addParallelHatchRecipes(provider);
+        addRotorHatchRecipe(provider);
         addLiquidHydrogenRecipe(provider);
     }
 
@@ -125,6 +126,19 @@ public class SFGTAddon implements IGTAddon {
                 'H', HULL[EV].asStack(),
                 'C', new MaterialEntry(cableGtDouble, Aluminium));
 
+    }
+
+    private static void addRotorHatchRecipe(Consumer<FinishedRecipe> provider) {
+        ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id("rotor_hatch"))
+                .inputItems(ITEM_IMPORT_BUS[EV], 1)
+                .inputItems(COVER_ITEM_DETECTOR_ADVANCED)
+                .inputItems(pipeLargeRestrictive, SterlingSilver, 4)
+                .inputItems(CONVEYOR_MODULE_EV, 16)
+                .inputFluids(Polyethylene.getFluid(L))
+                .outputItems(SFMachines.ROTOR_HATCH)
+                .duration(400)
+                .EUt(480)
+                .save(provider);
     }
 
     /**

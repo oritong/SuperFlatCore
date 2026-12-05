@@ -13,12 +13,15 @@ import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMaintenanceMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMufflerMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRotorHolderMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
+import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.item.TurbineRotorBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -31,6 +34,7 @@ import com.oritong.superflatcore.event.MachineSoulDispleasureManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -63,6 +67,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
     private static final int SHUTDOWN_NO_REPAIR = 2;
 
     private final List<AirIntakeHatchPartMachine> airIntakeHatches = new ArrayList<>();
+    private final List<IRotorHolderMachine> rotorHolders = new ArrayList<>();
+    private final List<RotorHatchPartMachine> rotorHatches = new ArrayList<>();
     private IMaintenanceMachine maintenanceMachine;
     private IMufflerMachine mufflerMachine;
 
@@ -147,6 +153,12 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             if (part instanceof AirIntakeHatchPartMachine intake) {
                 airIntakeHatches.add(intake);
             }
+            if (part instanceof IRotorHolderMachine rotorHolder) {
+                rotorHolders.add(rotorHolder);
+            }
+            if (part instanceof RotorHatchPartMachine rotorHatch) {
+                rotorHatches.add(rotorHatch);
+            }
             if (part instanceof IMaintenanceMachine maintenance && maintenanceMachine == null) {
                 maintenanceMachine = maintenance;
             }
@@ -158,6 +170,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
 
     private void clearPartCaches() {
         airIntakeHatches.clear();
+        rotorHolders.clear();
+        rotorHatches.clear();
         maintenanceMachine = null;
         mufflerMachine = null;
     }
@@ -193,6 +207,9 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             workingLastTick = false;
             return;
         }
+        if (!rotorHatches.isEmpty() && (getOffsetTimer() % 20L == 0L || !hasAllValidRotors())) {
+            refillRotorsFromHatch();
+        }
         if (logic.isSuspend()) {
             currentOutputEUt = 0L;
             workingLastTick = false;
@@ -214,6 +231,18 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         if (mufflerMachine != null && !mufflerMachine.isFrontFaceFree()) {
             enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.muffler_obstructed"));
             return;
+        }
+
+        if (rotorHolders.isEmpty() || !hasAllValidRotors()) {
+            enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_rotor"));
+            return;
+        }
+
+        for (IRotorHolderMachine rotorHolder : rotorHolders) {
+            if (!rotorHolder.isFrontFaceFree()) {
+                enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.rotor_obstructed"));
+                return;
+            }
         }
 
         int problems = getActiveMaintenanceProblems();
@@ -350,6 +379,14 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             maintenanceMachine.onWorking(this);
         }
 
+        for (IRotorHolderMachine rotorHolder : rotorHolders) {
+            rotorHolder.onWorking(this);
+            // GTCEu shrinks broken rotor stacks to count 0 without replacing the ItemStack instance.
+            if (rotorHolder.getRotorStack().isEmpty()) {
+                rotorHolder.setRotorStack(ItemStack.EMPTY);
+            }
+        }
+
         efficiency = LargeRocketEngineRules.advanceEfficiency(efficiency, efficiencyIncrease, maxEfficiency);
         markDirty();
     }
@@ -369,6 +406,35 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         logic.setSuspendAfterFinish(false);
         logic.setStatus(RecipeLogic.Status.SUSPEND);
         markDirty();
+    }
+
+    private void refillRotorsFromHatch() {
+        for (IRotorHolderMachine rotorHolder : rotorHolders) {
+            if (!rotorHolder.getRotorStack().isEmpty()) {
+                continue;
+            }
+            for (RotorHatchPartMachine hatch : rotorHatches) {
+                CustomItemStackHandler storage = hatch.getInventory().storage;
+                ItemStack hatchStack = storage.getStackInSlot(0);
+                if (!hatchStack.isEmpty() && TurbineRotorBehaviour.getBehaviour(hatchStack) != null) {
+                    ItemStack supplied = hatchStack.copy();
+                    supplied.setCount(1);
+                    rotorHolder.setRotorStack(supplied);
+                    storage.extractItem(0, 1, false);
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean hasAllValidRotors() {
+        for (IRotorHolderMachine rotorHolder : rotorHolders) {
+            ItemStack stack = rotorHolder.getRotorStack();
+            if (stack.isEmpty() || TurbineRotorBehaviour.getBehaviour(stack) == null) {
+                return false;
+            }
+        }
+        return !rotorHolders.isEmpty();
     }
 
     private int getActiveMaintenanceProblems() {

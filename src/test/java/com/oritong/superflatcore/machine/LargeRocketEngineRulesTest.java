@@ -189,7 +189,23 @@ public final class LargeRocketEngineRulesTest {
                 "assets/superflatcore/models/item/atmospheric_air_intake_hatch.json",
                 "assets/superflatcore/blockstates/large_rocket_engine.json",
                 "assets/superflatcore/models/block/machine/large_rocket_engine.json",
-                "assets/superflatcore/models/item/large_rocket_engine.json"
+                "assets/superflatcore/models/item/large_rocket_engine.json",
+                "assets/superflatcore/blockstates/rotor_hatch.json",
+                "assets/superflatcore/models/block/machine/rotor_hatch.json",
+                "assets/superflatcore/models/block/machine/part/rotor_hatch.json",
+                "assets/superflatcore/models/item/rotor_hatch.json",
+                "assets/superflatcore/blockstates/lv_energy_input_hatch_4a.json",
+                "assets/superflatcore/blockstates/lv_energy_output_hatch_4a.json",
+                "assets/superflatcore/blockstates/mv_energy_input_hatch_4a.json",
+                "assets/superflatcore/blockstates/mv_energy_output_hatch_4a.json",
+                "assets/superflatcore/blockstates/mv_energy_input_hatch_16a.json",
+                "assets/superflatcore/blockstates/mv_energy_output_hatch_16a.json",
+                "assets/superflatcore/blockstates/hv_energy_input_hatch_4a.json",
+                "assets/superflatcore/blockstates/hv_energy_output_hatch_4a.json",
+                "assets/superflatcore/blockstates/hv_energy_input_hatch_16a.json",
+                "assets/superflatcore/blockstates/hv_energy_output_hatch_16a.json",
+                "assets/superflatcore/blockstates/hv_substation_input_hatch_64a.json",
+                "assets/superflatcore/blockstates/hv_substation_output_hatch_64a.json"
         );
         for (String rel : requiredJsonFiles) {
             Path p = res.resolve(rel);
@@ -207,7 +223,8 @@ public final class LargeRocketEngineRulesTest {
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_emissive.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active.png",
-                "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active_emissive.png"
+                "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active_emissive.png",
+                "assets/superflatcore/textures/block/overlay/machine/overlay_rotor_hatch.png"
         );
         for (String casingId : List.of("turbodyne_casing", "inconel_reinforced_casing")) {
             JsonObject ctmMcmeta = JsonParser.parseString(Files.readString(
@@ -268,12 +285,14 @@ public final class LargeRocketEngineRulesTest {
         // Verify zh_cn and en_us contain all required keys
         List<String> langKeys = List.of(
                 "block.superflatcore.large_rocket_engine",
+                "block.superflatcore.rotor_hatch",
                 "block.superflatcore.turbodyne_casing",
                 "block.superflatcore.inconel_reinforced_casing",
                 "block.superflatcore.air_intake_hatch",
                 "block.superflatcore.extreme_air_intake_hatch",
                 "block.superflatcore.atmospheric_air_intake_hatch",
                 "superflatcore.multiblock.ability.air_intake_hatch",
+                "superflatcore.multiblock.ability.rotor_holder",
                 "superflatcore.multiblock.large_rocket_engine.output",
                 "superflatcore.multiblock.large_rocket_engine.max_output",
                 "superflatcore.multiblock.large_rocket_engine.efficiency",
@@ -282,6 +301,7 @@ public final class LargeRocketEngineRulesTest {
                 "superflatcore.multiblock.large_rocket_engine.air_use",
                 "superflatcore.multiblock.large_rocket_engine.no_air",
                 "superflatcore.multiblock.large_rocket_engine.no_co2",
+                "superflatcore.multiblock.large_rocket_engine.no_rotor",
                 "superflatcore.multiblock.large_rocket_engine.shutdown.no_air",
                 "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair"
         );
@@ -307,6 +327,14 @@ public final class LargeRocketEngineRulesTest {
                 StandardCharsets.UTF_8);
         assertTrue(registrySrc.contains("PartAbility.OUTPUT_LASER"),
                 "SFRocketEngineMachines pattern must allow PartAbility.OUTPUT_LASER");
+        assertTrue(registrySrc.contains("PartAbility.ROTOR_HOLDER"),
+                "SFRocketEngineMachines pattern must require PartAbility.ROTOR_HOLDER");
+        assertTrue(registrySrc.contains("SFMachines.ROTOR_HATCH"),
+                "SFRocketEngineMachines pattern must allow SFMachines.ROTOR_HATCH");
+        assertTrue(registrySrc.contains("CASING_TITANIUM_PIPE") && registrySrc.contains("CASING_TITANIUM_GEARBOX"),
+                "SFRocketEngineMachines must use the updated 7x7x30 multiblock pattern");
+        assertTrue(registrySrc.contains(".shapeInfos("),
+                "SFRocketEngineMachines must orient rotor holders cleanly in preview shapeInfos");
         assertTrue(!registrySrc.contains("tooltipBuilder"),
                 "SFRocketEngineMachines must not add unsolicited extra item tooltips");
 
@@ -315,6 +343,15 @@ public final class LargeRocketEngineRulesTest {
                 StandardCharsets.UTF_8);
         assertTrue(!machineSrc.contains("spreadEnvironmentalHazard") && !machineSrc.contains("afterWorking("),
                 "LargeRocketEngineMachine must not emit pollution / environmental hazards");
+        assertTrue(machineSrc.contains("rotorHolder.onWorking(this)"),
+                "LargeRocketEngineMachine must tick rotor holders for spinning and durability consumption");
+        assertTrue(!machineSrc.contains("getTotalEfficiency")
+                        && !machineSrc.contains("getTotalPower")
+                        && !machineSrc.contains("getRotorEfficiency")
+                        && !machineSrc.contains("getRotorPower")
+                        && !machineSrc.contains("getHolderEfficiency")
+                        && !machineSrc.contains("getHolderPowerMultiplier"),
+                "LargeRocketEngineMachine must ignore rotor holder and rotor stats in power generation");
     }
 
     private static int readIntBE(byte[] bytes, int offset) {

@@ -317,7 +317,7 @@
     "superflatcore.multiblock.ability.output_energy": "任意能源输出仓",
     "superflatcore.multiblock.ability.substation_input_energy": "任意超高压能源输入仓",
     "superflatcore.multiblock.ability.substation_output_energy": "任意超高压能源输出仓",
-    "superflatcore.multiblock.ability.rotor_holder": "任意转子仓",
+    "superflatcore.multiblock.ability.rotor_holder": "任意转子支架",
     "superflatcore.multiblock.ability.pump_fluid_hatch": "任意流体泵仓",
     "superflatcore.multiblock.ability.steam": "任意蒸汽仓",
     "superflatcore.multiblock.ability.steam_import_items": "任意蒸汽输入总线",
@@ -389,6 +389,7 @@
   "superflatcore.pattern_upload.settings_failed": "无法保存上传设置，请检查配置目录权限",
   "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "扩展样板供应器页数倍率",
   "block.superflatcore.large_rocket_engine": "火箭引擎 F-1A",
+  "block.superflatcore.rotor_hatch": "转子仓",
   "block.superflatcore.turbodyne_casing": "涡轮动力机械方块",
   "block.superflatcore.inconel_reinforced_casing": "镍铬基合金强化机械方块",
   "block.superflatcore.air_intake_hatch": "进气仓",
@@ -403,6 +404,7 @@
   "superflatcore.multiblock.large_rocket_engine.air_use": "空气消耗：%s mB/t",
   "superflatcore.multiblock.large_rocket_engine.no_air": "空气不足",
   "superflatcore.multiblock.large_rocket_engine.no_co2": "缺少二氧化碳",
+  "superflatcore.multiblock.large_rocket_engine.no_rotor": "缺少涡轮转子",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "已因空气耗尽停机，请补充空气后重新启动",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "已因维护故障过多停机，请修复后重新启动"
 }

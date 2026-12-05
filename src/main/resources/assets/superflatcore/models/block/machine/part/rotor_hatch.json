@@ -1,0 +1,8 @@
+{
+  "parent": "gtceu:block/machine/template/part/hatch_machine_emissive",
+  "textures": {
+    "overlay": "gtceu:block/overlay/machine/overlay_pipe_in",
+    "overlay_emissive": "superflatcore:block/overlay/machine/overlay_rotor_hatch",
+    "overlay_pipe": "gtceu:block/overlay/machine/overlay_pipe"
+  }
+}
