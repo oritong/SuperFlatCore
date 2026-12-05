@@ -295,8 +295,8 @@ public final class LargeRocketEngineRulesTest {
         String registrySrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/registry/SFRocketEngineMachines.java"),
                 StandardCharsets.UTF_8);
-        assertTrue(!registrySrc.contains("OUTPUT_LASER"),
-                "SFRocketEngineMachines pattern must not allow OUTPUT_LASER");
+        assertTrue(registrySrc.contains("PartAbility.OUTPUT_LASER"),
+                "SFRocketEngineMachines pattern must allow PartAbility.OUTPUT_LASER");
         assertTrue(!registrySrc.contains("tooltipBuilder"),
                 "SFRocketEngineMachines must not add unsolicited extra item tooltips");
 
