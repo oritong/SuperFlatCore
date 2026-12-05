@@ -21,7 +21,6 @@ Upstream texture files copied into assets/superflatcore/textures/block/:
 Core adaptations:
 - Adapted to Minecraft 1.20.1 / GTCEu 7.5.3 / GTNN 1.3.9 (reusing gtceu:rocket_engine recipes).
 - Removed pollution / environmental hazard emission.
-- Disallowed wired and wireless laser hatches in the dynamo hatch positions.
 - Removed the 6 L/s (amount < 5) minimum fuel burn limit and clamped small efficiency ramps to >= 1/tick.
 - Replaced 32-bit integer energy/air accumulation with 64-bit arithmetic.
 - Accepted both gtceu:liquid_hydrogen and mekanism:hydrogen for 3x Liquid Hydrogen boosting.

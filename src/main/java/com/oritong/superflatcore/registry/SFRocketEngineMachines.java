@@ -13,9 +13,6 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
-import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
-import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.machine.AirIntakeHatchPartMachine;
 import com.oritong.superflatcore.machine.LargeRocketEngineMachine;
@@ -25,9 +22,6 @@ import dev.arbor.gtnn.data.GTNNRecipeTypes;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-
-import java.util.Arrays;
-import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.pattern.Predicates.abilities;
 import static com.gregtechceu.gtceu.api.pattern.Predicates.blocks;
@@ -72,9 +66,11 @@ public final class SFRocketEngineMachines {
                 var airIntake = abilities(AIR_INTAKE_HATCH).setMinGlobalLimited(1, 8);
                 var maintenance = abilities(PartAbility.MAINTENANCE).setExactLimit(1);
                 var fluidInput = abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(1, 1);
-                var dynamoOutput = excludeLaserHatches(
-                        abilities(PartAbility.OUTPUT_ENERGY, PartAbility.SUBSTATION_OUTPUT_ENERGY)
-                                .setMinGlobalLimited(1, 1));
+                var dynamoOutput = abilities(
+                        PartAbility.OUTPUT_ENERGY,
+                        PartAbility.SUBSTATION_OUTPUT_ENERGY,
+                        PartAbility.OUTPUT_LASER)
+                        .setMinGlobalLimited(1, 1);
 
                 return FactoryBlockPattern.start()
                         .aisle("CCC", "CMC", "CTC")
@@ -113,35 +109,6 @@ public final class SFRocketEngineMachines {
                 .overlayTieredHullModel(GTCEu.id("block/machine/part/muffler_hatch"))
                 .tier(tier)
                 .register();
-    }
-
-    /**
-     * Mutates the existing {@link SimplePredicate} instances in place to reject laser hatches
-     * while preserving object identity for global limit counters and EMI ability metadata.
-     */
-    private static TraceabilityPredicate excludeLaserHatches(TraceabilityPredicate predicate) {
-        predicate.common.forEach(SFRocketEngineMachines::filterOutLaser);
-        predicate.limited.forEach(SFRocketEngineMachines::filterOutLaser);
-        return predicate;
-    }
-
-    private static void filterOutLaser(SimplePredicate simple) {
-        if (simple.predicate != null) {
-            var base = simple.predicate;
-            simple.predicate = state -> base.test(state) && !LargeRocketEngineMachine.isLaserHatch(state);
-        }
-        if (simple.candidates != null) {
-            Supplier<BlockInfo[]> baseCandidates = simple.candidates;
-            simple.candidates = () -> {
-                BlockInfo[] infos = baseCandidates.get();
-                if (infos == null || infos.length == 0) {
-                    return infos;
-                }
-                return Arrays.stream(infos)
-                        .filter(info -> info == null || !LargeRocketEngineMachine.isLaserBlock(info.getBlockState().getBlock()))
-                        .toArray(BlockInfo[]::new);
-            };
-        }
     }
 
     public static void registerMachines(GTCEuAPI.RegisterEvent<ResourceLocation, MachineDefinition> event) {}

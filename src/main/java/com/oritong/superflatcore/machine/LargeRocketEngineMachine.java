@@ -5,26 +5,20 @@
 package com.oritong.superflatcore.machine;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.capability.ILaserContainer;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMaintenanceMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMufflerMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
-import com.gregtechceu.gtceu.api.pattern.MultiblockState;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.machine.multiblock.part.LaserHatchPartMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -38,8 +32,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -56,7 +48,6 @@ import java.util.function.Predicate;
  * <p>Deviations explicitly requested for this pack:
  * <ul>
  *     <li>Does not emit pollution / environmental hazard (muffler hatch remains in the structure).</li>
- *     <li>Laser hatches (wired and wireless) are rejected from structure formation.</li>
  *     <li>Minimum 6 L/s fuel burn limit is removed.</li>
  * </ul>
  */
@@ -185,37 +176,6 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         boostEu = false;
         currentOutputEUt = 0L;
         workingLastTick = false;
-    }
-
-    /** Defense-in-depth filter rejecting wired, wireless, and addon laser hatches. */
-    public static boolean isLaserHatch(MultiblockState state) {
-        if (state == null) {
-            return false;
-        }
-        Block block = state.getBlockState().getBlock();
-        if (isLaserBlock(block)) {
-            return true;
-        }
-        BlockEntity be = state.getTileEntity();
-        if (be instanceof IMachineBlockEntity machineBe) {
-            MetaMachine meta = machineBe.getMetaMachine();
-            if (meta instanceof LaserHatchPartMachine) {
-                return true;
-            }
-            if (meta != null) {
-                for (MachineTrait trait : meta.getTraits()) {
-                    if (trait instanceof ILaserContainer) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
-    public static boolean isLaserBlock(Block block) {
-        return block != null && (PartAbility.OUTPUT_LASER.isApplicable(block)
-                || PartAbility.INPUT_LASER.isApplicable(block));
     }
 
     @Override
