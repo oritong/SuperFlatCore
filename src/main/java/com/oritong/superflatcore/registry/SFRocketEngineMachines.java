@@ -81,17 +81,18 @@ public final class SFRocketEngineMachines {
             .recipeType(GTNNRecipeTypes.INSTANCE.getROCKET_ENGINE_RECIPES())
             .appearanceBlock(SFBlocks.TURBODYNE_CASING)
             .pattern(definition -> {
-                var sharedHatchCasing = blocks(SFBlocks.TURBODYNE_CASING.get()).setMinGlobalLimited(16);
+                var hatchCasing = blocks(SFBlocks.TURBODYNE_CASING.get());
                 var airIntake = abilities(AIR_INTAKE_HATCH).setMinGlobalLimited(1, 8);
                 var maintenance = abilities(PartAbility.MAINTENANCE).setExactLimit(1);
                 var fluidInput = abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(1, 1);
+                var muffler = abilities(PartAbility.MUFFLER).setMinGlobalLimited(1, 1);
                 var dynamoOutput = abilities(
                         PartAbility.OUTPUT_ENERGY,
-                        PartAbility.SUBSTATION_OUTPUT_ENERGY,
-                        PartAbility.OUTPUT_LASER)
-                        .setMinGlobalLimited(1, 1);
+                        PartAbility.SUBSTATION_OUTPUT_ENERGY)
+                        .setMaxGlobalLimited(2, 1);
+                var laserOutput = abilities(PartAbility.OUTPUT_LASER)
+                        .setMaxGlobalLimited(1, 0);
                 var rotorHatch = blocks(SFMachines.ROTOR_HATCH.getBlock()).setMaxGlobalLimited(1, 1);
-                var muffler = abilities(PartAbility.MUFFLER).setMaxGlobalLimited(1, 0);
                 var rotorHolder = new TraceabilityPredicate(new SimplePredicate(state -> {
                     if (MetaMachine.getMachine(state.getWorld(), state.getPos()) instanceof IRotorHolderMachine holder) {
                         return state.getWorld().getBlockState(state.getPos().relative(holder.self().getFrontFacing())).isAir();
@@ -123,12 +124,13 @@ public final class SFRocketEngineMachines {
                         .where('J', frames(GTMaterials.StainlessSteel))
                         .where('K', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()))
                         .where('L', blocks(GTBlocks.CASING_EXTREME_ENGINE_INTAKE.get()))
-                        .where('M', sharedHatchCasing
+                        .where('M', hatchCasing
                                 .or(maintenance)
                                 .or(fluidInput)
+                                .or(muffler)
                                 .or(dynamoOutput)
-                                .or(rotorHatch)
-                                .or(muffler))
+                                .or(laserOutput)
+                                .or(rotorHatch))
                         .where('N', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()).or(airIntake))
                         .where('O', controller(blocks(definition.get())))
                         .where('P', blocks(GTMaterialBlocks.MATERIAL_BLOCKS.get(TagPrefix.block, GTMaterials.NeodymiumMagnetic).get()))

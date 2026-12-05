@@ -396,7 +396,8 @@ public final class SFMachines {
                                 .or(abilities(PartAbility.OUTPUT_ENERGY).setExactLimit(1)))
                         .where('H', blocks(SFBlocks.SUPERCRITICAL_TURBINE_CASING.get())
                                 .or(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
-                                .or(autoAbilities(true, true, false)))
+                                .or(autoAbilities(true, true, false))
+                                .or(blocks(ROTOR_HATCH.getBlock()).setMaxGlobalLimited(1, 0)))
                         .where(' ', Predicates.any())
                         .build())
                 .recoveryItems(() -> new ItemLike[] {
