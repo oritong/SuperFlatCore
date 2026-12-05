@@ -359,6 +359,8 @@
   "block.superflatcore.cutting_board": "Cutting Board",
   "effect.superflatcore.nourishment": "Nourishment",
   "recipe.superflatcore.cutting": "Cutting Board",
+  "recipe.superflatcore.combustion_generator.dwarven_oil": "Dwarven Oil Power Generation",
+  "recipe.superflatcore.gas_turbine.dwarven_gas": "Dwarven Gas Power Generation",
   "superflatcore.jei.chance": "%1$s%% chance",
   "superflatcore.pattern_upload.title": "Upload pattern",
   "superflatcore.pattern_upload.return_last": "Retrieve the last uploaded pattern",
