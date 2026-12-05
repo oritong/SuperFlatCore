@@ -16,9 +16,9 @@ Upstream texture files copied into assets/superflatcore/textures/block/:
 - multiblock/large_rocket_engine/overlay_front_active.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActive.png (+ .mcmeta)
 - multiblock/large_rocket_engine/overlay_front_active_emissive.png (+ .mcmeta) <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActiveGlow.png (+ .mcmeta)
 
-Custom / repository-derived casing textures (since 1.5.15 / 1.5.16):
-- inconel_reinforced_casing.png (+ _ctm.png, .mcmeta): olive-brass recolor of SuperFlatCore's naquadah_alloy_casing textures.
-- turbodyne_casing.png (+ _ctm.png, .mcmeta): original GTM-turbine-style beveled steel frame (flange joints, directional brushing, corner bolts) with a recessed 1px cyan-teal sealing gasket trim, heavy flat 16x16 bolted dark-titanium alloy plates, and 32x32 LDLib CTM, modeled after GTCEu Modern's turbine casing layout.
+Custom / repository-derived casing textures (since 1.5.15 / 1.5.16, recolored in 1.5.23):
+- inconel_reinforced_casing.png (+ _ctm.png, .mcmeta): silver-white recolor of SuperFlatCore's naquadah_alloy_casing textures.
+- turbodyne_casing.png (+ _ctm.png, .mcmeta): original GTM-turbine-style beveled steel frame (flange joints, directional brushing, corner bolts) with a recessed 1px titanium-toned sealing groove, bolted muted lavender-titanium alloy plates, and 32x32 LDLib CTM matching GTCEu Modern's titanium turbine casing palette.
 
 Core adaptations:
 - Adapted to Minecraft 1.20.1 / GTCEu 7.5.3 / GTNN 1.3.9 (reusing gtceu:rocket_engine recipes).
