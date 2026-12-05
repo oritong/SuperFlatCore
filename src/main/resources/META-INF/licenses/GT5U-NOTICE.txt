@@ -1,0 +1,31 @@
+The Rocketdyne F-1A Engine (Large Rocket Engine), its three air intake hatch tiers,
+and its casing/controller textures were ported and adapted from GT5-Unofficial (GT++).
+
+Source: https://github.com/GTNewHorizons/GT5-Unofficial
+Upstream Java references (master):
+- src/main/java/gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTELargeRocketEngine.java
+- src/main/java/gtPlusPlus/xmod/gregtech/api/metatileentity/implementations/MTEHatchFluidGenerator.java
+- src/main/java/gtPlusPlus/xmod/gregtech/api/metatileentity/implementations/MTEHatchAirIntake.java
+- src/main/java/gtPlusPlus/xmod/gregtech/api/metatileentity/implementations/MTEHatchAirIntakeExtreme.java
+- src/main/java/gtPlusPlus/xmod/gregtech/api/metatileentity/implementations/MTEHatchAirIntakeAtmosphere.java
+- src/main/java/gtPlusPlus/xmod/gregtech/registration/gregtech/GregtechCustomHatches.java
+
+Upstream texture files copied into assets/superflatcore/textures/block/:
+- turbodyne_casing.png <- assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ROCKETDYNE.png
+- inconel_reinforced_casing.png <- assets/gregtech/textures/blocks/iconsets/INCONEL_REINFORCED_CASING.png
+- multiblock/large_rocket_engine/overlay_front.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngine.png
+- multiblock/large_rocket_engine/overlay_front_emissive.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineGlow.png
+- multiblock/large_rocket_engine/overlay_front_active.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActive.png
+- multiblock/large_rocket_engine/overlay_front_active_emissive.png <- assets/miscutils/textures/blocks/iconsets/controllerFaces/largeRocketEngineActiveGlow.png
+
+Core adaptations:
+- Adapted to Minecraft 1.20.1 / GTCEu 7.5.3 / GTNN 1.3.9 (reusing gtceu:rocket_engine recipes).
+- Removed pollution / environmental hazard emission.
+- Disallowed wired and wireless laser hatches in the dynamo hatch positions.
+- Removed the 6 L/s (amount < 5) minimum fuel burn limit and clamped small efficiency ramps to >= 1/tick.
+- Replaced 32-bit integer energy/air accumulation with 64-bit arithmetic.
+- Accepted both gtceu:liquid_hydrogen and mekanism:hydrogen for 3x Liquid Hydrogen boosting.
+
+License: GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later).
+See EAEP-LGPL-3.0.txt in this directory for the full LGPL-3.0 license text.
+Source and modifications are available in https://github.com/oritong/SuperFlatCore.
