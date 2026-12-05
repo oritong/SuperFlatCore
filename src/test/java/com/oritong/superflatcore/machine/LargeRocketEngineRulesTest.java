@@ -198,15 +198,22 @@ public final class LargeRocketEngineRulesTest {
             assertTrue(parsed.isJsonObject(), "invalid JSON object: " + rel);
         }
 
-        // Verify all 6 GT5u textures exist and have valid PNG signature
+        // Verify textures exist, have valid PNG signature, and animated strips have valid .mcmeta
         List<String> textures = List.of(
                 "assets/superflatcore/textures/block/turbodyne_casing.png",
                 "assets/superflatcore/textures/block/inconel_reinforced_casing.png",
+                "assets/superflatcore/textures/block/inconel_reinforced_casing_ctm.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_emissive.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active.png",
                 "assets/superflatcore/textures/block/multiblock/large_rocket_engine/overlay_front_active_emissive.png"
         );
+        JsonObject inconelMcmeta = JsonParser.parseString(Files.readString(
+                res.resolve("assets/superflatcore/textures/block/inconel_reinforced_casing.png.mcmeta"),
+                StandardCharsets.UTF_8)).getAsJsonObject();
+        assertTrue("superflatcore:block/inconel_reinforced_casing_ctm".equals(
+                        inconelMcmeta.getAsJsonObject("ldlib").get("connection").getAsString()),
+                "inconel_reinforced_casing.png.mcmeta must point to inconel_reinforced_casing_ctm");
         for (String rel : textures) {
             Path p = res.resolve(rel);
             assertTrue(Files.isRegularFile(p), "missing texture: " + rel);
