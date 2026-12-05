@@ -359,6 +359,8 @@
   "block.superflatcore.cutting_board": "砧板",
   "effect.superflatcore.nourishment": "滋养",
   "recipe.superflatcore.cutting": "砧板",
+  "recipe.superflatcore.combustion_generator.dwarven_oil": "矮人燃油发电",
+  "recipe.superflatcore.gas_turbine.dwarven_gas": "矮人燃气发电",
   "superflatcore.jei.chance": "%1$s%% 的概率",
   "superflatcore.pattern_upload.title": "上传样板",
   "superflatcore.pattern_upload.return_last": "取回上一个上传的样板",
