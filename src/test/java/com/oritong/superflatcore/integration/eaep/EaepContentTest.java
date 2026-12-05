@@ -1,7 +1,9 @@
 package com.oritong.superflatcore.integration.eaep;
 
 import com.google.gson.*;
+import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.integration.eaep.ae.wireless.LabelNetworkRegistry;
+import com.oritong.superflatcore.integration.eaep.compat.UpgradeSlotCompat;
 import com.oritong.superflatcore.integration.eaep.content.crafting.EPlusCraftingUnitType;
 import com.oritong.superflatcore.integration.eaep.compat.VirtualCraftingExecution;
 import org.objectweb.asm.*;
@@ -27,7 +29,10 @@ public final class EaepContentTest {
                     var entry = entries.nextElement();
                     if (entry.getName().endsWith(".class")) {
                         var node = new ClassNode();
-                        new ClassReader(jar.getInputStream(entry)).accept(node, ClassReader.SKIP_CODE);
+                        int flags = entry.getName().endsWith("TileExPatternProvider.class")
+                                || entry.getName().endsWith("PartExPatternProvider.class")
+                                ? 0 : ClassReader.SKIP_CODE;
+                        new ClassReader(jar.getInputStream(entry)).accept(node, flags);
                         TARGETS.put(node.name, node);
                     }
                 }
@@ -150,7 +155,42 @@ public final class EaepContentTest {
         VirtualCraftingExecution.begin(cpu, job);
         check(!VirtualCraftingExecution.end(cpu, job), "No successful dispatch must not finish");
         check(VirtualCraftingExecution.currentLogic() == null, "Clear execution context");
-        System.out.println("Verified " + hooks + " runtime hooks, 11 recipes, names, model/texture graph, accelerator tiers and label rules");
+        var langEn = JsonParser.parseString(Files.readString(root.resolve("assets/superflatcore/lang/en_us.json"))).getAsJsonObject();
+        check(lang.has("gui.extendedae.pattern_page"), "Missing Chinese pattern_page translation");
+        check(langEn.has("gui.extendedae.pattern_page"), "Missing English pattern_page translation");
+        var mainLangZh = JsonParser.parseString(Files.readString(project.resolve("src/main/resources/assets/superflatcore/lang/zh_cn.json"))).getAsJsonObject();
+        var mainLangEn = JsonParser.parseString(Files.readString(project.resolve("src/main/resources/assets/superflatcore/lang/en_us.json"))).getAsJsonObject();
+        check(mainLangZh.has("superflatcore.config.eaepExtendedPatternProviderPageMultiplier"), "Missing Chinese config translation");
+        check(mainLangEn.has("superflatcore.config.eaepExtendedPatternProviderPageMultiplier"), "Missing English config translation");
+        var exProviderStyle = JsonParser.parseString(readJarResource(args, "assets/ae2/screens/ex_pattern_provider.json")).getAsJsonObject();
+        check(exProviderStyle.getAsJsonObject("slots").has("ENCODED_PATTERN"), "ex_pattern_provider must define ENCODED_PATTERN slots");
+        check(exProviderStyle.getAsJsonObject("text").toString().contains("gui.ae2.Patterns"), "ex_pattern_provider must define gui.ae2.Patterns label");
+        for (String providerClass : List.of(
+                "com/glodblock/github/extendedae/common/tileentities/TileExPatternProvider",
+                "com/glodblock/github/extendedae/common/parts/PartExPatternProvider")) {
+            check(hasCreateLogicCtorCall(TARGETS.get(providerClass)), providerClass + " missing PatternProviderLogic.<init> call");
+        }
+        check(SFConfig.EAEP_EXTENDED_PATTERN_PROVIDER_PAGE_MULTIPLIER.getDefault() == 2, "Default extended pattern provider pages must be 2");
+        check(UpgradeSlotCompat.DEFAULT_EXTENDED_PATTERN_PROVIDER_PAGES == 2, "Default pages constant must be 2");
+        check(UpgradeSlotCompat.getExtendedPatternProviderPages() == 2, "Unloaded config fallback pages must be 2");
+        check(UpgradeSlotCompat.getExtendedPatternProviderPatternCapacity() == 72, "Default capacity must be 72 slots");
+        check(UpgradeSlotCompat.clampExtendedPatternProviderPages(0) == 1, "Clamp min page multiplier");
+        check(UpgradeSlotCompat.clampExtendedPatternProviderPages(1) == 1, "Keep min page multiplier");
+        check(UpgradeSlotCompat.clampExtendedPatternProviderPages(2) == 2, "Keep default page multiplier");
+        check(UpgradeSlotCompat.clampExtendedPatternProviderPages(64) == 64, "Keep max page multiplier");
+        check(UpgradeSlotCompat.clampExtendedPatternProviderPages(99) == 64, "Clamp max page multiplier");
+        check(UpgradeSlotCompat.multiplyExtendedPatternProviderCapacity(36, 1) == 36, "1 page capacity");
+        check(UpgradeSlotCompat.multiplyExtendedPatternProviderCapacity(36, 2) == 72, "2 page capacity");
+        check(UpgradeSlotCompat.multiplyExtendedPatternProviderCapacity(36, 16) == 576, "16 page capacity");
+        check(UpgradeSlotCompat.calculatePageCount(0) == 1, "0 slots -> 1 page");
+        check(UpgradeSlotCompat.calculatePageCount(36) == 1, "36 slots -> 1 page");
+        check(UpgradeSlotCompat.calculatePageCount(37) == 2, "37 slots -> 2 pages");
+        check(UpgradeSlotCompat.calculatePageCount(72) == 2, "72 slots -> 2 pages");
+        check(UpgradeSlotCompat.isSlotOnPage(0, 0) && UpgradeSlotCompat.isSlotOnPage(35, 0), "Page 0 slots");
+        check(!UpgradeSlotCompat.isSlotOnPage(36, 0) && UpgradeSlotCompat.isSlotOnPage(36, 1), "Page 1 start slot");
+        check(UpgradeSlotCompat.isSlotOnPage(71, 1) && !UpgradeSlotCompat.isSlotOnPage(72, 1), "Page 1 end slot");
+        check(!UpgradeSlotCompat.isSlotOnPage(-1, 0) && !UpgradeSlotCompat.isSlotOnPage(0, -1), "Negative slot/page guard");
+        System.out.println("Verified " + hooks + " runtime hooks, 11 recipes, names, model/texture graph, accelerator tiers, label rules and extended pattern provider paging");
     }
 
     private static String readJarResource(String[] jars, String resource) throws IOException {
@@ -179,6 +219,21 @@ public final class EaepContentTest {
         try (var in = EaepContentTest.class.getClassLoader().getResourceAsStream(name + ".class")) {
             var node = new ClassNode(); new ClassReader(in).accept(node, 0); return node;
         }
+    }
+    private static boolean hasCreateLogicCtorCall(ClassNode node) {
+        if (node == null) return false;
+        for (var method : node.methods) {
+            if (!"createLogic".equals(method.name)) continue;
+            for (var insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof MethodInsnNode call
+                        && "appeng/helpers/patternprovider/PatternProviderLogic".equals(call.owner)
+                        && "<init>".equals(call.name)
+                        && "(Lappeng/api/networking/IManagedGridNode;Lappeng/helpers/patternprovider/PatternProviderLogicHost;I)V".equals(call.desc)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
     private static boolean findMethod(String owner, String selector) {
         var node = TARGETS.get(owner);

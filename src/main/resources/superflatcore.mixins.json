@@ -142,7 +142,9 @@
     "eaep.ae2.ProviderUpgradeMenuMixin",
     "eaep.ae2.ProviderUpgradesMixin",
     "eaep.ae2.VirtualCraftingExecutionMixin",
-    "eaep.advancedae.compat.VirtualCraftingExecutionMixin"
+    "eaep.advancedae.compat.VirtualCraftingExecutionMixin",
+    "eaep.extendedae.common.PartExPatternProviderMixin",
+    "eaep.extendedae.common.TileExPatternProviderMixin"
   ],
   "client": [
     "client.GTModelUtilsMixin",
@@ -181,6 +183,8 @@
     "eaep.advancedae.client.gui.AdvPatternProviderScreenUpgradesMixin",
     "eaep.advancedae.client.gui.SmallAdvPatternProviderScreenUpgradesMixin",
     "eaep.ae2.ProviderUpgradeScreenMixin",
+    "eaep.ae2.client.gui.AEBaseScreenPagingMixin",
+    "eaep.extendedae.client.gui.GuiExPatternProviderMixin",
     "eaep.minecraft.ModelBakeryMixin",
     "eaep.emi.EmiHeaderButtonMixin"
   ],

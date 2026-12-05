@@ -384,5 +384,6 @@
   "superflatcore.pattern_upload.delete": "Delete",
   "superflatcore.pattern_upload.mapping_saved": "Mapping saved",
   "superflatcore.pattern_upload.mapping_failed": "Cannot save mapping: enter a type and name; ambiguous types require a full ID",
-  "superflatcore.pattern_upload.settings_failed": "Cannot save upload settings; check the config directory permissions"
+  "superflatcore.pattern_upload.settings_failed": "Cannot save upload settings; check the config directory permissions",
+  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "Extended Pattern Provider Page Multiplier"
 }

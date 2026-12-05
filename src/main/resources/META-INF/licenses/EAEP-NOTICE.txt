@@ -1,9 +1,12 @@
-Selected wireless, upgrade-card, mirror-provider and crafting-accelerator code
+Selected wireless, upgrade-card, mirror-provider, crafting-accelerator, and
+configurable ME Extended Pattern Provider page-multiplier code
 was ported from ExtendedAE Plus by GaLi and contributors.
 Source: https://github.com/GaLicn/ExtendedAE_Plus
 Authoritative reference: modpack extendedae_plus-1.6.4.jar.disabled, decompiled with CFR 0.152.
 SHA-256: d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae
 Readable source cross-check: f47161b4991513a3e8097028f5efc9a50bfa0fcf
+Config-driven pageMultiplier reference (prior to expansion-card migration in 53dcc29):
+3a025757a3ec970ae35f34193b42a9738599ff4d (v1.5.5)
 Selected recipes/models/loot/advancements are copied from the modpack JAR,
 with resource and registry references adapted to the superflatcore namespace.
 Core adaptations: conditional registration/resources/network hooks, distinct packet
