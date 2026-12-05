@@ -86,12 +86,10 @@ public final class SFRocketEngineMachines {
                 var maintenance = abilities(PartAbility.MAINTENANCE).setExactLimit(1);
                 var fluidInput = abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(1, 1);
                 var muffler = abilities(PartAbility.MUFFLER).setMinGlobalLimited(1, 1);
-                var dynamoOutput = abilities(
+                var energyOutput = abilities(
                         PartAbility.OUTPUT_ENERGY,
-                        PartAbility.SUBSTATION_OUTPUT_ENERGY)
-                        .setMaxGlobalLimited(2, 1);
-                var laserOutput = abilities(PartAbility.OUTPUT_LASER)
-                        .setMaxGlobalLimited(1, 0);
+                        PartAbility.SUBSTATION_OUTPUT_ENERGY,
+                        PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1, 1);
                 var rotorHatch = blocks(SFMachines.ROTOR_HATCH.getBlock()).setMaxGlobalLimited(1, 1);
                 var rotorHolder = new TraceabilityPredicate(new SimplePredicate(state -> {
                     if (MetaMachine.getMachine(state.getWorld(), state.getPos()) instanceof IRotorHolderMachine holder) {
@@ -108,7 +106,7 @@ public final class SFRocketEngineMachines {
                         .aisle("                              ", "                              ", "AABCDDDDDDCBBA                ", "AABBBBBBBBBBBA                ", "AABCDDDDDDCBBA                ", "                              ", "                              ")
                         .aisle("                              ", "AABCBBBBBBCBBA                ", "  E          B  BBBBB    FGGF ", "  E  H  H  I BJJKDKDK    FGGF ", "  E          B  BBBBB    FGGF ", "AABCBBBBBBCBBA                ", "                              ")
                         .aisle("AABCBBBBBBCBBA                ", "  E        C B  BBBBB    FGGF ", "  E  H  H  H L BH H HMMMMB   N", "  E  H  H  H HBBH H HMMMMBPPPN", "  E  H  H  H L BH H HMMMMB   N", "  E          B  BBBBB    FGGF ", "AABCBBBBBBCBBA                ")
-                        .aisle("AABBBBBBBBBBBA                ", "  E  H  H  I BJJKDKDK    FGGF ", "  E  H  H  H HBBH H HMMMMBPPPN", "  Q  Q  Q  Q H  H Q QRRRRRSSSN", "  E  H  H  H HBBH H HMMMMBPPPN", "  E  H  H  I BJJKDKDK    FGGF ", "AABBBBBBBBCBBA                ")
+                        .aisle("AABBBBBBBBBBBA                ", "  E  H  H  I BJJKDKDK    FGGF ", "  E  H  H  H HBBH H HMMMMBPPPN", "  Q  Q  Q  Q H  H Q QRRRRRSSST", "  E  H  H  H HBBH H HMMMMBPPPN", "  E  H  H  I BJJKDKDK    FGGF ", "AABBBBBBBBCBBA                ")
                         .aisle("AABCBBBBBBCBBA                ", "  E          B  BBBBB    FGGF ", "  E  H  H  H L BH H HMMMMB   N", "  E  H  H  H HBBH H HMOMMBPPPN", "  E  H  H  H L BH H HMMMMB   N", "  E          B  BBBBB    FGGF ", "AABCBBBBBBCBBA                ")
                         .aisle("                              ", "AABCBBBBBBCBBA                ", "  E          B  BBBBB    FGGF ", "  E  H  H  I BJJKDKDK    FGGF ", "  E          B  BBBBB    FGGF ", "AABCBBBBBBCBBA                ", "                              ")
                         .aisle("                              ", "                              ", "AABCDDDDDDCBBA                ", "AABBBBBBBBBBBA                ", "AABCDDDDDDCBBA                ", "                              ", "                              ")
@@ -122,21 +120,20 @@ public final class SFRocketEngineMachines {
                         .where('H', blocks(GCYMBlocks.HEAT_VENT.get()))
                         .where('I', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
                         .where('J', frames(GTMaterials.StainlessSteel))
-                        .where('K', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()))
+                        .where('K', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()).or(airIntake))
                         .where('L', blocks(GTBlocks.CASING_EXTREME_ENGINE_INTAKE.get()))
                         .where('M', hatchCasing
                                 .or(maintenance)
                                 .or(fluidInput)
                                 .or(muffler)
-                                .or(dynamoOutput)
-                                .or(laserOutput)
                                 .or(rotorHatch))
-                        .where('N', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()).or(airIntake))
+                        .where('N', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()))
                         .where('O', controller(blocks(definition.get())))
                         .where('P', blocks(GTMaterialBlocks.MATERIAL_BLOCKS.get(TagPrefix.block, GTMaterials.NeodymiumMagnetic).get()))
                         .where('Q', rotorHolder)
                         .where('R', blocks(GTBlocks.CASING_TITANIUM_PIPE.get()))
                         .where('S', blocks(GTBlocks.CASING_TITANIUM_GEARBOX.get()))
+                        .where('T', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()).or(energyOutput))
                         .build();
             })
             .shapeInfos(SFRocketEngineMachines::buildShapeInfos)
@@ -150,7 +147,6 @@ public final class SFRocketEngineMachines {
     private static List<MultiblockShapeInfo> buildShapeInfos(MultiblockMachineDefinition definition) {
         BlockInfo[][][] preview = definition.getPatternFactory().get().getPreview(new int[]{1, 1, 1, 1, 1, 1, 1});
         Set<Block> rotorHolderBlocks = Set.copyOf(PartAbility.ROTOR_HOLDER.getAllBlocks());
-        Set<Block> airIntakeBlocks = Set.copyOf(AIR_INTAKE_HATCH.getAllBlocks());
 
         for (int x = 0; x < preview.length; x++) {
             for (int y = 0; y < preview[x].length; y++) {
@@ -171,8 +167,6 @@ public final class SFRocketEngineMachines {
                     Direction targetFacing = null;
                     if (rotorHolderBlocks.contains(block)) {
                         targetFacing = isAirOrOutside(preview, x + 1, y, z) ? Direction.EAST : Direction.WEST;
-                    } else if (airIntakeBlocks.contains(block)) {
-                        targetFacing = Direction.WEST;
                     }
                     if (targetFacing != null && rotationState.property.getPossibleValues().contains(targetFacing)) {
                         preview[x][y][z] = BlockInfo.fromBlockState(state.setValue(rotationState.property, targetFacing));
