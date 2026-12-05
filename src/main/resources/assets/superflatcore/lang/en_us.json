@@ -389,6 +389,7 @@
   "superflatcore.pattern_upload.settings_failed": "Cannot save upload settings; check the config directory permissions",
   "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "Extended Pattern Provider Page Multiplier",
   "block.superflatcore.large_rocket_engine": "Rocketdyne F-1A Engine",
+  "block.superflatcore.rotor_hatch": "Rotor Hatch",
   "block.superflatcore.turbodyne_casing": "Turbodyne Casing",
   "block.superflatcore.inconel_reinforced_casing": "Inconel Reinforced Casing",
   "block.superflatcore.air_intake_hatch": "Air Intake Hatch",
@@ -403,6 +404,7 @@
   "superflatcore.multiblock.large_rocket_engine.air_use": "Air Consumption: %s mB/t",
   "superflatcore.multiblock.large_rocket_engine.no_air": "Insufficient air",
   "superflatcore.multiblock.large_rocket_engine.no_co2": "Missing Carbon Dioxide",
+  "superflatcore.multiblock.large_rocket_engine.no_rotor": "Missing Turbine Rotor",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "Shut down: out of air. Restore air intake and restart.",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "Shut down: too many maintenance issues. Repair and restart."
 }
