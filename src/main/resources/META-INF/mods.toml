@@ -8,9 +8,9 @@ modId="superflatcore"
 version="1.5.10"
 displayName="SuperFlatCore"
 logoFile="superflatcore.png"
-authors="oritong(use ChatGPT)"
+authors="oritong"
 description='''
-Core mod for the pack **Diamond Continent Jiahao Version**
+Core mod for the pack "Diamond Continent - Plus & Plus Edition".
 '''
 
 [[dependencies.superflatcore]]
