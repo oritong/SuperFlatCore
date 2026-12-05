@@ -42,6 +42,14 @@ public final class SFConfig {
             .comment("EAEP 未加载时：每个无线收发器的待机功耗（AE/t），重新放置后生效。")
             .defineInRange("eaepWirelessIdlePower", 100.0, 0.0, 1_000_000.0);
 
+    public static final ForgeConfigSpec.IntValue EAEP_EXTENDED_PATTERN_PROVIDER_PAGE_MULTIPLIER = BUILDER
+            .comment(
+                    "EAEP 未加载时：ME 扩展样板供应器总槽位容量的页数倍率（每页 36 格，总容量 = 36 * 页数）。",
+                    "默认 2 页（72 格），范围 1-64，建议范围 1-16。修改后需重启游戏或重新加载世界；多人游戏需服务端与客户端保持一致。"
+            )
+            .translation("superflatcore.config.eaepExtendedPatternProviderPageMultiplier")
+            .defineInRange("eaepExtendedPatternProviderPageMultiplier", 2, 1, 64);
+
     private static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private SFConfig() {}

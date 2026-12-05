@@ -1,10 +1,10 @@
 # EAEP 功能核对
 
-当前版本：`1.5.10`。
+当前版本：`1.5.11`。
 
 移植基准是整合包里的 `extendedae_plus-1.6.4.jar.disabled`，已用 CFR 0.152 反编译核对。
 SHA-256：`d917d5c7ed095ce974a1b8135f1ebfd0dff65bb1e67b2504567afad03ec8d2ae`。
-GitHub 主分支 `f47161b` 仅用于可读源码交叉核对，最终配方、模型、贴图和语言文本取自整合包 JAR。
+GitHub 主分支 `f47161b` 仅用于可读源码交叉核对，最终配方、模型、贴图和语言文本取自整合包 JAR。ME 扩展样板供应器的配置式页数倍率（`pageMultiplier`）移植自上游仓库 `GaLicn/ExtendedAE_Plus` 在改用扩容卡前的提交 `3a02575`（v1.5.5），并结合 `f47161b` 的分页处理适配。
 
 ## Core 实际实现的项目
 
@@ -16,6 +16,7 @@ GitHub 主分支 `f47161b` 仅用于可读源码交叉核对，最终配方、�
 | 供应器置顶 | 上传窗口每行右侧的星号。映射和置顶保存在 `config/superflatcore/pattern_upload.json`。 | 使用 EAEP 的实现。 |
 | 收藏物品/流体优先填入样板 | 在 JEI/EMI 收藏材料，再将包含可替代材料的配方填入样板终端；按收藏顺序优先选择。原来的版本只有 EAEP 兼容补丁，1.5.5-hotfix1 补上 Core 单独运行时的实现。 | EAEP 决定优先级；Core 保留其 JEMI 兼容补丁。 |
 | AE 网络库存显示 | 携带有电、已连接网络的 AE 无线终端（含 Curios 槽），约一秒后 JEI/EMI 的物品列表直接显示库存量和可制作标记。EMI 左下角、徽标和配方树按钮右侧的图标可即时开关，保存到 `superflatcore-common.toml` 的 `ae2NetworkStockOverlay`。 | Core 的同步和绘制停用，交给 EAEP。 |
+| ME 扩展样板供应器可配置页数 | 通过 `superflatcore-common.toml` 的 `eaepExtendedPatternProviderPageMultiplier` 调整方块与面板形态 ME 扩展样板供应器的总页数（每页 36 格，范围 1–64，默认 2 页即 72 格）；镜像样板供应器同步容量随之缩放。超过 1 页时左侧工具栏显示翻页箭头，界面“样板”标题旁显示 `第X页/Y页`。修改后需重启游戏或重新加载世界，多人游戏需双端一致。 | Core 的容量与分页 mixin 停用，交给 EAEP。 |
 | 通用电路优先填入 | JEI/EMI 向样板终端填配方时，在合法候选中优先选择网络可制作的 `kubejs:general_circuit_*`，ULV 至 MAX。没有单独物品或开关。 | 仍生效，这是整合包额外规则。 |
 
 库存显示不是单独的方块、物品或终端。只有网络中有库存或存在制作样板的物品才显示数字/标记；只有普通有线终端、没有携带无线终端时，不会启用这个全局列表显示。

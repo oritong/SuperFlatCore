@@ -384,5 +384,6 @@
   "superflatcore.pattern_upload.delete": "删除",
   "superflatcore.pattern_upload.mapping_saved": "映射已保存",
   "superflatcore.pattern_upload.mapping_failed": "无法保存映射：请填写类型和名称；重名类型须填写完整 ID",
-  "superflatcore.pattern_upload.settings_failed": "无法保存上传设置，请检查配置目录权限"
+  "superflatcore.pattern_upload.settings_failed": "无法保存上传设置，请检查配置目录权限",
+  "superflatcore.config.eaepExtendedPatternProviderPageMultiplier": "扩展样板供应器页数倍率"
 }

@@ -28,6 +28,7 @@
   "extendedae_plus.screen.frequency_input.current": "Current Frequency: %s",
   "extendedae_plus.screen.frequency_input.field": "Frequency",
   "extendedae_plus.screen.frequency_input.title": "Set Frequency",
+  "gui.extendedae.pattern_page": "Page %s/%s",
   "gui.extendedae_plus.labeled_wireless.button.delete": "Del",
   "gui.extendedae_plus.labeled_wireless.button.new": "New",
   "gui.extendedae_plus.labeled_wireless.button.refresh": "DC",
