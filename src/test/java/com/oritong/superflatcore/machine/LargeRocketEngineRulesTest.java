@@ -331,12 +331,38 @@ public final class LargeRocketEngineRulesTest {
                 "SFRocketEngineMachines pattern must require PartAbility.ROTOR_HOLDER");
         assertTrue(registrySrc.contains("SFMachines.ROTOR_HATCH"),
                 "SFRocketEngineMachines pattern must allow SFMachines.ROTOR_HATCH");
+        assertTrue(!registrySrc.contains("setMinGlobalLimited(16)"),
+                "SFRocketEngineMachines must not require a minimum turbodyne_casing count");
+        assertTrue(registrySrc.contains("abilities(PartAbility.MUFFLER).setMinGlobalLimited(1, 1)"),
+                "SFRocketEngineMachines must require at least one muffler hatch");
+        assertTrue(registrySrc.contains(".setMaxGlobalLimited(2, 1)")
+                        && registrySrc.contains(".setMaxGlobalLimited(1, 0)"),
+                "SFRocketEngineMachines must limit energy/substation outputs to 2 and laser output to 1");
         assertTrue(registrySrc.contains("CASING_TITANIUM_PIPE") && registrySrc.contains("CASING_TITANIUM_GEARBOX"),
                 "SFRocketEngineMachines must use the updated 7x7x30 multiblock pattern");
         assertTrue(registrySrc.contains(".shapeInfos("),
                 "SFRocketEngineMachines must orient rotor holders cleanly in preview shapeInfos");
         assertTrue(!registrySrc.contains("tooltipBuilder"),
                 "SFRocketEngineMachines must not add unsolicited extra item tooltips");
+
+        String sfMachinesSrc = Files.readString(
+                projectDir.resolve("src/main/java/com/oritong/superflatcore/registry/SFMachines.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(sfMachinesSrc.contains("blocks(ROTOR_HATCH.getBlock()).setMaxGlobalLimited(1"),
+                "SFMachines supercritical_steam_turbine must allow up to 1 ROTOR_HATCH");
+
+        String gtUtilsMixinSrc = Files.readString(
+                projectDir.resolve("src/main/java/com/oritong/superflatcore/mixin/GTMachineUtilsMixin.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(gtUtilsMixinSrc.contains("registerLargeTurbine")
+                        && gtUtilsMixinSrc.contains("SFMachines.ROTOR_HATCH"),
+                "GTMachineUtilsMixin must allow up to 1 ROTOR_HATCH in GTCEu large turbines");
+
+        String rotorHatchSrc = Files.readString(
+                projectDir.resolve("src/main/java/com/oritong/superflatcore/machine/RotorHatchPartMachine.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(rotorHatchSrc.contains("refillController("),
+                "RotorHatchPartMachine must refill empty rotor holders on formed controllers");
 
         String machineSrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/machine/LargeRocketEngineMachine.java"),

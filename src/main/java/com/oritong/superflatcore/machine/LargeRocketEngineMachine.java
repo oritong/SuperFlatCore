@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
-import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.TurbineRotorBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -69,8 +68,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
     private final List<AirIntakeHatchPartMachine> airIntakeHatches = new ArrayList<>();
     private final List<IRotorHolderMachine> rotorHolders = new ArrayList<>();
     private final List<RotorHatchPartMachine> rotorHatches = new ArrayList<>();
+    private final List<IMufflerMachine> mufflerMachines = new ArrayList<>();
     private IMaintenanceMachine maintenanceMachine;
-    private IMufflerMachine mufflerMachine;
 
     @Persisted
     private int freeFuelTicks;
@@ -162,8 +161,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             if (part instanceof IMaintenanceMachine maintenance && maintenanceMachine == null) {
                 maintenanceMachine = maintenance;
             }
-            if (part instanceof IMufflerMachine muffler && mufflerMachine == null) {
-                mufflerMachine = muffler;
+            if (part instanceof IMufflerMachine muffler) {
+                mufflerMachines.add(muffler);
             }
         }
     }
@@ -172,8 +171,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         airIntakeHatches.clear();
         rotorHolders.clear();
         rotorHatches.clear();
+        mufflerMachines.clear();
         maintenanceMachine = null;
-        mufflerMachine = null;
     }
 
     private void resetRuntimeState(boolean clearProduction) {
@@ -228,9 +227,11 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         }
 
         // Check muffler face clearance without emitting any pollution or environmental hazard.
-        if (mufflerMachine != null && !mufflerMachine.isFrontFaceFree()) {
-            enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.muffler_obstructed"));
-            return;
+        for (IMufflerMachine muffler : mufflerMachines) {
+            if (!muffler.isFrontFaceFree()) {
+                enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.muffler_obstructed"));
+                return;
+            }
         }
 
         if (rotorHolders.isEmpty() || !hasAllValidRotors()) {
@@ -409,21 +410,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
     }
 
     private void refillRotorsFromHatch() {
-        for (IRotorHolderMachine rotorHolder : rotorHolders) {
-            if (!rotorHolder.getRotorStack().isEmpty()) {
-                continue;
-            }
-            for (RotorHatchPartMachine hatch : rotorHatches) {
-                CustomItemStackHandler storage = hatch.getInventory().storage;
-                ItemStack hatchStack = storage.getStackInSlot(0);
-                if (!hatchStack.isEmpty() && TurbineRotorBehaviour.getBehaviour(hatchStack) != null) {
-                    ItemStack supplied = hatchStack.copy();
-                    supplied.setCount(1);
-                    rotorHolder.setRotorStack(supplied);
-                    storage.extractItem(0, 1, false);
-                    break;
-                }
-            }
+        for (RotorHatchPartMachine hatch : rotorHatches) {
+            hatch.refillController(this);
         }
     }
 

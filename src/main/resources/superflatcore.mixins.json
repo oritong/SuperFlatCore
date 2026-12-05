@@ -39,6 +39,7 @@
     "EUToFEBufferedOutputMixin",
     "GTNNNaquadahGeneratorMixin",
     "GTMachineUtilsMixin",
+    "BlockPatternAccessor",
     "GTToolRecipeHandlerMixin",
     "GTCustomToolRecipesMixin",
     "PredicatesAbilitiesMixin",
