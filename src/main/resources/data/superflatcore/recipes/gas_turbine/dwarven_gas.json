@@ -17,11 +17,11 @@
   "tickOutputs": {
     "eu": [
       {
-        "content": 512,
+        "content": 32,
         "chance": 10000,
         "maxChance": 10000
       }
     ]
   },
-  "duration": 2
+  "duration": 32
 }
