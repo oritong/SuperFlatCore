@@ -83,14 +83,18 @@ public class SteelComponentAssemblyLineMachine extends WorkableElectricMultibloc
             return ModifierFunction.NULL;
         }
         int parallels = ParallelLogic.getParallelAmountWithoutEU(machine, recipe, MAX_PARALLELS);
+        if (parallels <= 0) {
+            return ModifierFunction.NULL;
+        }
         long recipeEUt = recipe.getInputEUt().getTotalEU();
         if (recipeEUt > 0) {
             // The component-tier gate is independent of the combined power drawn by parallel operations.
             long availableEUt = line.getParallelSupplyVoltage();
+            if (availableEUt < recipeEUt) {
+                return ModifierFunction.cancel(
+                        Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
+            }
             parallels = (int) Math.min(parallels, availableEUt / recipeEUt);
-        }
-        if (parallels <= 0) {
-            return ModifierFunction.NULL;
         }
         return ModifierFunction.builder()
                 .modifyAllContents(ContentModifier.multiplier(parallels))

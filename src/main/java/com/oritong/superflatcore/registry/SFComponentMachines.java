@@ -27,8 +27,8 @@ public final class SFComponentMachines {
             .rotationState(RotationState.ALL)
             .recipeType(SFComponentRecipeTypes.COMPONENT_ASSEMBLY_LINE_RECIPES)
             .recipeModifiers(SteelComponentAssemblyLineMachine::energyModifier,
-                    GTRecipeModifiers.OC_NON_PERFECT,
                     SteelComponentAssemblyLineMachine::parallelModifier,
+                    GTRecipeModifiers.OC_NON_PERFECT,
                     SteelComponentAssemblyLineMachine::durationModifier)
             .alwaysTryModifyRecipe(true)
             .appearanceBlock(GTBlocks.CASING_INVAR_HEATPROOF)
