@@ -35,6 +35,13 @@ Core mod for the pack "Diamond Continent - Plus & Plus Edition".
     side="BOTH"
 
 [[dependencies.superflatcore]]
+    modId="pccard"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.superflatcore]]
     modId="forge"
     mandatory=true
     versionRange="[47,)"

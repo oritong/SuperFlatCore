@@ -85,7 +85,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Player features and recipe tools
 
-- **Pack update check:** Uses `0.2.6` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
+- **Pack update check:** Uses `0.2.7` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
 - **Chat flight:** Send `中国人能飞` in chat to enable and immediately enter creative-style flight, or `曼巴out` to stop it. No operator permission is required, and the player's game mode stays unchanged. Flight permission persists through reconnects, respawns, and dimension changes until disabled. Normal flight controls still apply, and disabling the feature preserves Creative/Spectator mode flight permission.
 - **`/spawn`:** Teleports a player to the Overworld world spawn, moving upward only if the standing space is obstructed. Works at any distance and from other dimensions without operator permission or consuming an item, with Botania world seed sound and particles.
 - **Structure Detect:** Reports GT multiblock formation errors and highlights the problem position. Sneak-right-clicking air toggles Cable Facades disguise rendering.
@@ -122,7 +122,7 @@ SFC is a modpack core mod and is not intended to run without its companion mods.
 - **Platform:** Minecraft `1.20.1`, Forge `47+`
 - **GregTech:** GTCEu (`gtceu`) `7.5.3+`, GTMThings (`gtmthings`), GTNN (`gtnn`) `1.3.9+`, GTM QOL (`gtmqol`)
 - **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), ME Beam Former `1.3.0+`, Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
-- **Optional integration:** ExtendedAE Plus (`extendedae_plus`) `1.6.4+`; its integrations activate only when the mod is installed.
+- **Optional integration:** ExtendedAE Plus (`extendedae_plus`) `1.6.4+` and Programmed Circuit Card (`pccard`); their integrations and compatibility paths activate automatically when installed.
 - **Magic and resources:** Botania, Ars Nouveau, Occultism `1.158.0+`, Embers `1.4.7+`, Technical Flowers `1.3.1+`, MoreBurners `1.20.1-0.3.5+`, AtomicEmbersDecayed, EzUnclear, RainRot
 - **Other integrations:** Minopp, ME Requester, GTMQOL, Time in a Bottle `4.0.4+`, Curios `5.14.1+`, Jade `11.13.1+`, Beyond Dimensions `0.4.17+`, Super Factory Manager
 - **Client-side required mods:** Cable Facades `2.1.3+`, JEI, EMI `1.1.24+`, Tinkers' Construct, Mantle, Reliable Recount (`o123456789`) `1.0.3+`
