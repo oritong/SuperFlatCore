@@ -8,6 +8,7 @@ import com.oritong.superflatcore.recipe.ElectricImplosionRecipes;
 import com.oritong.superflatcore.recipe.PackRecipeRestrictions;
 import com.oritong.superflatcore.recipe.PackRecipeManagerAccess;
 import com.oritong.superflatcore.recipe.GmcSmelteryRecipes;
+import com.oritong.superflatcore.recipe.MercifulModeRecipes;
 import com.oritong.superflatcore.recipe.TinkersFuelCache;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,13 +50,23 @@ public abstract class PackRecipeManagerMixin implements PackRecipeManagerAccess 
     }
 
     // Cover both datapack reloads and recipes received from a server or replaced by scripts.
-    @Inject(method = {"apply", "replaceRecipes"}, at = @At("TAIL"))
+    @Inject(method = "apply", at = @At("TAIL"))
     private void superflatcore$removePackRecipes(CallbackInfo ci) {
-        superflatcore$finalizeRecipes();
+        superflatcore$finalizeRecipes(true);
+    }
+
+    // Client sync already reflects the server's config-gated recipes; do not re-apply local config.
+    @Inject(method = "replaceRecipes", at = @At("TAIL"))
+    private void superflatcore$finalizeSyncedRecipes(CallbackInfo ci) {
+        superflatcore$finalizeRecipes(false);
     }
 
     @Override
     public void superflatcore$finalizeRecipes() {
+        superflatcore$finalizeRecipes(true);
+    }
+
+    private void superflatcore$finalizeRecipes(boolean applyServerConfigRecipes) {
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> keptTypes = new LinkedHashMap<>();
         Map<ResourceLocation, Recipe<?>> keptByName = new LinkedHashMap<>(byName);
         recipes.forEach((type, entries) -> {
@@ -79,6 +90,9 @@ public abstract class PackRecipeManagerMixin implements PackRecipeManagerAccess 
         ComponentAssemblyRecipes.populate(keptTypes, keptByName);
         ElectricImplosionRecipes.populate(keptTypes, keptByName);
         GmcSmelteryRecipes.populate(keptTypes, keptByName);
+        if (applyServerConfigRecipes) {
+            MercifulModeRecipes.populate(keptTypes, keptByName);
+        }
         TinkersFuelCache.refresh(keptTypes);
         superflatcore$rebuildGregTechLookups(keptTypes);
         recipes = Collections.unmodifiableMap(keptTypes);

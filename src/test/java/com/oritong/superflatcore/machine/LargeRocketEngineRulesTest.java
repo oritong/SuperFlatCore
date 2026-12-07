@@ -359,6 +359,17 @@ public final class LargeRocketEngineRulesTest {
             aisles.add(rows);
         }
         assertEquals(7, aisles.size(), "rocket engine aisle count");
+        assertTrue(!registrySrc.contains("CASING_GRATE"),
+                "SFRocketEngineMachines must replace assembly_line_grating with heat_vent on the front face");
+        for (int aisle = 1; aisle <= 5; aisle++) {
+            int minRow = (aisle >= 2 && aisle <= 4) ? 1 : 2;
+            int maxRow = (aisle >= 2 && aisle <= 4) ? 5 : 4;
+            for (int row = minRow; row <= maxRow; row++) {
+                char expected = (aisle == 3 && row == 3) ? 'Q' : 'H';
+                assertEquals(expected, aisles.get(aisle).get(row).charAt(2),
+                        "heat vent front face at aisle " + aisle + ", row " + row);
+            }
+        }
         for (int aisle = 2; aisle <= 4; aisle++) {
             for (int row = 2; row <= 4; row++) {
                 char expected = aisle == 3 && row == 3 ? 'T' : 'N';

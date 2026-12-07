@@ -6,7 +6,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
 }
 
-version = '1.5.25-hotfix1'
+version = '1.5.27'
 group = 'com.oritong.superflatcore'
 archivesBaseName = 'superflatcore'
 
@@ -142,6 +142,14 @@ tasks.register('verifyGmcSmelteryRules', JavaExec) {
 }
 
 tasks.named('check') { dependsOn tasks.named('verifyGmcSmelteryRules') }
+
+tasks.register('verifyMercifulModeRecipes', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.oritong.superflatcore.recipe.MercifulModeRecipesTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyMercifulModeRecipes') }
 
 tasks.register('verifyCuttingBoardMigration', JavaExec) {
     dependsOn tasks.named('testClasses')
