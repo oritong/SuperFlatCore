@@ -50,5 +50,6 @@ public final class UpgradeSlotCompat {
     }
 
     public static boolean usesAppfluxUpgradeSlots() { return false; }
-    public static boolean shouldManageLocalUpgradeInventory() { return true; }
+    public static boolean usesExternalUpgradeSlots() { return usesAppfluxUpgradeSlots() || PccardSlotState.isPccardManagingSlots(); }
+    public static boolean shouldManageLocalUpgradeInventory() { return !usesExternalUpgradeSlots(); }
 }

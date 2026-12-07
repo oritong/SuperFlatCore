@@ -142,6 +142,7 @@
     "eaep.ae2.parts.storagebus.StorageBusPartChannelCardMixin",
     "eaep.ae2.ProviderUpgradeMenuMixin",
     "eaep.ae2.ProviderUpgradesMixin",
+    "eaep.ae2.ProviderUpgradesPccardMixin",
     "eaep.ae2.VirtualCraftingExecutionMixin",
     "eaep.advancedae.compat.VirtualCraftingExecutionMixin",
     "eaep.extendedae.common.PartExPatternProviderMixin",
