@@ -56,3 +56,15 @@
 - 注册任何机器时，必须同时提供对应的方块状态、方块模型和物品模型资源，不能只完成 Java 注册。
 - 注册配方类型、配方或机器时，必须同时补齐对应的中文汉化（配方名称和机器名称）。
 - 未经用户明确要求，不得自行添加额外 tooltip；只实现用户明确指定的 tooltip。
+
+## 格雷机器“运行时长”机制
+
+- **按需启用与计数规则**：默认不对普通格雷机器生效，仅显式启用的机器才追踪与衰减运行时长（归 `0` 且非运行时自动退订 tick，保持零空载开销）。
+- **增减与状态规则**（`RunningDurationRules` / `RecipeLogicMixin`）：底层以 `tick` 计数（`20 ticks = 1 秒`），通过 `RecipeLogic` 上的 `@Persisted(key = "superflatcoreRunningDuration")` 与 `@DescSynced` 持久化及服务端/客户端同步。仅在 `RecipeLogic` 处于 `WORKING`（多方块还需 `isFormed()`）时每 tick `+1`；进入任意非工作状态（`IDLE`、`WAITING`、`SUSPEND`、结构未成型等）时每 tick `-5` 快速掉回 `0`。默认无全局上限，由各机器或修饰器按需封顶。
+- **Java 机器接入**：
+  - 机器类实现 `com.oritong.superflatcore.machine.IRunningDurationMachine`（可按需重写 `getMaxRunningDurationTicks()`、`getRunningDurationGainPerTick()`、`getRunningDurationDecayPerTick()`、`shouldDisplayRunningDuration()`），或在机器定义中使用 `SFRecipeModifiers.RUNNING_DURATION` / `runningDurationWithMaxTicks(long)` / `runningDurationWithMaxSeconds(double)`。
+  - 通过 `com.oritong.superflatcore.machine.RunningDurationAccess` 读写、重置和计算比例（`isEnabled`、`getRunningDurationTicks`、`getRunningDurationSeconds`、`getRunningDurationProgress`、`setRunningDurationTicks`、`addRunningDurationTicks`、`resetRunningDuration`、`appendDisplayText`）。
+- **KubeJS 机器接入**（`GTRecipeModifiersBridge`，脚本中绑定为 `GTRecipeModifiers`）：
+  - 在 `.recipeModifiers([...])` 加入 `GTRecipeModifiers.RUNNING_DURATION`、`runningDurationWithMaxTicks(maxTicks)` 或 `runningDurationWithMaxSeconds(maxSeconds)` 启用追踪。
+  - 在修饰器、`.beforeWorking`、`.additionalDisplay` 等回调中可调用 `GTRecipeModifiers.getRunningDurationTicks(machine)`、`getRunningDurationSeconds(machine)`、`getRunningDurationProgress(machine, maxTicks)`、`setRunningDurationTicks(machine, ticks)`、`addRunningDurationTicks(machine, deltaTicks)`、`resetRunningDuration(machine)`、`appendRunningDurationDisplay(machine, textList)`。
+- **面板与 Jade 显示**：继承 `WorkableElectricMultiblockMachine` 且调用 `super.addDisplayText` 的多方块会自动在控制器面板显示运行时长（未调 `super` 时需自行调用 `RunningDurationAccess.appendDisplayText`）；`RunningDurationJadePlugin` 会为所有启用且允许显示的格雷单方块/多方块显示 Jade 运行时长行。
