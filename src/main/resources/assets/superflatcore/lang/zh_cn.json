@@ -406,5 +406,9 @@
   "superflatcore.multiblock.large_rocket_engine.no_co2": "缺少二氧化碳",
   "superflatcore.multiblock.large_rocket_engine.no_rotor": "缺少涡轮转子",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "已因空气耗尽停机，请补充空气后重新启动",
-  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "已因维护故障过多停机，请修复后重新启动"
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "已因维护故障过多停机，请修复后重新启动",
+  "block.superflatcore.planetary_orbital_collector": "行星轨道采集器",
+  "superflatcore.orbital_gas_collection": "轨道气体采集",
+  "gtceu.orbital_gas_collection": "轨道气体采集",
+  "superflatcore.multiblock.planetary_orbital_collector.not_equator": "无法触及赤道位置"
 }
