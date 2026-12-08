@@ -34,8 +34,8 @@ public final class MechanicalMixingTankRules {
                     "CEC"
             },
             {
-                    "AAA",
                     "ABA",
+                    "AAA",
                     "AAA",
                     "AAA",
                     " C "

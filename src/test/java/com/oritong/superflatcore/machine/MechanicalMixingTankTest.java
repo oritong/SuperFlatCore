@@ -37,7 +37,8 @@ public final class MechanicalMixingTankTest {
         assertEquals("A A", aisles[1][2], "mid hollow row 2");
         assertEquals("ADA", aisles[1][3], "mid mixer row 3");
         assertEquals("CEC", aisles[1][4], "mid top gearbox/frame");
-        assertEquals("ABA", aisles[2][1], "front controller row 1");
+        assertEquals("ABA", aisles[2][0], "front controller row 0");
+        assertEquals("AAA", aisles[2][1], "front casing row 1");
         assertEquals(" C ", aisles[2][4], "front top");
 
         int countA = 0;
@@ -78,7 +79,7 @@ public final class MechanicalMixingTankTest {
 
         assertEquals(1, countB, "controller count");
         assertEquals(2, bAisle, "controller aisle index");
-        assertEquals(1, bRow, "controller row index");
+        assertEquals(0, bRow, "controller row index");
         assertEquals(1, bCol, "controller col index");
         assertEquals(32, countA, "symbol A count");
         assertEquals(4, countC, "symbol C count");
