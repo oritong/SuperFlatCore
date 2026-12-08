@@ -410,5 +410,9 @@
   "block.superflatcore.planetary_orbital_collector": "Planetary Orbital Collector",
   "superflatcore.orbital_gas_collection": "Orbital Gas Collection",
   "gtceu.orbital_gas_collection": "Orbital Gas Collection",
-  "superflatcore.multiblock.planetary_orbital_collector.not_equator": "Unable to reach equator position"
+  "superflatcore.multiblock.planetary_orbital_collector.not_equator": "Unable to reach equator position",
+  "superflatcore.machine.running_duration": "Running Duration: %s s",
+  "superflatcore.machine.running_duration_capped": "Running Duration: %s / %s s",
+  "config.jade.plugin_superflatcore.running_duration": "GregTech Running Duration",
+  "config.jade.plugin_superflatcore.running_duration_desc": "Shows the current running duration on Jade tooltips for GregTech machines that enable this mechanic."
 }

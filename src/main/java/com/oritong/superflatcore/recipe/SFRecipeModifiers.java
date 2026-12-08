@@ -8,6 +8,11 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
+import com.oritong.superflatcore.machine.RunningDurationRules;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 public final class SFRecipeModifiers {
     public static final RecipeModifier MULTIPLERECIPE = new MultipleRecipeMarkerModifier();
@@ -17,27 +22,52 @@ public final class SFRecipeModifiers {
      * complete 100 K its coil is above the recipe temperature.
      */
     public static final RecipeModifier COIL_TEMPERATURE_PARALLEL = new CoilTemperatureParallelModifier();
+    public static final RecipeModifier RUNNING_DURATION = new RunningDurationModifier(RunningDurationRules.UNBOUNDED);
 
     private SFRecipeModifiers() {}
+
+    public static RecipeModifier runningDurationWithMaxTicks(long maxTicks) {
+        return maxTicks <= 0L ? RUNNING_DURATION : new RunningDurationModifier(maxTicks);
+    }
+
+    public static RecipeModifier runningDurationWithMaxSeconds(double maxSeconds) {
+        return runningDurationWithMaxTicks(RunningDurationRules.secondsToTicks(maxSeconds));
+    }
 
     public static boolean hasMultipleRecipeModifier(MachineDefinition definition) {
         return definition != null && contains(definition.getRecipeModifier());
     }
 
     public static boolean hasProportionalInputModifier(MachineDefinition definition) {
-        return definition != null && containsProportionalInput(definition.getRecipeModifier());
+        return definition != null && containsModifier(
+                definition.getRecipeModifier(),
+                child -> child == PROPORTIONAL_INPUT || child instanceof ProportionalInputModifier);
+    }
+
+    public static boolean hasRunningDurationModifier(@Nullable MachineDefinition definition) {
+        return definition != null && containsModifier(
+                definition.getRecipeModifier(),
+                child -> child == RUNNING_DURATION || child instanceof RunningDurationModifier);
+    }
+
+    public static long resolveMaxRunningDurationTicks(@Nullable MachineDefinition definition) {
+        return definition == null ? RunningDurationRules.UNBOUNDED : findMinPositiveMaxTicks(definition.getRecipeModifier());
     }
 
     public static boolean contains(RecipeModifier modifier) {
+        return containsModifier(modifier, child -> child == MULTIPLERECIPE || child instanceof MultipleRecipeMarkerModifier);
+    }
+
+    private static boolean containsModifier(@Nullable RecipeModifier modifier, Predicate<RecipeModifier> target) {
         if (modifier == null) {
             return false;
         }
-        if (modifier == MULTIPLERECIPE || modifier instanceof MultipleRecipeMarkerModifier) {
+        if (target.test(modifier)) {
             return true;
         }
         if (modifier instanceof RecipeModifierList list) {
             for (RecipeModifier child : list.getModifiers()) {
-                if (contains(child)) {
+                if (containsModifier(child, target)) {
                     return true;
                 }
             }
@@ -45,21 +75,24 @@ public final class SFRecipeModifiers {
         return false;
     }
 
-    private static boolean containsProportionalInput(RecipeModifier modifier) {
+    private static long findMinPositiveMaxTicks(@Nullable RecipeModifier modifier) {
         if (modifier == null) {
-            return false;
+            return RunningDurationRules.UNBOUNDED;
         }
-        if (modifier == PROPORTIONAL_INPUT || modifier instanceof ProportionalInputModifier) {
-            return true;
+        if (modifier instanceof RunningDurationModifier rdm) {
+            return Math.max(0L, rdm.maxTicks);
         }
         if (modifier instanceof RecipeModifierList list) {
+            long minCap = RunningDurationRules.UNBOUNDED;
             for (RecipeModifier child : list.getModifiers()) {
-                if (containsProportionalInput(child)) {
-                    return true;
+                long cap = findMinPositiveMaxTicks(child);
+                if (cap > 0L && (minCap <= 0L || cap < minCap)) {
+                    minCap = cap;
                 }
             }
+            return minCap;
         }
-        return false;
+        return RunningDurationRules.UNBOUNDED;
     }
 
     private static final class MultipleRecipeMarkerModifier implements RecipeModifier {
@@ -106,6 +139,26 @@ public final class SFRecipeModifiers {
         @Override
         public String toString() {
             return "SFRecipeModifiers.COIL_TEMPERATURE_PARALLEL";
+        }
+    }
+
+    private static final class RunningDurationModifier implements RecipeModifier {
+        private final long maxTicks;
+
+        private RunningDurationModifier(long maxTicks) {
+            this.maxTicks = Math.max(0L, maxTicks);
+        }
+
+        @Override
+        public ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe) {
+            return ModifierFunction.IDENTITY;
+        }
+
+        @Override
+        public String toString() {
+            return maxTicks > 0L
+                    ? "SFRecipeModifiers.RUNNING_DURATION(" + maxTicks + ")"
+                    : "SFRecipeModifiers.RUNNING_DURATION";
         }
     }
 }
