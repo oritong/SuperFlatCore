@@ -165,9 +165,11 @@ public final class RunningDurationRulesTest {
         String buildGradle = Files.readString(projectDir.resolve("build.gradle"), StandardCharsets.UTF_8);
         String modsToml = Files.readString(res.resolve("META-INF/mods.toml"), StandardCharsets.UTF_8);
         String readme = Files.readString(projectDir.resolve("README.md"), StandardCharsets.UTF_8);
-        assertTrue(buildGradle.contains("version = '1.5.29'"), "build.gradle must declare 1.5.29");
-        assertTrue(modsToml.contains("version=\"1.5.29\""), "mods.toml must declare 1.5.29");
-        assertTrue(readme.contains("Current version: `1.5.29`"), "README.md must declare 1.5.29");
+        java.util.regex.Matcher bgVer = java.util.regex.Pattern.compile("version = '([^']+)'").matcher(buildGradle);
+        assertTrue(bgVer.find(), "build.gradle must declare mod version");
+        String version = bgVer.group(1);
+        assertTrue(modsToml.contains("version=\"" + version + "\""), "mods.toml must match build.gradle version " + version);
+        assertTrue(readme.contains("Current version: `" + version + "`"), "README.md must match build.gradle version " + version);
     }
 
     private static void assertEquals(long expected, long actual, String message) {
