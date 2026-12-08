@@ -19,10 +19,10 @@ import java.util.List;
 
 /**
  * Multiblock mixer with fixed 16 parallels, 0.7x EU/t discount before parallel/overclock,
- * and continuous running-duration slowdown from 0.9x up to 2.7x at 120s.
+ * and Machine Soul Activity slowdown from 0.9x up to 2.7x at 120.0 (2400 ticks).
  */
 public class MechanicalMixingTankMachine extends WorkableElectricMultiblockMachine
-        implements IRunningDurationMachine {
+        implements IMachineSoulActivityMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
             MechanicalMixingTankMachine.class,
             WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
@@ -37,8 +37,8 @@ public class MechanicalMixingTankMachine extends WorkableElectricMultiblockMachi
     }
 
     @Override
-    public long getMaxRunningDurationTicks() {
-        return MechanicalMixingTankRules.MAX_RUNNING_DURATION_TICKS;
+    public long getMaxMachineSoulActivityTicks() {
+        return MechanicalMixingTankRules.MAX_ACTIVITY_TICKS;
     }
 
     public static ModifierFunction energyModifier(MetaMachine machine, GTRecipe recipe) {
@@ -84,10 +84,10 @@ public class MechanicalMixingTankMachine extends WorkableElectricMultiblockMachi
         if (!(machine instanceof MechanicalMixingTankMachine tank)) {
             return ModifierFunction.NULL;
         }
-        long runningTicks = RunningDurationAccess.getRunningDurationTicks(tank);
+        long activityTicks = MachineSoulActivityAccess.getActivityTicks(tank);
         return original -> {
             GTRecipe adjusted = original.copy();
-            adjusted.duration = MechanicalMixingTankRules.scaleDuration(adjusted.duration, runningTicks);
+            adjusted.duration = MechanicalMixingTankRules.scaleDuration(adjusted.duration, activityTicks);
             return adjusted;
         };
     }
@@ -101,7 +101,7 @@ public class MechanicalMixingTankMachine extends WorkableElectricMultiblockMachi
                     MechanicalMixingTankRules.MAX_PARALLELS));
             textList.add(Component.translatable(
                     MechanicalMixingTankRules.DURATION_MULTIPLIER_KEY,
-                    Component.literal(MechanicalMixingTankRules.formatDurationMultiplier(getRunningDurationTicks()))
+                    Component.literal(MechanicalMixingTankRules.formatDurationMultiplier(getMachineSoulActivityTicks()))
                             .withStyle(ChatFormatting.AQUA))
                     .withStyle(ChatFormatting.GRAY));
         }

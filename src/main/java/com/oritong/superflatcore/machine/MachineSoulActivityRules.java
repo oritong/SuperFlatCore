@@ -3,26 +3,27 @@ package com.oritong.superflatcore.machine;
 import java.util.Locale;
 
 /**
- * Pure tick-based accumulation and decay rules for the GregTech running-duration mechanic.
+ * Pure tick-based accumulation and decay rules for the GregTech Machine Soul Activity mechanic.
  *
- * <p>While actively working, a machine gains {@value #DEFAULT_GAIN_PER_TICK} tick per server tick.
- * Whenever it is not working (idle, waiting, suspended, or unformed), it decays by
+ * <p>While actively working, an opted-in machine gains {@value #DEFAULT_GAIN_PER_TICK} tick per
+ * server tick ({@value #TICKS_PER_ACTIVITY_UNIT} ticks = {@code 1.0} activity). Whenever it is
+ * not working (idle, waiting, suspended, or unformed), it decays by
  * {@value #DEFAULT_DECAY_PER_TICK} ticks per server tick down to {@code 0}.</p>
  */
-public final class RunningDurationRules {
+public final class MachineSoulActivityRules {
     public static final long DEFAULT_GAIN_PER_TICK = 1L;
     public static final long DEFAULT_DECAY_PER_TICK = 5L;
     public static final long UNBOUNDED = 0L;
-    public static final int TICKS_PER_SECOND = 20;
+    public static final int TICKS_PER_ACTIVITY_UNIT = 20;
 
-    private RunningDurationRules() {}
+    private MachineSoulActivityRules() {}
 
-    /** Advances running duration by one tick using the default +1 / -5 rates. */
+    /** Advances activity by one tick using the default +1 / -5 rates. */
     public static long stepTick(long currentTicks, boolean working, long maxTicks) {
         return stepTick(currentTicks, working, DEFAULT_GAIN_PER_TICK, DEFAULT_DECAY_PER_TICK, maxTicks);
     }
 
-    /** Advances running duration by one tick using custom positive gain/decay rates. */
+    /** Advances activity by one tick using custom positive gain/decay rates. */
     public static long stepTick(long currentTicks, boolean working, long gainPerTick, long decayPerTick, long maxTicks) {
         long clamped = Math.max(0L, currentTicks);
         if (working) {
@@ -41,15 +42,15 @@ public final class RunningDurationRules {
         return maxTicks > 0L ? Math.min(nonNegative, maxTicks) : nonNegative;
     }
 
-    public static double ticksToSeconds(long ticks) {
-        return Math.max(0L, ticks) / (double) TICKS_PER_SECOND;
+    public static double ticksToActivity(long ticks) {
+        return Math.max(0L, ticks) / (double) TICKS_PER_ACTIVITY_UNIT;
     }
 
-    public static long secondsToTicks(double seconds) {
-        if (!Double.isFinite(seconds) || seconds <= 0.0D) {
+    public static long activityToTicks(double activity) {
+        if (!Double.isFinite(activity) || activity <= 0.0D) {
             return 0L;
         }
-        double raw = seconds * TICKS_PER_SECOND;
+        double raw = activity * TICKS_PER_ACTIVITY_UNIT;
         return raw >= (double) Long.MAX_VALUE ? Long.MAX_VALUE : Math.round(raw);
     }
 
@@ -62,7 +63,7 @@ public final class RunningDurationRules {
         return Math.min(1.0D, nonNegative / (double) maxTicks);
     }
 
-    public static String formatSecondsText(long ticks) {
-        return String.format(Locale.ROOT, "%.1f", ticksToSeconds(ticks));
+    public static String formatActivityText(long ticks) {
+        return String.format(Locale.ROOT, "%.1f", ticksToActivity(ticks));
     }
 }

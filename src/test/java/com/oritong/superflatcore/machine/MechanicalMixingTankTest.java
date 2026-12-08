@@ -103,24 +103,24 @@ public final class MechanicalMixingTankTest {
         assertTrue(MechanicalMixingTankRules.scaleBaseVoltage(Long.MAX_VALUE) > 0L,
                 "Long.MAX_VALUE voltage scaling must not overflow");
 
-        assertEquals(2400L, MechanicalMixingTankRules.MAX_RUNNING_DURATION_TICKS, "120s cap = 2400 ticks");
+        assertEquals(2400L, MechanicalMixingTankRules.MAX_ACTIVITY_TICKS, "120.0 cap = 2400 ticks");
         assertClose(0.9D, MechanicalMixingTankRules.calculateDurationMultiplier(-10L), "negative ticks -> 0.9x");
         assertClose(0.9D, MechanicalMixingTankRules.calculateDurationMultiplier(0L), "0 ticks -> 0.9x");
-        assertClose(1.35D, MechanicalMixingTankRules.calculateDurationMultiplier(600L), "30s -> 1.35x");
-        assertClose(1.8D, MechanicalMixingTankRules.calculateDurationMultiplier(1200L), "60s -> 1.80x");
-        assertClose(2.7D, MechanicalMixingTankRules.calculateDurationMultiplier(2400L), "120s -> 2.70x");
-        assertClose(2.7D, MechanicalMixingTankRules.calculateDurationMultiplier(5000L), "clamped above 120s -> 2.70x");
+        assertClose(1.35D, MechanicalMixingTankRules.calculateDurationMultiplier(600L), "30.0 -> 1.35x");
+        assertClose(1.8D, MechanicalMixingTankRules.calculateDurationMultiplier(1200L), "60.0 -> 1.80x");
+        assertClose(2.7D, MechanicalMixingTankRules.calculateDurationMultiplier(2400L), "120.0 -> 2.70x");
+        assertClose(2.7D, MechanicalMixingTankRules.calculateDurationMultiplier(5000L), "clamped above 120.0 -> 2.70x");
 
-        assertEquals(90, MechanicalMixingTankRules.scaleDuration(100, 0L), "100t at 0s -> 90t");
-        assertEquals(180, MechanicalMixingTankRules.scaleDuration(100, 1200L), "100t at 60s -> 180t");
-        assertEquals(270, MechanicalMixingTankRules.scaleDuration(100, 2400L), "100t at 120s -> 270t");
-        assertEquals(1, MechanicalMixingTankRules.scaleDuration(1, 0L), "1t at 0s -> 1t");
-        assertEquals(3, MechanicalMixingTankRules.scaleDuration(1, 2400L), "1t at 120s -> 3t");
+        assertEquals(90, MechanicalMixingTankRules.scaleDuration(100, 0L), "100t at 0.0 -> 90t");
+        assertEquals(180, MechanicalMixingTankRules.scaleDuration(100, 1200L), "100t at 60.0 -> 180t");
+        assertEquals(270, MechanicalMixingTankRules.scaleDuration(100, 2400L), "100t at 120.0 -> 270t");
+        assertEquals(1, MechanicalMixingTankRules.scaleDuration(1, 0L), "1t at 0.0 -> 1t");
+        assertEquals(3, MechanicalMixingTankRules.scaleDuration(1, 2400L), "1t at 120.0 -> 3t");
         assertEquals(1, MechanicalMixingTankRules.scaleDuration(0, 0L), "0t -> 1t");
 
-        assertEquals("0.90x", MechanicalMixingTankRules.formatDurationMultiplier(0L), "format 0s");
-        assertEquals("1.80x", MechanicalMixingTankRules.formatDurationMultiplier(1200L), "format 60s");
-        assertEquals("2.70x", MechanicalMixingTankRules.formatDurationMultiplier(2400L), "format 120s");
+        assertEquals("0.90x", MechanicalMixingTankRules.formatDurationMultiplier(0L), "format 0.0");
+        assertEquals("1.80x", MechanicalMixingTankRules.formatDurationMultiplier(1200L), "format 60.0");
+        assertEquals("2.70x", MechanicalMixingTankRules.formatDurationMultiplier(2400L), "format 120.0");
     }
 
     private static void testSourceWiringAndGuards(Path projectDir) throws IOException {
@@ -160,11 +160,11 @@ public final class MechanicalMixingTankTest {
 
         String machineSrc = Files.readString(
                 javaRoot.resolve("machine/MechanicalMixingTankMachine.java"), StandardCharsets.UTF_8);
-        assertTrue(machineSrc.contains("implements IRunningDurationMachine"),
-                "MechanicalMixingTankMachine must opt into IRunningDurationMachine");
-        assertTrue(machineSrc.contains("getMaxRunningDurationTicks()")
-                        && machineSrc.contains("RunningDurationAccess.getRunningDurationTicks"),
-                "MechanicalMixingTankMachine must enforce 120s cap and read running duration");
+        assertTrue(machineSrc.contains("implements IMachineSoulActivityMachine"),
+                "MechanicalMixingTankMachine must opt into IMachineSoulActivityMachine");
+        assertTrue(machineSrc.contains("getMaxMachineSoulActivityTicks()")
+                        && machineSrc.contains("MachineSoulActivityAccess.getActivityTicks"),
+                "MechanicalMixingTankMachine must enforce 120.0 (2400 ticks) cap and read Machine Soul Activity");
         assertTrue(machineSrc.contains("ParallelLogic.getParallelAmount("),
                 "MechanicalMixingTankMachine must use ParallelLogic.getParallelAmount for fixed 16 parallels");
 

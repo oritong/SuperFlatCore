@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
-import com.oritong.superflatcore.machine.RunningDurationRules;
+import com.oritong.superflatcore.machine.MachineSoulActivityRules;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -22,16 +22,17 @@ public final class SFRecipeModifiers {
      * complete 100 K its coil is above the recipe temperature.
      */
     public static final RecipeModifier COIL_TEMPERATURE_PARALLEL = new CoilTemperatureParallelModifier();
-    public static final RecipeModifier RUNNING_DURATION = new RunningDurationModifier(RunningDurationRules.UNBOUNDED);
+    public static final RecipeModifier MACHINE_SOUL_ACTIVITY =
+            new MachineSoulActivityModifier(MachineSoulActivityRules.UNBOUNDED);
 
     private SFRecipeModifiers() {}
 
-    public static RecipeModifier runningDurationWithMaxTicks(long maxTicks) {
-        return maxTicks <= 0L ? RUNNING_DURATION : new RunningDurationModifier(maxTicks);
+    public static RecipeModifier machineSoulActivityWithMaxTicks(long maxTicks) {
+        return maxTicks <= 0L ? MACHINE_SOUL_ACTIVITY : new MachineSoulActivityModifier(maxTicks);
     }
 
-    public static RecipeModifier runningDurationWithMaxSeconds(double maxSeconds) {
-        return runningDurationWithMaxTicks(RunningDurationRules.secondsToTicks(maxSeconds));
+    public static RecipeModifier machineSoulActivityWithMaxValue(double maxActivity) {
+        return machineSoulActivityWithMaxTicks(MachineSoulActivityRules.activityToTicks(maxActivity));
     }
 
     public static boolean hasMultipleRecipeModifier(MachineDefinition definition) {
@@ -44,14 +45,14 @@ public final class SFRecipeModifiers {
                 child -> child == PROPORTIONAL_INPUT || child instanceof ProportionalInputModifier);
     }
 
-    public static boolean hasRunningDurationModifier(@Nullable MachineDefinition definition) {
+    public static boolean hasMachineSoulActivityModifier(@Nullable MachineDefinition definition) {
         return definition != null && containsModifier(
                 definition.getRecipeModifier(),
-                child -> child == RUNNING_DURATION || child instanceof RunningDurationModifier);
+                child -> child == MACHINE_SOUL_ACTIVITY || child instanceof MachineSoulActivityModifier);
     }
 
-    public static long resolveMaxRunningDurationTicks(@Nullable MachineDefinition definition) {
-        return definition == null ? RunningDurationRules.UNBOUNDED : findMinPositiveMaxTicks(definition.getRecipeModifier());
+    public static long resolveMaxMachineSoulActivityTicks(@Nullable MachineDefinition definition) {
+        return definition == null ? MachineSoulActivityRules.UNBOUNDED : findMinPositiveMaxTicks(definition.getRecipeModifier());
     }
 
     public static boolean contains(RecipeModifier modifier) {
@@ -77,13 +78,13 @@ public final class SFRecipeModifiers {
 
     private static long findMinPositiveMaxTicks(@Nullable RecipeModifier modifier) {
         if (modifier == null) {
-            return RunningDurationRules.UNBOUNDED;
+            return MachineSoulActivityRules.UNBOUNDED;
         }
-        if (modifier instanceof RunningDurationModifier rdm) {
-            return Math.max(0L, rdm.maxTicks);
+        if (modifier instanceof MachineSoulActivityModifier msa) {
+            return Math.max(0L, msa.maxTicks);
         }
         if (modifier instanceof RecipeModifierList list) {
-            long minCap = RunningDurationRules.UNBOUNDED;
+            long minCap = MachineSoulActivityRules.UNBOUNDED;
             for (RecipeModifier child : list.getModifiers()) {
                 long cap = findMinPositiveMaxTicks(child);
                 if (cap > 0L && (minCap <= 0L || cap < minCap)) {
@@ -92,7 +93,7 @@ public final class SFRecipeModifiers {
             }
             return minCap;
         }
-        return RunningDurationRules.UNBOUNDED;
+        return MachineSoulActivityRules.UNBOUNDED;
     }
 
     private static final class MultipleRecipeMarkerModifier implements RecipeModifier {
@@ -142,10 +143,10 @@ public final class SFRecipeModifiers {
         }
     }
 
-    private static final class RunningDurationModifier implements RecipeModifier {
+    private static final class MachineSoulActivityModifier implements RecipeModifier {
         private final long maxTicks;
 
-        private RunningDurationModifier(long maxTicks) {
+        private MachineSoulActivityModifier(long maxTicks) {
             this.maxTicks = Math.max(0L, maxTicks);
         }
 
@@ -157,8 +158,8 @@ public final class SFRecipeModifiers {
         @Override
         public String toString() {
             return maxTicks > 0L
-                    ? "SFRecipeModifiers.RUNNING_DURATION(" + maxTicks + ")"
-                    : "SFRecipeModifiers.RUNNING_DURATION";
+                    ? "SFRecipeModifiers.MACHINE_SOUL_ACTIVITY(" + maxTicks + ")"
+                    : "SFRecipeModifiers.MACHINE_SOUL_ACTIVITY";
         }
     }
 }

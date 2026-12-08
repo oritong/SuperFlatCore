@@ -411,10 +411,10 @@
   "superflatcore.orbital_gas_collection": "轨道气体采集",
   "gtceu.orbital_gas_collection": "轨道气体采集",
   "superflatcore.multiblock.planetary_orbital_collector.not_equator": "无法触及赤道位置",
-  "superflatcore.machine.running_duration": "运行时长：%s 秒",
-  "superflatcore.machine.running_duration_capped": "运行时长：%s / %s 秒",
-  "config.jade.plugin_superflatcore.running_duration": "显示格雷机器运行时长",
-  "config.jade.plugin_superflatcore.running_duration_desc": "在 Jade 提示框中显示启用运行时长机制的格雷机器当前运行时长。",
+  "superflatcore.machine.machine_soul_activity": "机魂活跃度：%s",
+  "superflatcore.machine.machine_soul_activity_capped": "机魂活跃度：%s / %s",
+  "config.jade.plugin_superflatcore.machine_soul_activity": "显示格雷机魂活跃度",
+  "config.jade.plugin_superflatcore.machine_soul_activity_desc": "在 Jade 提示框中显示启用机魂活跃度机制的格雷机器当前机魂活跃度。",
   "block.superflatcore.mechanical_mixing_tank": "机械搅拌罐",
   "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "当前耗时倍率：%s"
 }

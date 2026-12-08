@@ -3,7 +3,7 @@ package com.oritong.superflatcore.integration.jade;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.oritong.superflatcore.SuperFlatCore;
-import com.oritong.superflatcore.machine.RunningDurationAccess;
+import com.oritong.superflatcore.machine.MachineSoulActivityAccess;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -20,13 +20,14 @@ import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
 /**
- * Displays tracked running duration in Jade tooltips only for machines that opt into the mechanic.
+ * Displays tracked Machine Soul Activity in Jade tooltips only for machines that opt into the mechanic.
  */
 @WailaPlugin(SuperFlatCore.MODID)
-public class RunningDurationJadePlugin implements IWailaPlugin {
-    private static final ResourceLocation RUNNING_DURATION_UID = SuperFlatCore.id("running_duration");
-    private static final String TAG_TICKS = "SuperFlatCoreRunningDurationTicks";
-    private static final String TAG_MAX_TICKS = "SuperFlatCoreRunningDurationMaxTicks";
+public class MachineSoulActivityJadePlugin implements IWailaPlugin {
+    private static final ResourceLocation MACHINE_SOUL_ACTIVITY_UID =
+            SuperFlatCore.id("machine_soul_activity");
+    private static final String TAG_TICKS = "SuperFlatCoreMachineSoulActivityTicks";
+    private static final String TAG_MAX_TICKS = "SuperFlatCoreMachineSoulActivityMaxTicks";
 
     @Override
     public void register(IWailaCommonRegistration registration) {
@@ -35,8 +36,8 @@ public class RunningDurationJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        registration.addConfig(RUNNING_DURATION_UID, true);
-        registration.markAsClientFeature(RUNNING_DURATION_UID);
+        registration.addConfig(MACHINE_SOUL_ACTIVITY_UID, true);
+        registration.markAsClientFeature(MACHINE_SOUL_ACTIVITY_UID);
         registration.registerBlockComponent(TooltipProvider.INSTANCE, Block.class);
     }
 
@@ -49,16 +50,16 @@ public class RunningDurationJadePlugin implements IWailaPlugin {
                 return;
             }
             MetaMachine machine = mbe.getMetaMachine();
-            if (!RunningDurationAccess.shouldDisplayNow(machine)) {
+            if (!MachineSoulActivityAccess.shouldDisplayNow(machine)) {
                 return;
             }
-            data.putLong(TAG_TICKS, RunningDurationAccess.getRunningDurationTicks(machine));
-            data.putLong(TAG_MAX_TICKS, RunningDurationAccess.getMaxDurationTicks(machine));
+            data.putLong(TAG_TICKS, MachineSoulActivityAccess.getActivityTicks(machine));
+            data.putLong(TAG_MAX_TICKS, MachineSoulActivityAccess.getMaxTicks(machine));
         }
 
         @Override
         public ResourceLocation getUid() {
-            return RUNNING_DURATION_UID;
+            return MACHINE_SOUL_ACTIVITY_UID;
         }
     }
 
@@ -67,20 +68,20 @@ public class RunningDurationJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!config.get(RUNNING_DURATION_UID)) {
+            if (!config.get(MACHINE_SOUL_ACTIVITY_UID)) {
                 return;
             }
             CompoundTag data = accessor.getServerData();
             if (!data.contains(TAG_TICKS)) {
                 return;
             }
-            tooltip.add(RunningDurationAccess.createDisplayComponent(
+            tooltip.add(MachineSoulActivityAccess.createDisplayComponent(
                     data.getLong(TAG_TICKS), data.getLong(TAG_MAX_TICKS)));
         }
 
         @Override
         public ResourceLocation getUid() {
-            return RUNNING_DURATION_UID;
+            return MACHINE_SOUL_ACTIVITY_UID;
         }
     }
 }

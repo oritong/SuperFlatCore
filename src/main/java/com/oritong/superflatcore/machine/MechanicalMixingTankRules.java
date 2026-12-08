@@ -7,9 +7,9 @@ import java.util.Locale;
  */
 public final class MechanicalMixingTankRules {
     public static final int MAX_PARALLELS = 16;
-    public static final double MAX_RUNNING_DURATION_SECONDS = 120.0D;
-    public static final long MAX_RUNNING_DURATION_TICKS =
-            RunningDurationRules.secondsToTicks(MAX_RUNNING_DURATION_SECONDS);
+    public static final double MAX_ACTIVITY_VALUE = 120.0D;
+    public static final long MAX_ACTIVITY_TICKS =
+            MachineSoulActivityRules.activityToTicks(MAX_ACTIVITY_VALUE);
     public static final double BASE_DURATION_MULTIPLIER = 0.9D;
     public static final double MAX_DURATION_MULTIPLIER = 2.7D;
     public static final long VOLTAGE_NUMERATOR = 7L;
@@ -54,24 +54,24 @@ public final class MechanicalMixingTankRules {
     }
 
     /**
-     * Computes the duration multiplier from continuous running duration:
-     * 0.9x at 0s, increasing linearly to 2.7x at 120s (2400 ticks).
+     * Computes the duration multiplier from Machine Soul Activity:
+     * 0.9x at 0.0, increasing linearly to 2.7x at 120.0 (2400 ticks).
      */
-    public static double calculateDurationMultiplier(long runningDurationTicks) {
-        double progress = RunningDurationRules.progressRatio(runningDurationTicks, MAX_RUNNING_DURATION_TICKS);
+    public static double calculateDurationMultiplier(long activityTicks) {
+        double progress = MachineSoulActivityRules.progressRatio(activityTicks, MAX_ACTIVITY_TICKS);
         return BASE_DURATION_MULTIPLIER * (1.0D + 2.0D * progress);
     }
 
-    /** Scales recipe duration by the current running-duration multiplier, rounding to >= 1 tick. */
-    public static int scaleDuration(int durationTicks, long runningDurationTicks) {
+    /** Scales recipe duration by the current Machine Soul Activity multiplier, rounding to >= 1 tick. */
+    public static int scaleDuration(int durationTicks, long activityTicks) {
         if (durationTicks <= 0) {
             return 1;
         }
-        long scaled = Math.round(durationTicks * calculateDurationMultiplier(runningDurationTicks));
+        long scaled = Math.round(durationTicks * calculateDurationMultiplier(activityTicks));
         return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, scaled));
     }
 
-    public static String formatDurationMultiplier(long runningDurationTicks) {
-        return String.format(Locale.ROOT, "%.2fx", calculateDurationMultiplier(runningDurationTicks));
+    public static String formatDurationMultiplier(long activityTicks) {
+        return String.format(Locale.ROOT, "%.2fx", calculateDurationMultiplier(activityTicks));
     }
 }

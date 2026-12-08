@@ -8,9 +8,9 @@ import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.oritong.superflatcore.event.MachineSoulDispleasureManager;
-import com.oritong.superflatcore.machine.IRunningDurationLogic;
-import com.oritong.superflatcore.machine.RunningDurationAccess;
-import com.oritong.superflatcore.machine.RunningDurationRules;
+import com.oritong.superflatcore.machine.IMachineSoulActivityLogic;
+import com.oritong.superflatcore.machine.MachineSoulActivityAccess;
+import com.oritong.superflatcore.machine.MachineSoulActivityRules;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,14 +19,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = RecipeLogic.class, remap = false)
-public abstract class RecipeLogicMixin implements IRunningDurationLogic {
+public abstract class RecipeLogicMixin implements IMachineSoulActivityLogic {
+    // Keep original persisted NBT key so v1.5.29/1.5.30 saves retain accumulated Machine Soul Activity.
     @Unique
     @Persisted(key = "superflatcoreRunningDuration")
     @DescSynced
-    private long superflatcore$runningDurationTicks;
+    private long superflatcore$machineSoulActivityTicks;
 
     @Unique
-    private transient TickableSubscription superflatcore$runtimeSubscription;
+    private transient TickableSubscription superflatcore$activitySubscription;
 
     @Inject(method = "serverTick", at = @At("HEAD"), cancellable = true, remap = false)
     private void superflatcore$applyMachineSoulDispleasure(CallbackInfo ci) {
@@ -38,73 +39,73 @@ public abstract class RecipeLogicMixin implements IRunningDurationLogic {
 
     @Inject(method = "onMachineLoad", at = @At("TAIL"), remap = false)
     private void superflatcore$onMachineLoad(CallbackInfo ci) {
-        superflatcore$updateRunningDurationSubscription();
+        superflatcore$updateMachineSoulActivitySubscription();
     }
 
     @Inject(method = "setStatus", at = @At("TAIL"), remap = false)
     private void superflatcore$onStatusChanged(RecipeLogic.Status status, CallbackInfo ci) {
-        superflatcore$updateRunningDurationSubscription();
+        superflatcore$updateMachineSoulActivitySubscription();
     }
 
     @Override
-    public long superflatcore$getRunningDurationTicks() {
-        return this.superflatcore$runningDurationTicks;
+    public long superflatcore$getMachineSoulActivityTicks() {
+        return this.superflatcore$machineSoulActivityTicks;
     }
 
     @Override
-    public void superflatcore$setRunningDurationTicks(long ticks) {
-        this.superflatcore$runningDurationTicks = Math.max(0L, ticks);
+    public void superflatcore$setMachineSoulActivityTicks(long ticks) {
+        this.superflatcore$machineSoulActivityTicks = Math.max(0L, ticks);
     }
 
     @Override
-    public void superflatcore$updateRunningDurationSubscription() {
+    public void superflatcore$updateMachineSoulActivitySubscription() {
         RecipeLogic self = (RecipeLogic) (Object) this;
         MetaMachine host = ((MachineTrait) (Object) this).getMachine();
-        if (host == null || host.isRemote() || !RunningDurationAccess.isEnabled(host)) {
-            superflatcore$unsubscribeRunningDuration();
+        if (host == null || host.isRemote() || !MachineSoulActivityAccess.isEnabled(host)) {
+            superflatcore$unsubscribeMachineSoulActivity();
             return;
         }
         boolean working = self.isWorking()
                 && (!(host instanceof IMultiController controller) || controller.isFormed());
-        if (working || this.superflatcore$runningDurationTicks > 0L) {
-            this.superflatcore$runtimeSubscription = host.subscribeServerTick(
-                    this.superflatcore$runtimeSubscription, this::superflatcore$tickRunningDuration);
+        if (working || this.superflatcore$machineSoulActivityTicks > 0L) {
+            this.superflatcore$activitySubscription = host.subscribeServerTick(
+                    this.superflatcore$activitySubscription, this::superflatcore$tickMachineSoulActivity);
         } else {
-            superflatcore$unsubscribeRunningDuration();
+            superflatcore$unsubscribeMachineSoulActivity();
         }
     }
 
     @Unique
-    private void superflatcore$tickRunningDuration() {
+    private void superflatcore$tickMachineSoulActivity() {
         RecipeLogic self = (RecipeLogic) (Object) this;
         MetaMachine host = ((MachineTrait) (Object) this).getMachine();
         if (host == null || host.isRemote()) {
             return;
         }
-        if (!RunningDurationAccess.isEnabled(host)) {
-            superflatcore$unsubscribeRunningDuration();
+        if (!MachineSoulActivityAccess.isEnabled(host)) {
+            superflatcore$unsubscribeMachineSoulActivity();
             return;
         }
         boolean working = self.isWorking()
                 && (!(host instanceof IMultiController controller) || controller.isFormed());
-        long maxTicks = RunningDurationAccess.getMaxDurationTicks(host);
-        long gain = RunningDurationAccess.getGainPerTick(host);
-        long decay = RunningDurationAccess.getDecayPerTick(host);
-        long next = RunningDurationRules.stepTick(
-                this.superflatcore$runningDurationTicks, working, gain, decay, maxTicks);
-        if (next != this.superflatcore$runningDurationTicks) {
-            this.superflatcore$runningDurationTicks = next;
+        long maxTicks = MachineSoulActivityAccess.getMaxTicks(host);
+        long gain = MachineSoulActivityAccess.getGainPerTick(host);
+        long decay = MachineSoulActivityAccess.getDecayPerTick(host);
+        long next = MachineSoulActivityRules.stepTick(
+                this.superflatcore$machineSoulActivityTicks, working, gain, decay, maxTicks);
+        if (next != this.superflatcore$machineSoulActivityTicks) {
+            this.superflatcore$machineSoulActivityTicks = next;
         }
         if (!working && next <= 0L) {
-            superflatcore$unsubscribeRunningDuration();
+            superflatcore$unsubscribeMachineSoulActivity();
         }
     }
 
     @Unique
-    private void superflatcore$unsubscribeRunningDuration() {
-        if (this.superflatcore$runtimeSubscription != null) {
-            this.superflatcore$runtimeSubscription.unsubscribe();
-            this.superflatcore$runtimeSubscription = null;
+    private void superflatcore$unsubscribeMachineSoulActivity() {
+        if (this.superflatcore$activitySubscription != null) {
+            this.superflatcore$activitySubscription.unsubscribe();
+            this.superflatcore$activitySubscription = null;
         }
     }
 }

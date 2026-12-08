@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
-import com.oritong.superflatcore.machine.RunningDurationAccess;
+import com.oritong.superflatcore.machine.MachineSoulActivityAccess;
 import com.oritong.superflatcore.recipe.SFRecipeModifiers;
 
 import net.minecraft.network.chat.Component;
@@ -30,7 +30,7 @@ public final class GTRecipeModifiersBridge {
     public static final RecipeModifier BATCH_MODE = GTRecipeModifiers.BATCH_MODE;
     public static final RecipeModifier MULTIPLERECIPE = SFRecipeModifiers.MULTIPLERECIPE;
     public static final RecipeModifier PROPORTIONAL_INPUT = SFRecipeModifiers.PROPORTIONAL_INPUT;
-    public static final RecipeModifier RUNNING_DURATION = SFRecipeModifiers.RUNNING_DURATION;
+    public static final RecipeModifier MACHINE_SOUL_ACTIVITY = SFRecipeModifiers.MACHINE_SOUL_ACTIVITY;
 
     private GTRecipeModifiersBridge() {}
 
@@ -62,47 +62,47 @@ public final class GTRecipeModifiersBridge {
         return GTRecipeModifiers.multiSmelterParallel(machine, recipe);
     }
 
-    public static RecipeModifier runningDuration() {
-        return SFRecipeModifiers.RUNNING_DURATION;
+    public static RecipeModifier machineSoulActivity() {
+        return SFRecipeModifiers.MACHINE_SOUL_ACTIVITY;
     }
 
-    public static RecipeModifier runningDurationWithMaxTicks(long maxTicks) {
-        return SFRecipeModifiers.runningDurationWithMaxTicks(maxTicks);
+    public static RecipeModifier machineSoulActivityWithMaxTicks(long maxTicks) {
+        return SFRecipeModifiers.machineSoulActivityWithMaxTicks(maxTicks);
     }
 
-    public static RecipeModifier runningDurationWithMaxSeconds(double maxSeconds) {
-        return SFRecipeModifiers.runningDurationWithMaxSeconds(maxSeconds);
+    public static RecipeModifier machineSoulActivityWithMaxValue(double maxActivity) {
+        return SFRecipeModifiers.machineSoulActivityWithMaxValue(maxActivity);
     }
 
-    public static boolean isRunningDurationEnabled(MetaMachine machine) {
-        return RunningDurationAccess.isEnabled(machine);
+    public static boolean isMachineSoulActivityEnabled(MetaMachine machine) {
+        return MachineSoulActivityAccess.isEnabled(machine);
     }
 
-    public static long getRunningDurationTicks(MetaMachine machine) {
-        return RunningDurationAccess.getRunningDurationTicks(machine);
+    public static long getMachineSoulActivityTicks(MetaMachine machine) {
+        return MachineSoulActivityAccess.getActivityTicks(machine);
     }
 
-    public static double getRunningDurationSeconds(MetaMachine machine) {
-        return RunningDurationAccess.getRunningDurationSeconds(machine);
+    public static double getMachineSoulActivity(MetaMachine machine) {
+        return MachineSoulActivityAccess.getActivity(machine);
     }
 
-    public static double getRunningDurationProgress(MetaMachine machine, long maxTicks) {
-        return RunningDurationAccess.getRunningDurationProgress(machine, maxTicks);
+    public static double getMachineSoulActivityProgress(MetaMachine machine, long maxTicks) {
+        return MachineSoulActivityAccess.getActivityProgress(machine, maxTicks);
     }
 
-    public static void setRunningDurationTicks(MetaMachine machine, long ticks) {
-        RunningDurationAccess.setRunningDurationTicks(machine, ticks);
+    public static void setMachineSoulActivityTicks(MetaMachine machine, long ticks) {
+        MachineSoulActivityAccess.setActivityTicks(machine, ticks);
     }
 
-    public static void addRunningDurationTicks(MetaMachine machine, long deltaTicks) {
-        RunningDurationAccess.addRunningDurationTicks(machine, deltaTicks);
+    public static void addMachineSoulActivityTicks(MetaMachine machine, long deltaTicks) {
+        MachineSoulActivityAccess.addActivityTicks(machine, deltaTicks);
     }
 
-    public static void resetRunningDuration(MetaMachine machine) {
-        RunningDurationAccess.resetRunningDuration(machine);
+    public static void resetMachineSoulActivity(MetaMachine machine) {
+        MachineSoulActivityAccess.resetActivity(machine);
     }
 
-    public static void appendRunningDurationDisplay(MetaMachine machine, List<Component> textList) {
-        RunningDurationAccess.appendDisplayText(machine, textList);
+    public static void appendMachineSoulActivityDisplay(MetaMachine machine, List<Component> textList) {
+        MachineSoulActivityAccess.appendDisplayText(machine, textList);
     }
 }
