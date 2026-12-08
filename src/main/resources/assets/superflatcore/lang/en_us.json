@@ -406,5 +406,9 @@
   "superflatcore.multiblock.large_rocket_engine.no_co2": "Missing Carbon Dioxide",
   "superflatcore.multiblock.large_rocket_engine.no_rotor": "Missing Turbine Rotor",
   "superflatcore.multiblock.large_rocket_engine.shutdown.no_air": "Shut down: out of air. Restore air intake and restart.",
-  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "Shut down: too many maintenance issues. Repair and restart."
+  "superflatcore.multiblock.large_rocket_engine.shutdown.no_repair": "Shut down: too many maintenance issues. Repair and restart.",
+  "block.superflatcore.planetary_orbital_collector": "Planetary Orbital Collector",
+  "superflatcore.orbital_gas_collection": "Orbital Gas Collection",
+  "gtceu.orbital_gas_collection": "Orbital Gas Collection",
+  "superflatcore.multiblock.planetary_orbital_collector.not_equator": "Unable to reach equator position"
 }

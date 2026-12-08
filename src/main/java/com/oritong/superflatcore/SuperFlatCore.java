@@ -9,6 +9,7 @@ import com.oritong.superflatcore.registry.SFBlockEntities;
 import com.oritong.superflatcore.registry.SFFluids;
 import com.oritong.superflatcore.registry.SFItems;
 import com.oritong.superflatcore.registry.SFMachines;
+import com.oritong.superflatcore.registry.SFOrbitalMachines;
 import com.oritong.superflatcore.registry.SFMobEffects;
 import com.oritong.superflatcore.registry.SFPreciseAssemblyMachines;
 import com.oritong.superflatcore.registry.SFRareEarthMachines;
@@ -86,6 +87,8 @@ public class SuperFlatCore {
         modBus.addListener(SFRocketEngineMachines::addCreativeTabItems);
         modBus.addGenericListener(MachineDefinition.class, SFMachines::registerMachines);
         modBus.addListener(SFMachines::addCreativeTabItems);
+        modBus.addGenericListener(MachineDefinition.class, SFOrbitalMachines::registerMachines);
+        modBus.addListener(SFOrbitalMachines::addCreativeTabItems);
         modBus.addListener(DominionWandBotaniaIntegration::commonSetup);
         ManaSparkHatchIntegration.register();
         modBus.addListener(CorundumSpoutingIntegration::commonSetup);
