@@ -1,7 +1,7 @@
 package com.oritong.superflatcore.mixin;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.oritong.superflatcore.machine.RunningDurationAccess;
+import com.oritong.superflatcore.machine.MachineSoulActivityAccess;
 
 import net.minecraft.network.chat.Component;
 
@@ -21,7 +21,7 @@ public abstract class WorkableElectricMultiblockMachineMixin {
                     target = "Lcom/gregtechceu/gtceu/api/machine/MultiblockMachineDefinition;getAdditionalDisplay()Ljava/util/function/BiConsumer;",
                     remap = false),
             remap = false)
-    private void superflatcore$appendRunningDurationDisplay(List<Component> textList, CallbackInfo ci) {
-        RunningDurationAccess.appendDisplayText((WorkableElectricMultiblockMachine) (Object) this, textList);
+    private void superflatcore$appendMachineSoulActivityDisplay(List<Component> textList, CallbackInfo ci) {
+        MachineSoulActivityAccess.appendDisplayText((WorkableElectricMultiblockMachine) (Object) this, textList);
     }
 }
