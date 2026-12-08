@@ -414,5 +414,7 @@
   "superflatcore.machine.running_duration": "运行时长：%s 秒",
   "superflatcore.machine.running_duration_capped": "运行时长：%s / %s 秒",
   "config.jade.plugin_superflatcore.running_duration": "显示格雷机器运行时长",
-  "config.jade.plugin_superflatcore.running_duration_desc": "在 Jade 提示框中显示启用运行时长机制的格雷机器当前运行时长。"
+  "config.jade.plugin_superflatcore.running_duration_desc": "在 Jade 提示框中显示启用运行时长机制的格雷机器当前运行时长。",
+  "block.superflatcore.mechanical_mixing_tank": "机械搅拌罐",
+  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "当前耗时倍率：%s"
 }

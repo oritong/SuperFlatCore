@@ -414,5 +414,7 @@
   "superflatcore.machine.running_duration": "Running Duration: %s s",
   "superflatcore.machine.running_duration_capped": "Running Duration: %s / %s s",
   "config.jade.plugin_superflatcore.running_duration": "GregTech Running Duration",
-  "config.jade.plugin_superflatcore.running_duration_desc": "Shows the current running duration on Jade tooltips for GregTech machines that enable this mechanic."
+  "config.jade.plugin_superflatcore.running_duration_desc": "Shows the current running duration on Jade tooltips for GregTech machines that enable this mechanic.",
+  "block.superflatcore.mechanical_mixing_tank": "Mechanical Mixing Tank",
+  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "Current Duration Multiplier: %s"
 }

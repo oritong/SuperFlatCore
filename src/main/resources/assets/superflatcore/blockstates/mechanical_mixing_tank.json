@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=east": { "model": "superflatcore:block/machine/mechanical_mixing_tank", "y": 90 },
+    "facing=north": { "model": "superflatcore:block/machine/mechanical_mixing_tank" },
+    "facing=south": { "model": "superflatcore:block/machine/mechanical_mixing_tank", "y": 180 },
+    "facing=west": { "model": "superflatcore:block/machine/mechanical_mixing_tank", "y": 270 }
+  }
+}
