@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Multiblock collector supporting glimmer collection and orbital gas collection when its structure
- * center sits on z = ±8.
+ * center sits within {@code -8 <= z <= 8}.
  */
 public class PlanetaryOrbitalCollectorMachine extends WorkableElectricMultiblockMachine {
     public static final int EQUATOR_Z_COORD = PlanetaryOrbitalCollectorRules.EQUATOR_Z_COORD;

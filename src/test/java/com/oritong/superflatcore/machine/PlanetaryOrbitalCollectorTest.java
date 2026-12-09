@@ -117,23 +117,24 @@ public final class PlanetaryOrbitalCollectorTest {
                 PlanetaryOrbitalCollectorRules.calculateStructureCenter(new BlockPos(10, 64, 8), Direction.WEST),
                 "WEST facing shifts +X, preserves Z");
 
-        assertTrue(PlanetaryOrbitalCollectorRules.isEquatorZ(8), "z=+8 is equator");
-        assertTrue(PlanetaryOrbitalCollectorRules.isEquatorZ(-8), "z=-8 is equator");
-        for (int z : new int[]{-100, -9, -7, -1, 0, 1, 7, 9, 100}) {
+        for (int z = -8; z <= 8; z++) {
+            assertTrue(PlanetaryOrbitalCollectorRules.isEquatorZ(z), "z=" + z + " must satisfy equator range [-8, 8]");
+        }
+        for (int z : new int[]{Integer.MIN_VALUE, -100, -9, 9, 100, Integer.MAX_VALUE}) {
             assertTrue(!PlanetaryOrbitalCollectorRules.isEquatorZ(z), "z=" + z + " must not satisfy equator");
         }
 
-        // Across all 4 horizontal facings, valid placements exist for both center Z=+8 and Z=-8.
-        Map<Direction, int[]> validControllerZs = new EnumMap<>(Direction.class);
-        validControllerZs.put(Direction.NORTH, new int[]{7, -9});
-        validControllerZs.put(Direction.SOUTH, new int[]{9, -7});
-        validControllerZs.put(Direction.EAST, new int[]{8, -8});
-        validControllerZs.put(Direction.WEST, new int[]{8, -8});
+        // Across all 4 horizontal facings, valid placements exist whenever center Z is in [-8, 8].
+        Map<Direction, int[]> validControllerRanges = new EnumMap<>(Direction.class);
+        validControllerRanges.put(Direction.NORTH, new int[]{-9, 7});
+        validControllerRanges.put(Direction.SOUTH, new int[]{-7, 9});
+        validControllerRanges.put(Direction.EAST, new int[]{-8, 8});
+        validControllerRanges.put(Direction.WEST, new int[]{-8, 8});
 
         for (Direction facing : List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
-            int[] expectedValid = validControllerZs.get(facing);
+            int[] range = validControllerRanges.get(facing);
             for (int ctrlZ = -12; ctrlZ <= 12; ctrlZ++) {
-                boolean expected = ctrlZ == expectedValid[0] || ctrlZ == expectedValid[1];
+                boolean expected = ctrlZ >= range[0] && ctrlZ <= range[1];
                 boolean actual = PlanetaryOrbitalCollectorRules.isCenterAtEquator(
                         new BlockPos(5, 80, ctrlZ), facing);
                 assertEquals(expected, actual, "facing=" + facing + ", controllerZ=" + ctrlZ);

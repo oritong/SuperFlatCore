@@ -344,7 +344,7 @@ public final class PlanetaryOrbitalCollectorRules {
     }
 
     public static boolean isEquatorZ(int z) {
-        return Math.abs(z) == EQUATOR_Z_COORD;
+        return z >= -EQUATOR_Z_COORD && z <= EQUATOR_Z_COORD;
     }
 
     public static boolean isCenterAtEquator(BlockPos controllerPos, @Nullable Direction frontFacing) {
