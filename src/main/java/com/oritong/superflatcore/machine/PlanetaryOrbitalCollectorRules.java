@@ -350,4 +350,11 @@ public final class PlanetaryOrbitalCollectorRules {
     public static boolean isCenterAtEquator(BlockPos controllerPos, @Nullable Direction frontFacing) {
         return isEquatorZ(calculateStructureCenter(controllerPos, frontFacing).getZ());
     }
+
+    public static int normalizeRecipeTypeIndex(int index, int count) {
+        if (count <= 0) {
+            return 0;
+        }
+        return Math.floorMod(index, count);
+    }
 }

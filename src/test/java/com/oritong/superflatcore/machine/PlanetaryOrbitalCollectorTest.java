@@ -25,6 +25,7 @@ public final class PlanetaryOrbitalCollectorTest {
         Path projectDir = args.length > 0 ? Path.of(args[0]) : Path.of(".");
         testPatternGeometryAndSymbols();
         testStructureCenterAndEquatorRules();
+        testRecipeTypeIndexNormalization();
         testSourceGuards(projectDir);
         testAssetsAndLocalization(projectDir);
         System.out.println("PlanetaryOrbitalCollectorTest passed.");
@@ -140,26 +141,43 @@ public final class PlanetaryOrbitalCollectorTest {
         }
     }
 
+    private static void testRecipeTypeIndexNormalization() {
+        assertEquals(0, PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(0, 2), "index 0 stays 0");
+        assertEquals(1, PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(1, 2), "index 1 stays 1");
+        assertEquals(0, PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(2, 2), "index 2 wraps to 0");
+        assertEquals(1, PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(-1, 2), "index -1 wraps to 1");
+        assertEquals(0, PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(3, 0), "empty types clamps to 0");
+    }
+
     private static void testSourceGuards(Path projectDir) throws IOException {
         String recipeTypesSrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/recipe/SFRecipeTypes.java"),
                 StandardCharsets.UTF_8);
-        assertTrue(recipeTypesSrc.contains("ORBITAL_GAS_COLLECTION_RECIPES"),
-                "SFRecipeTypes must declare ORBITAL_GAS_COLLECTION_RECIPES");
-        assertTrue(recipeTypesSrc.contains("new ResourceLocation(\"gtceu\", \"glimmer_collector\")"),
-                "SFRecipeTypes must proxy gtceu:glimmer_collector");
+        assertTrue(recipeTypesSrc.contains("ORBITAL_GAS_COLLECTION_RECIPES = register(\n"
+                        + "                    \"orbital_gas_collection\", GTRecipeTypes.MULTIBLOCK)")
+                        || recipeTypesSrc.contains("register(\r\n                    \"orbital_gas_collection\", GTRecipeTypes.MULTIBLOCK)")
+                        || recipeTypesSrc.contains("register(\"orbital_gas_collection\", GTRecipeTypes.MULTIBLOCK)"),
+                "SFRecipeTypes must register orbital_gas_collection as a standalone recipe type");
+        assertTrue(!recipeTypesSrc.contains("glimmer_collector"),
+                "orbital_gas_collection must not proxy gtceu:glimmer_collector");
+        assertTrue(!recipeTypesSrc.contains("copyGTRecipe("),
+                "SFRecipeTypes must not retain unused recipe proxying helpers for orbital_gas_collection");
         assertTrue(recipeTypesSrc.contains(".setMaxIOSize(1, 0, 0, 1)"),
                 "orbital_gas_collection must have 1 item input and 1 fluid output");
         assertTrue(recipeTypesSrc.contains(".setEUIO(IO.IN)"),
                 "orbital_gas_collection must accept EU input");
-        assertTrue(recipeTypesSrc.contains("copyGTRecipe("),
-                "orbital_gas_collection must override toGTrecipe via GTRecipe copy helper");
 
         String registrySrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/registry/SFOrbitalMachines.java"),
                 StandardCharsets.UTF_8);
         assertTrue(registrySrc.contains("multiblock(\"planetary_orbital_collector\", PlanetaryOrbitalCollectorMachine::new)"),
                 "SFOrbitalMachines must register planetary_orbital_collector");
+        assertTrue(registrySrc.contains("new ResourceLocation(\"gtceu\", \"glimmer_collector\")"),
+                "SFOrbitalMachines must resolve gtceu:glimmer_collector");
+        assertTrue(registrySrc.contains("GTRegistries.RECIPE_TYPES.get(GLIMMER_COLLECTOR_ID)"),
+                "SFOrbitalMachines must look up gtceu:glimmer_collector from GTRegistries.RECIPE_TYPES");
+        assertTrue(registrySrc.contains(".recipeTypes(glimmerCollector, SFRecipeTypes.ORBITAL_GAS_COLLECTION_RECIPES)"),
+                "planetary_orbital_collector must accept both gtceu:glimmer_collector and superflatcore:orbital_gas_collection");
         assertTrue(registrySrc.contains("new ResourceLocation(\"gtnn\", \"iridium_casing\")"),
                 "pattern must reference gtnn:iridium_casing");
         assertTrue(registrySrc.contains("new ResourceLocation(\"gtceu\", \"refined_radiance_frame\")"),
@@ -181,6 +199,10 @@ public final class PlanetaryOrbitalCollectorTest {
         assertTrue(machineSrc.contains("public boolean beforeWorking(") && machineSrc.contains("public boolean onWorking(")
                         && machineSrc.contains("public void addDisplayText("),
                 "PlanetaryOrbitalCollectorMachine must enforce equator requirement in logic and controller display");
+        assertTrue(machineSrc.contains("public GTRecipeType getRecipeType(")
+                        && machineSrc.contains("public void setActiveRecipeType(")
+                        && machineSrc.contains("recipeLogic.markLastRecipeDirty()"),
+                "PlanetaryOrbitalCollectorMachine must support controller mode switching cleanly");
 
         String mainSrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/SuperFlatCore.java"),

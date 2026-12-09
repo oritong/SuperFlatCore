@@ -9,6 +9,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.oritong.superflatcore.machine.PlanetaryOrbitalCollectorMachine;
@@ -21,10 +23,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Objects;
+
 /**
  * Registers the Planetary Orbital Collector multiblock machine.
  */
 public final class SFOrbitalMachines {
+    public static final ResourceLocation GLIMMER_COLLECTOR_ID =
+            new ResourceLocation("gtceu", "glimmer_collector");
     public static final ResourceLocation IRIDIUM_CASING_ID =
             new ResourceLocation("gtnn", "iridium_casing");
     public static final ResourceLocation REFINED_RADIANCE_FRAME_ID =
@@ -40,11 +46,14 @@ public final class SFOrbitalMachines {
         if (PLANETARY_ORBITAL_COLLECTOR != null) {
             return;
         }
+        GTRecipeType glimmerCollector = Objects.requireNonNull(
+                GTRegistries.RECIPE_TYPES.get(GLIMMER_COLLECTOR_ID),
+                "Pack recipe type gtceu:glimmer_collector must be registered before planetary_orbital_collector");
         PLANETARY_ORBITAL_COLLECTOR = SFRegistrate.REGISTRATE
                 .multiblock("planetary_orbital_collector", PlanetaryOrbitalCollectorMachine::new)
                 .rotationState(RotationState.NON_Y_AXIS)
                 .allowExtendedFacing(false)
-                .recipeType(SFRecipeTypes.ORBITAL_GAS_COLLECTION_RECIPES)
+                .recipeTypes(glimmerCollector, SFRecipeTypes.ORBITAL_GAS_COLLECTION_RECIPES)
                 .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, GTRecipeModifiers.OC_NON_PERFECT_SUBTICK)
                 .appearanceBlock(SFOrbitalMachines::iridiumCasingBlock)
                 .pattern(SFOrbitalMachines::buildPattern)

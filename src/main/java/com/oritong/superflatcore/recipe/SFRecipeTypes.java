@@ -3,13 +3,10 @@ package com.oritong.superflatcore.recipe;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sound.ExistingSoundEntry;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -36,15 +33,11 @@ import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.api.recipe.ManaInfusionRecipe;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.oritong.superflatcore.SuperFlatCore;
 
 public final class SFRecipeTypes {
-    private static final ResourceLocation GLIMMER_COLLECTOR_ID =
-            new ResourceLocation("gtceu", "glimmer_collector");
     public static final GTRecipeType RARE_EARTH_CENTRIFUGAL_RECIPES = register(
                     "rare_earth_centrifugal", GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
@@ -91,7 +84,8 @@ public final class SFRecipeTypes {
             .setSlotOverlay(true, false, true, GuiTextures.DUST_OVERLAY)
             .setSound(new ExistingSoundEntry(SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS));
 
-    public static final GTRecipeType ORBITAL_GAS_COLLECTION_RECIPES = registerOrbitalGasCollectionType()
+    public static final GTRecipeType ORBITAL_GAS_COLLECTION_RECIPES = register(
+                    "orbital_gas_collection", GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
             .setMaxIOSize(1, 0, 0, 1)
             .setSlotOverlay(false, false, GuiTextures.SOLIDIFIER_OVERLAY)
@@ -99,26 +93,6 @@ public final class SFRecipeTypes {
             .setSound(GTSoundEntries.BOILER);
 
     private SFRecipeTypes() {}
-
-    private static GTRecipeType registerOrbitalGasCollectionType() {
-        RecipeType<?> glimmerCollector = resolveProxyRecipeType(GLIMMER_COLLECTOR_ID);
-        RecipeType<?>[] proxies = glimmerCollector != null
-                ? new RecipeType<?>[]{glimmerCollector}
-                : new RecipeType<?>[0];
-        GTRecipeType recipeType = new GTRecipeType(SuperFlatCore.id("orbital_gas_collection"),
-                GTRecipeTypes.MULTIBLOCK, proxies) {
-            @Override
-            public GTRecipe toGTrecipe(ResourceLocation id, Recipe<?> recipe) {
-                ResourceLocation proxiedId = SuperFlatCore.id(
-                        "orbital_gas_collection/" + id.getNamespace() + "/" + id.getPath());
-                if (recipe instanceof GTRecipe gtRecipe) {
-                    return copyGTRecipe(gtRecipe, proxiedId, this);
-                }
-                return super.toGTrecipe(proxiedId, recipe);
-            }
-        };
-        return registerInstance(recipeType);
-    }
 
     private static GTRecipeType registerManaInfusionType() {
         GTRecipeType recipeType = new GTRecipeType(SuperFlatCore.id("mana_infusions"), GTRecipeTypes.MULTIBLOCK,
@@ -171,7 +145,6 @@ public final class SFRecipeTypes {
 
     public static void registerRecipeTypes(GTCEuAPI.RegisterEvent<ResourceLocation, GTRecipeType> event) {
         // Class loading registers SFC's recipe types before GTCEu freezes the registry.
-        ensureProxyRegistered(ORBITAL_GAS_COLLECTION_RECIPES, GLIMMER_COLLECTOR_ID);
     }
 
     public static GTRecipeType register(String name, String group, RecipeType<?>... proxyRecipes) {
@@ -184,62 +157,5 @@ public final class SFRecipeTypes {
         GTRegistries.register(BuiltInRegistries.RECIPE_SERIALIZER, recipeType.registryName, new GTRecipeSerializer());
         GTRegistries.RECIPE_TYPES.register(recipeType.registryName, recipeType);
         return recipeType;
-    }
-
-    private static RecipeType<?> resolveProxyRecipeType(ResourceLocation id) {
-        GTRecipeType gtType = GTRegistries.RECIPE_TYPES.get(id);
-        if (gtType != null) {
-            return gtType;
-        }
-        return BuiltInRegistries.RECIPE_TYPE.getOptional(id).orElse(null);
-    }
-
-    private static void ensureProxyRegistered(GTRecipeType recipeType, ResourceLocation proxyId) {
-        if (!recipeType.getProxyRecipes().isEmpty()) {
-            return;
-        }
-        RecipeType<?> proxy = resolveProxyRecipeType(proxyId);
-        if (proxy != null) {
-            recipeType.getProxyRecipes().putIfAbsent(proxy, new ArrayList<>());
-        }
-    }
-
-    /** Deep-copies a GTCEu recipe into {@code targetType} so proxied recipes retain all capabilities and conditions. */
-    public static GTRecipe copyGTRecipe(GTRecipe source, ResourceLocation id, GTRecipeType targetType) {
-        GTRecipe copy = new GTRecipe(targetType, id,
-                copyContentMap(source.inputs),
-                copyContentMap(source.outputs),
-                copyContentMap(source.tickInputs),
-                copyContentMap(source.tickOutputs),
-                new IdentityHashMap<>(source.inputChanceLogics),
-                new IdentityHashMap<>(source.outputChanceLogics),
-                new IdentityHashMap<>(source.tickInputChanceLogics),
-                new IdentityHashMap<>(source.tickOutputChanceLogics),
-                new ArrayList<>(source.conditions),
-                new ArrayList<>(source.ingredientActions),
-                source.data.copy(),
-                source.duration,
-                targetType.getCategory(),
-                source.groupColor);
-        copy.parallels = source.parallels;
-        copy.subtickParallels = source.subtickParallels;
-        copy.batchParallels = source.batchParallels;
-        copy.ocLevel = source.ocLevel;
-        return copy;
-    }
-
-    private static Map<RecipeCapability<?>, List<Content>> copyContentMap(
-            Map<RecipeCapability<?>, List<Content>> source) {
-        Map<RecipeCapability<?>, List<Content>> result = new IdentityHashMap<>();
-        source.forEach((capability, contents) -> {
-            List<Content> copied = new ArrayList<>(contents.size());
-            for (Content content : contents) {
-                copied.add(content.copy(capability));
-            }
-            if (!copied.isEmpty()) {
-                result.put(capability, copied);
-            }
-        });
-        return result;
     }
 }

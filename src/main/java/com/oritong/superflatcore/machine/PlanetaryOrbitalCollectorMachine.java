@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import net.minecraft.ChatFormatting;
@@ -17,7 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Multiblock collector that harvests orbital gases only when its structure center sits on z = ±8.
+ * Multiblock collector supporting glimmer collection and orbital gas collection when its structure
+ * center sits on z = ±8.
  */
 public class PlanetaryOrbitalCollectorMachine extends WorkableElectricMultiblockMachine {
     public static final int EQUATOR_Z_COORD = PlanetaryOrbitalCollectorRules.EQUATOR_Z_COORD;
@@ -54,6 +56,27 @@ public class PlanetaryOrbitalCollectorMachine extends WorkableElectricMultiblock
 
     public static MutableComponent createEquatorFailureComponent() {
         return Component.translatable(NOT_AT_EQUATOR_KEY).withStyle(ChatFormatting.RED);
+    }
+
+    @Override
+    public GTRecipeType getRecipeType() {
+        GTRecipeType[] types = getRecipeTypes();
+        if (types.length == 0) {
+            return super.getRecipeType();
+        }
+        return types[PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(getActiveRecipeType(), types.length)];
+    }
+
+    @Override
+    public void setActiveRecipeType(int activeRecipeType) {
+        int normalized = PlanetaryOrbitalCollectorRules.normalizeRecipeTypeIndex(
+                activeRecipeType, getRecipeTypes().length);
+        boolean changed = normalized != getActiveRecipeType();
+        super.setActiveRecipeType(normalized);
+        if (changed && !isRemote() && recipeLogic != null) {
+            recipeLogic.markLastRecipeDirty();
+            recipeLogic.updateTickSubscription();
+        }
     }
 
     @Override
