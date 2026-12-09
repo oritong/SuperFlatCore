@@ -186,6 +186,8 @@ public final class PlanetaryOrbitalCollectorTest {
                 "pattern must reference gtceu:nichrome_coil_block");
         assertTrue(registrySrc.contains("SFBlocks.INCONEL_REINFORCED_CASING"),
                 "pattern must reference superflatcore:inconel_reinforced_casing");
+        assertTrue(registrySrc.contains("PartAbility.MAINTENANCE).setExactLimit(1)"),
+                "pattern must require exactly 1 maintenance hatch");
         assertTrue(registrySrc.contains("PartAbility.PARALLEL_HATCH"),
                 "pattern must allow PartAbility.PARALLEL_HATCH");
         assertTrue(!registrySrc.contains("tooltipBuilder"),

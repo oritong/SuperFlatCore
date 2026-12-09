@@ -80,6 +80,7 @@ public final class SFOrbitalMachines {
                 .where('D', Predicates.blocks(SFBlocks.INCONEL_REINFORCED_CASING.get()))
                 .where('E', Predicates.blocks(iridiumCasing)
                         .or(Predicates.autoAbilities(definition.getRecipeTypes()))
+                        .or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                         .or(Predicates.abilities(PartAbility.PARALLEL_HATCH)))
                 .where('S', Predicates.controller(Predicates.blocks(definition.get())))
                 .build();
