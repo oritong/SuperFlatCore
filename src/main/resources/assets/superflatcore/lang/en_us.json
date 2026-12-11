@@ -416,5 +416,9 @@
   "config.jade.plugin_superflatcore.machine_soul_activity": "GregTech Machine Soul Activity",
   "config.jade.plugin_superflatcore.machine_soul_activity_desc": "Shows the current Machine Soul Activity on Jade tooltips for GregTech machines that enable this mechanic.",
   "block.superflatcore.mechanical_mixing_tank": "Mechanical Mixing Tank",
-  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "Current Duration Multiplier: %s"
+  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "Current Duration Multiplier: %s",
+  "gui.superflatcore.smart_blocking": "Smart Blocking",
+  "gui.superflatcore.smart_blocking.enabled": "Enabled; requires Blocking Mode. Allows dispatch when every pattern input kind is present in the target.",
+  "gui.superflatcore.smart_blocking.disabled": "Disabled",
+  "superflatcore.multiblock.chemical_plant.voltage_tier": "Chemical plant machine casing tier too low: current %s, recipe requires %s. Upgrade the internal machine casings; an energy hatch upgrade alone is insufficient."
 }

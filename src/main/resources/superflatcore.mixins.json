@@ -147,7 +147,14 @@
     "eaep.ae2.VirtualCraftingExecutionMixin",
     "eaep.advancedae.compat.VirtualCraftingExecutionMixin",
     "eaep.extendedae.common.PartExPatternProviderMixin",
-    "eaep.extendedae.common.TileExPatternProviderMixin"
+    "eaep.extendedae.common.TileExPatternProviderMixin",
+    "eaep.ae2.smartblocking.SmartBlockingLogicMixin",
+    "eaep.ae2.smartblocking.SmartBlockingMenuMixin",
+    "eaep.advancedae.smartblocking.SmartBlockingLogicMixin",
+    "eaep.advancedae.smartblocking.SmartBlockingMenuMixin",
+    "GTNNChemicalPlantStructureMixin",
+    "ExtendedAEPreciseExportBusMixin",
+    "GTNNChemicalPlantRecipeMixin"
   ],
   "client": [
     "client.GTModelUtilsMixin",
@@ -189,7 +196,10 @@
     "eaep.ae2.client.gui.AEBaseScreenPagingMixin",
     "eaep.extendedae.client.gui.GuiExPatternProviderMixin",
     "eaep.minecraft.ModelBakeryMixin",
-    "eaep.emi.EmiHeaderButtonMixin"
+    "eaep.emi.EmiHeaderButtonMixin",
+    "eaep.ae2.smartblocking.PatternProviderScreenSmartBlockingMixin",
+    "eaep.advancedae.smartblocking.AdvPatternProviderScreenSmartBlockingMixin",
+    "eaep.advancedae.smartblocking.SmallAdvPatternProviderScreenSmartBlockingMixin"
   ],
   "server": [],
   "injectors": {
