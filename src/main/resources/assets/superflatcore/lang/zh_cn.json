@@ -416,5 +416,9 @@
   "config.jade.plugin_superflatcore.machine_soul_activity": "显示格雷机魂活跃度",
   "config.jade.plugin_superflatcore.machine_soul_activity_desc": "在 Jade 提示框中显示启用机魂活跃度机制的格雷机器当前机魂活跃度。",
   "block.superflatcore.mechanical_mixing_tank": "机械搅拌罐",
-  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "当前耗时倍率：%s"
+  "superflatcore.multiblock.mechanical_mixing_tank.duration_multiplier": "当前耗时倍率：%s",
+  "gui.superflatcore.smart_blocking": "智能阻挡",
+  "gui.superflatcore.smart_blocking.enabled": "已启用；需开启原版阻挡。目标已含当前样板的每种输入时允许继续发配。",
+  "gui.superflatcore.smart_blocking.disabled": "已禁用",
+  "superflatcore.multiblock.chemical_plant.voltage_tier": "化工厂内部机器方块等级不足：当前 %s，配方需要 %s。请升级内部机器方块；仅升级能源仓无效。"
 }

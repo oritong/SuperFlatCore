@@ -1,5 +1,5 @@
 Selected wireless, upgrade-card, mirror-provider, crafting-accelerator, and
-configurable ME Extended Pattern Provider page-multiplier code
+configurable ME Extended Pattern Provider page-multiplier and smart-blocking code
 was ported from ExtendedAE Plus by GaLi and contributors.
 Source: https://github.com/GaLicn/ExtendedAE_Plus
 Authoritative reference: modpack extendedae_plus-1.6.4.jar.disabled, decompiled with CFR 0.152.
@@ -23,3 +23,8 @@ Original resources bundled under eaep_fallback retain the upstream resource
 license; see EAEP-RESOURCES.txt. Their authors retain their rights. This
 conditional pack contains only the resources for the requested items/blocks
 and is not mounted when the original ExtendedAE Plus mod is present.
+
+Smart-blocking reference (since SFC 1.5.31): f47161b4991513a3e8097028f5efc9a50bfa0fcf,
+PatternProviderLogicAdvancedMixin and AdvPatternProviderLogicAdvancedMixin.
+Adaptations: local interfaces, menu-scoped client actions, server GuiSync,
+shared candidate matching, standard Mixin redirects, and EAEP presence gating.
