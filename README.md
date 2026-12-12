@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.32-hotfix1`
+Current version: `1.5.32-hotfix2`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -48,6 +48,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### World resources
 
+- Serializes Forge login acknowledgement list operations across the server and Netty threads. Failed singleplayer logins also stop and save the pending integrated server before showing the disconnect screen, preventing a subsequent world load from starting a second server.
 - New singleplayer worlds use the built-in Diamond Continent template, spawning inside the starter house at exactly `2, -6, -2`, without a half-block offset or randomized surface placement. The diamond ore terrain continues beyond the starter house and pit. The template includes the house's containers, machines and hanging item frame. Normal difficulty and cheats on are the defaults, and the World tab is hidden.
 - Adds small, medium, large, and full clusters for earth, wood, water, fire, and metal corundum. Breaking a full cluster always drops 2-3 matching GT gems, independent of tool and Fortune.
 - Create spouts can grow clusters by pouring at least 325 mB of mana. The first growth requires the matching Botania metamorphic stone above its corresponding base block; later stages can also grow on blackstone. Stage growth chances are 75%, 65%, and 55%. Each successful pour has a 22% chance to turn the metamorphic stone into blackstone.
