@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.31`
+Current version: `1.5.31-hotfix1`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -29,7 +29,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **GT output through Pipez:** Prevents GT's EU-to-FE adapter from stalling when its buffered remainder is smaller than a destination's minimum energy packet. The adapter probes buffered energy together with incoming packets and retains GT's existing energy accounting.
 - **Pipez round-robin power:** Uses real transfer probes and finite buffer room when GregFluxology and Curvy Pipes wrap GT machines, so full destinations do not reserve simulated energy and starve other machines.
 - **Combustion Generator fuel:** GregTech combustion generators accept 4 mB of `gtceu:creosote` for 12 ticks (0.6 seconds) at 32 EU/t, generating 384 EU per batch.
-- **Dwarven fuels:** Dwarven oil powers combustion generators at 32 EU/t for 16 ticks per mB (512 EU); dwarven gas powers gas turbines at 32 EU/t for 32 ticks per mB (1,024 EU). Both recipes work in LV generators and scale with higher-tier machines.
+- **Dwarven fuels:** Dwarven oil powers combustion generators at 32 EU/t for 12 ticks per mB (384 EU); dwarven gas powers gas turbines at 32 EU/t for 24 ticks per mB (768 EU). Both recipes work in LV generators and scale with higher-tier machines.
 - **Large Coke Oven:** An 11x11x11 multiblock using existing GT coke oven recipes with up to 32 parallel operations, without adding EU consumption or changing recipe duration. Coke bricks in the lower B positions accept item/fluid input and output parts; the top E position requires exactly one muffler hatch. The controller and formed hatches use the GT coke-brick casing appearance.
 - **Mechanical Mixing Tank (`superflatcore:mechanical_mixing_tank`):** Adds a 3×5×3 `gtceu:mixer` multiblock built from Clean Stainless Steel Casings, Stainless Steel Frames, a Create Mechanical Mixer, a Stainless Steel Gearbox, auto-abilities, and 1 Maintenance Hatch (`RotationState.NON_Y_AXIS`). Applies a `0.7x` EU/t discount before fixed `16` parallels and non-perfect subtick overclocking, and opts into the GregTech Machine Soul Activity mechanic capped at `120.0` (`2400` ticks): its duration multiplier starts at `0.9x` (`0.0`) and linearly increases to `2.7x` at `120.0`.
 - **Planetary Orbital Collector (`superflatcore:planetary_orbital_collector`):** Adds the 13×22×13 Planetary Orbital Collector multiblock (`superflatcore:orbital_gas_collection` standalone recipe type with 1 item input / 1 fluid output, plus support for switching between `gtceu:glimmer_collector` and `superflatcore:orbital_gas_collection` at the controller) built with Iridium Casings, Refined Radiance Frames, Nichrome Coils, and Inconel Reinforced Casings, supporting auto-abilities, 1 Maintenance Hatch, and `PartAbility.PARALLEL_HATCH`. Requires the structure center (`aisle 6, col 6`) to be positioned within `-8 <= z <= 8`; otherwise it refuses to operate and reports **无法触及赤道位置** in the controller display.
@@ -92,7 +92,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Player features and recipe tools
 
-- **Pack update check:** Uses `0.2.7` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
+- **Pack update check:** Uses `0.2.8` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
 - **Chat flight:** Send `中国人能飞` in chat to enable and immediately enter creative-style flight, or `曼巴out` to stop it. No operator permission is required, and the player's game mode stays unchanged. Flight permission persists through reconnects, respawns, and dimension changes until disabled. Normal flight controls still apply, and disabling the feature preserves Creative/Spectator mode flight permission.
 - **`/spawn`:** Teleports a player to the Overworld world spawn, moving upward only if the standing space is obstructed. Works at any distance and from other dimensions without operator permission or consuming an item, with Botania world seed sound and particles.
 - **Structure Detect:** Reports GT multiblock formation errors and highlights the problem position. Sneak-right-clicking air toggles Cable Facades disguise rendering.
