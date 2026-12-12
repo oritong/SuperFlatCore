@@ -326,8 +326,8 @@ public final class LargeRocketEngineRulesTest {
         String updateChecker = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/client/SFUpdateChecker.java"),
                 StandardCharsets.UTF_8);
-        assertTrue(updateChecker.contains("CURRENT_PACK_VERSION = \"0.2.7\""),
-                "SFUpdateChecker must declare pack version 0.2.7");
+        assertTrue(updateChecker.contains("CURRENT_PACK_VERSION = \"0.2.8\""),
+                "SFUpdateChecker must declare pack version 0.2.8");
 
         String registrySrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/registry/SFRocketEngineMachines.java"),
