@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.31-hotfix1`
+Current version: `1.5.32`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -22,6 +22,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Machines and parts
 
+- **GregTech mixer:** `gtceu:mixer` recipes now accept up to three fluid inputs instead of two. The six item inputs, one item output, and one fluid output are unchanged.
 - **Soft mallet control:** A normal strike immediately pauses the current recipe and per-tick energy/fluid use, preserving progress and already consumed inputs as in [legacy GregTech](https://github.com/GregTechCEu/GregTech/blob/52c04cd7bf03e5749a653580c12ef5856cc12e31/src/main/java/gregtech/api/capability/impl/AbstractRecipeLogic.java#L217). A sneaking strike lets the current cycle finish before stopping. Striking a paused machine resumes it. Each shutdown mode uses its corresponding pause message.
 - **Angel Block:** Ports AngelBlockRenewed's midair building block. Right-click air to place it 4.5 blocks along the player's view, or place it normally against a block. It breaks instantly and returns to the player's inventory in survival. Includes the original texture under the MIT license; crafting recipes are supplied by the pack. Source: [LaidBackSloth/AngelBlockRenewed](https://github.com/LaidBackSloth/AngelBlockRenewed).
 - GTM's Large Assembling Factory also accepts the pack's `gtceu:ae_assembler` recipe type.
@@ -92,7 +93,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Player features and recipe tools
 
-- **Pack update check:** Uses `0.2.8` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
+- **Pack update check:** Uses `0.2.9` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
 - **Chat flight:** Send `中国人能飞` in chat to enable and immediately enter creative-style flight, or `曼巴out` to stop it. No operator permission is required, and the player's game mode stays unchanged. Flight permission persists through reconnects, respawns, and dimension changes until disabled. Normal flight controls still apply, and disabling the feature preserves Creative/Spectator mode flight permission.
 - **`/spawn`:** Teleports a player to the Overworld world spawn, moving upward only if the standing space is obstructed. Works at any distance and from other dimensions without operator permission or consuming an item, with Botania world seed sound and particles.
 - **Structure Detect:** Reports GT multiblock formation errors and highlights the problem position. Sneak-right-clicking air toggles Cable Facades disguise rendering.

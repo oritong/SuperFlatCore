@@ -12,6 +12,7 @@ public abstract class GTRecipeTypesMixin {
     private static void superflatcore$configureRecipeSlots(CallbackInfo ci) {
         GTRecipeTypes.COMPRESSOR_RECIPES.setMaxIOSize(1, 1, 1, 1);
         GTRecipeTypes.LASER_ENGRAVER_RECIPES.setMaxIOSize(2, 1, 1, 0);
+        GTRecipeTypes.MIXER_RECIPES.setMaxIOSize(6, 1, 3, 1);
         GTRecipeTypes.PACKER_RECIPES.setMaxIOSize(3, 2, 0, 0);
     }
 }
