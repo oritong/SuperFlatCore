@@ -1,5 +1,12 @@
 {
     "superflatcore.config.mercifulMode": "Merciful Mode",
+    "item.superflatcore.lumenweft_ingot": "Lumenweft Ingot",
+    "item.superflatcore.lumenweft_dust": "Lumenweft Dust",
+    "item.superflatcore.lumenweft_gem": "Lumenweft Single Crystal",
+    "block.superflatcore.liquid_lumenweft": "Liquid Lumenweft",
+    "item.superflatcore.liquid_lumenweft_bucket": "Liquid Lumenweft Bucket",
+    "block.superflatcore.molten_lumenweft": "Molten Lumenweft",
+    "item.superflatcore.molten_lumenweft_bucket": "Molten Lumenweft Bucket",
     "item.superflatcore.infinite_programmed_circuit_cell": "Infinite Programmed Circuit Cell",
     "superflatcore.me_beam_former.binding.out_of_range": "Connection distance out of range! Limit: 128 blocks on each axis",
     "block.superflatcore.angel_block": "Angel Block",

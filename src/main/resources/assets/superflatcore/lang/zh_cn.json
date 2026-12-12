@@ -1,5 +1,12 @@
 {
     "superflatcore.config.mercifulMode": "仁慈模式",
+    "item.superflatcore.lumenweft_ingot": "候光弦锭",
+    "item.superflatcore.lumenweft_dust": "候光弦粉",
+    "item.superflatcore.lumenweft_gem": "候光弦单晶",
+    "block.superflatcore.liquid_lumenweft": "液态候光弦",
+    "item.superflatcore.liquid_lumenweft_bucket": "液态候光弦桶",
+    "block.superflatcore.molten_lumenweft": "熔融候光弦",
+    "item.superflatcore.molten_lumenweft_bucket": "熔融候光弦桶",
     "item.superflatcore.infinite_programmed_circuit_cell": "无限编程电路元件",
     "superflatcore.me_beam_former.binding.out_of_range": "连接距离超出范围！限制：X、Y、Z 各不超过 128 格",
     "block.superflatcore.angel_block": "天使方块",
