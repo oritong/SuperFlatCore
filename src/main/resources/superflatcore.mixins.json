@@ -30,6 +30,7 @@
     "GTCeramicTagPrefixMixin",
     "GTMachinesMixin",
     "GTRecipeTypesMixin",
+    "MixerFluidInputMigrationMixin",
     "WorkableTieredMachineMixin",
     "SoftMalletInstantStopMixin",
     "SimpleTieredMachineCircuitMixin",

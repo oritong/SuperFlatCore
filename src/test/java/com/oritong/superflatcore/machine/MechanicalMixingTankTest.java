@@ -3,6 +3,12 @@ package com.oritong.superflatcore.machine;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.oritong.superflatcore.integration.gtceu.MixerFluidInputMigration;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,10 +25,11 @@ import java.util.zip.ZipFile;
 public final class MechanicalMixingTankTest {
     private MechanicalMixingTankTest() {}
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, CommandSyntaxException {
         Path projectDir = args.length > 0 ? Path.of(args[0]) : Path.of(".");
         testPatternGeometryAndSymbols();
         testVoltageAndDurationScalingMath();
+        testLegacyMixerLoad();
         testSourceWiringAndGuards(projectDir);
         testAssetsAndLocalization(projectDir);
         System.out.println("MechanicalMixingTankTest passed.");
@@ -123,6 +130,46 @@ public final class MechanicalMixingTankTest {
         assertEquals("2.70x", MechanicalMixingTankRules.formatDurationMultiplier(2400L), "format 120.0");
     }
 
+    private static void testLegacyMixerLoad() throws CommandSyntaxException {
+        CompoundTag legacy = TagParser.parseTag("""
+                {id:"gtceu:hv_mixer",autoOutputItems:1b,outputFacingFluids:4b,
+                 cover:{north:{uid:{id:"gtceu:conveyor_module_hv"},payload:{d:{rate:32}}}},
+                 importItems:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:4b}]},
+                 importFluids:{isDistinct:1b,storages:[
+                    {t:11b,p:{FluidName:"minecraft:water",Amount:750,Tag:{custom:1b}}},
+                    {t:11b,p:{FluidName:"minecraft:lava",Amount:250}}]},
+                 exportFluids:{storages:[{t:11b,p:{FluidName:"gtceu:steam",Amount:100}}]}}
+                """);
+        CompoundTag mixer = legacy.copy();
+        MixerFluidInputMigration.upgrade(mixer, 2);
+        assertEquals(legacy, mixer, "machines still using two input tanks must not change");
+
+        MixerFluidInputMigration.upgrade(mixer, 3);
+        ListTag tanks = mixer.getCompound("importFluids").getList("storages", Tag.TAG_COMPOUND);
+        assertEquals(3, tanks.size(), "LDLib requires the exact runtime tank array length");
+        CompoundTag empty = TagParser.parseTag("{t:11b,p:{FluidName:'minecraft:empty',Amount:0}}");
+        assertEquals(empty, tanks.getCompound(2), "third tank must not duplicate fluid or its metadata");
+        tanks.set(2, TagParser.parseTag("{t:11b,p:{FluidName:'gtceu:oxygen',Amount:900}}"));
+        CompoundTag saved = mixer.copy();
+        MixerFluidInputMigration.upgrade(mixer, 3);
+        assertEquals(saved, mixer, "reloading must preserve a filled third tank");
+        tanks.remove(2);
+        assertEquals(legacy, mixer, "original slots, covers, items and settings must be unchanged");
+
+        tanks.set(0, empty.copy());
+        tanks.set(1, empty.copy());
+        MixerFluidInputMigration.upgrade(mixer, 3);
+        assertEquals(3, tanks.size(), "empty legacy tanks also need migration");
+
+        CompoundTag unknown = TagParser.parseTag("{importFluids:{storages:[{t:11b,p:{}},{t:1b,p:42}]}}");
+        CompoundTag original = unknown.copy();
+        MixerFluidInputMigration.upgrade(unknown, 3);
+        assertEquals(original, unknown, "unrecognized payloads must not be rewritten");
+        CompoundTag missing = new CompoundTag();
+        MixerFluidInputMigration.upgrade(missing, 3);
+        assertTrue(missing.isEmpty(), "partial sync tags must not gain machine data");
+    }
+
     private static void testSourceWiringAndGuards(Path projectDir) throws IOException {
         Path javaRoot = projectDir.resolve("src/main/java/com/oritong/superflatcore");
         String registrySrc = Files.readString(javaRoot.resolve("registry/SFMixingMachines.java"), StandardCharsets.UTF_8);
@@ -135,6 +182,8 @@ public final class MechanicalMixingTankTest {
         String recipeTypesMixin = Files.readString(javaRoot.resolve("mixin/GTRecipeTypesMixin.java"), StandardCharsets.UTF_8);
         assertTrue(recipeTypesMixin.contains("GTRecipeTypes.MIXER_RECIPES.setMaxIOSize(6, 1, 3, 1)"),
                 "Mixer recipes must support three fluid inputs while keeping six item inputs and one output of each type");
+        String mixins = Files.readString(projectDir.resolve("src/main/resources/superflatcore.mixins.json"));
+        assertTrue(mixins.contains("\"MixerFluidInputMigrationMixin\""), "mixer load migration must be registered");
         assertTrue(registrySrc.contains(".alwaysTryModifyRecipe(true)"),
                 "Mechanical Mixing Tank must re-evaluate recipe modifiers on consecutive cycles");
         assertTrue(registrySrc.contains("MechanicalMixingTankMachine::energyModifier")
