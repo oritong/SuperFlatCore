@@ -132,6 +132,9 @@ public final class MechanicalMixingTankTest {
                 "Mechanical Mixing Tank must use NON_Y_AXIS rotation");
         assertTrue(registrySrc.contains("GTRecipeTypes.MIXER_RECIPES"),
                 "Mechanical Mixing Tank must use GTRecipeTypes.MIXER_RECIPES");
+        String recipeTypesMixin = Files.readString(javaRoot.resolve("mixin/GTRecipeTypesMixin.java"), StandardCharsets.UTF_8);
+        assertTrue(recipeTypesMixin.contains("GTRecipeTypes.MIXER_RECIPES.setMaxIOSize(6, 1, 3, 1)"),
+                "Mixer recipes must support three fluid inputs while keeping six item inputs and one output of each type");
         assertTrue(registrySrc.contains(".alwaysTryModifyRecipe(true)"),
                 "Mechanical Mixing Tank must re-evaluate recipe modifiers on consecutive cycles");
         assertTrue(registrySrc.contains("MechanicalMixingTankMachine::energyModifier")
