@@ -39,6 +39,13 @@ public final class SFItems {
     public static final RegistryObject<Item> INFINITE_PROGRAMMED_CIRCUIT_CELL = ITEMS.register(
             "infinite_programmed_circuit_cell", () -> new Item(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> LUMENWEFT_INGOT = ITEMS.register("lumenweft_ingot",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> LUMENWEFT_DUST = ITEMS.register("lumenweft_dust",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> LUMENWEFT_GEM = ITEMS.register("lumenweft_gem",
+            () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<ComponentItem> SUPER_INFINITE_WATER_COVER = ITEMS.register(
             "super_infinite_water_cover",
             () -> {
@@ -87,6 +94,9 @@ public final class SFItems {
 
     private static final List<RegistryObject<? extends Item>> CREATIVE_TAB_ITEMS = List.of(
             INFINITE_PROGRAMMED_CIRCUIT_CELL,
+            LUMENWEFT_INGOT,
+            LUMENWEFT_DUST,
+            LUMENWEFT_GEM,
             SUPER_INFINITE_WATER_COVER,
             BASIC_AIR_INTAKE_COVER,
             ADVANCED_AIR_INTAKE_COVER,

@@ -1,7 +1,10 @@
 package com.oritong.superflatcore.registry;
 
+import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.fluid.LatexFluidType;
+import com.tterrag.registrate.util.entry.FluidEntry;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -44,7 +47,21 @@ public final class SFFluids {
     public static final RegistryObject<BucketItem> LATEX_BUCKET = ITEMS.register("latex_bucket",
             () -> new BucketItem(LATEX, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final FluidEntry<ForgeFlowingFluid.Flowing> LIQUID_LUMENWEFT =
+            lumenweft("liquid_lumenweft", 2800);
+    public static final FluidEntry<ForgeFlowingFluid.Flowing> MOLTEN_LUMENWEFT =
+            lumenweft("molten_lumenweft", 3600);
+
     private SFFluids() {}
+
+    private static FluidEntry<ForgeFlowingFluid.Flowing> lumenweft(String name, int temperature) {
+        // Each phase has one fully colored animation shared by its source and flowing fluid.
+        ResourceLocation texture = SuperFlatCore.id("block/fluid/" + name);
+        return SFRegistrate.REGISTRATE.fluid(name, texture, texture)
+                .properties(properties -> properties.temperature(temperature))
+                .renderType(() -> RenderType.translucent())
+                .register();
+    }
 
     public static void register(IEventBus modBus) {
         FLUID_TYPES.register(modBus);
@@ -67,6 +84,8 @@ public final class SFFluids {
     private static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
         if (GTCEU_ITEM_TAB.equals(event.getTabKey().location())) {
             event.accept(LATEX_BUCKET.get());
+            event.accept(LIQUID_LUMENWEFT.getSource().getBucket());
+            event.accept(MOLTEN_LUMENWEFT.getSource().getBucket());
         }
     }
 }

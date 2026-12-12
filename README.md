@@ -2,11 +2,13 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.32-hotfix2`
+Current version: `1.5.33`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
 ## Features
+
+- **Lumenweft (候光弦):** The GregTech item tab contains the ingot, dust, single crystal and two buckets. Pack scripts can use `superflatcore:lumenweft_ingot`, `superflatcore:lumenweft_dust`, `superflatcore:lumenweft_gem`, `superflatcore:liquid_lumenweft` (2,800 K) and `superflatcore:molten_lumenweft` (3,600 K). Each form uses its own 64×64, 76-tick animation. Recipes are left to the pack.
 
 - **EAEP content fallback:** Ports the pack's ExtendedAE Plus 1.6.4 wireless transmitters, channel/virtual crafting cards, mirror provider and binding tool, and 4/16/64/256/1024x crafting accelerators, plus the configurable ME Extended Pattern Provider page multiplier (`eaepExtendedPatternProviderPageMultiplier`, default `2` pages / `72` slots, range `1`–`64`) from ExtendedAE Plus `3a02575` (v1.5.5). Items and blocks use `superflatcore:*` IDs. Without EAEP, legacy `extendedae_plus:*` names resolve to the same Core objects and existing saves migrate through Forge missing mappings, preserving NBT. Recipes, models and Chinese names are included. The EMI inventory overlay includes the original bottom-left toggle. When EAEP is installed, all these fallback registrations, hooks and resources are disabled. See [EAEP_FEATURES.md](EAEP_FEATURES.md) for usage and provenance.
 
@@ -94,7 +96,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Player features and recipe tools
 
-- **Pack update check:** Uses `0.2.9` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
+- **Pack update check:** Uses `0.3.0` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
 - **Chat flight:** Send `中国人能飞` in chat to enable and immediately enter creative-style flight, or `曼巴out` to stop it. No operator permission is required, and the player's game mode stays unchanged. Flight permission persists through reconnects, respawns, and dimension changes until disabled. Normal flight controls still apply, and disabling the feature preserves Creative/Spectator mode flight permission.
 - **`/spawn`:** Teleports a player to the Overworld world spawn, moving upward only if the standing space is obstructed. Works at any distance and from other dimensions without operator permission or consuming an item, with Botania world seed sound and particles.
 - **Structure Detect:** Reports GT multiblock formation errors and highlights the problem position. Sneak-right-clicking air toggles Cable Facades disguise rendering.
