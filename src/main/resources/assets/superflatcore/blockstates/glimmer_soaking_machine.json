@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=east": { "model": "superflatcore:block/machine/glimmer_soaking_machine", "y": 90 },
+    "facing=north": { "model": "superflatcore:block/machine/glimmer_soaking_machine" },
+    "facing=south": { "model": "superflatcore:block/machine/glimmer_soaking_machine", "y": 180 },
+    "facing=west": { "model": "superflatcore:block/machine/glimmer_soaking_machine", "y": 270 }
+  }
+}
