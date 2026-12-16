@@ -112,6 +112,8 @@ public final class IsothermalPrecisionExtruderRulesTest {
     }
 
     private static void testSteamFloorDecaySimulation() {
+        assertEquals(100, IsothermalPrecisionExtruderRules.STEAM_CONSUMPTION_PER_TICK,
+                "steam hold consumes 2 B/s = 100 mB/t");
         long normalDecay = MachineSoulActivityRules.DEFAULT_DECAY_PER_TICK;
 
         // Before reaching 2.0x (800 ticks): never needs steam, decays normally to 0.

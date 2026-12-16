@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.34`
+Current version: `1.5.34-hotfix1`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -23,7 +23,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **GTNN Component Assembly Line:** Corrects the component tier lookup after GT's missing-tier fallbacks are expanded, so LV components retain LV recipe voltage and casing requirements instead of being promoted to MAX.
 
 - **Glimmer Soaking Machine (`superflatcore:glimmer_soaking_machine`):** Adds a non-electric 5×6×5 Botania/Glimmer multiblock using `superflatcore:mana_fluid_input_hatch` and 1 Maintenance Hatch, with the standalone 1-item-in / 1-item-out `superflatcore:glimmer_soaking` recipe type (recipes supplied by pack scripts).
-- **Isothermal Precision Extruder (`superflatcore:isothermal_precision_extruder`):** Adds a 15×11×25 `gtceu:extruder` multiblock using Machine Soul Activity (starting at `2.0x` recipe duration / `1.0x` machine speed, ramping up to `4.0x` machine speed / `0.5x` duration at `120.0`, and maintaining at least `2.0x` machine speed when continuously supplied with steam via a single fluid input hatch).
+- **Isothermal Precision Extruder (`superflatcore:isothermal_precision_extruder`):** Adds a 15×11×25 `gtceu:extruder` multiblock using Machine Soul Activity (starting at `2.0x` recipe duration / `1.0x` machine speed, ramping up to `4.0x` machine speed / `0.5x` duration at `120.0`, and maintaining at least `2.0x` machine speed when continuously supplied with `2 B/s` (`100 mB/t`) steam via a single fluid input hatch).
 - **GCYM Large Extruder, AE2 Tiny TNT & Wireless Hatch Recipes:** Fixes `GCYMMachines.LARGE_EXTRUDER` pattern axis order so the controller faces outward; makes GT lighters/igniters (`LighterBehavior` & `CustomTags.TOOLS_IGNITER`) ignite AE2 Tiny TNT; and restores vanilla GTMThings wireless receiver cover counts (`2×` 1A for 4A cover/hatch, `2×` 4A for 16A hatch, `4×` 4A for 64A hatch).
 
 ### Machines and parts
