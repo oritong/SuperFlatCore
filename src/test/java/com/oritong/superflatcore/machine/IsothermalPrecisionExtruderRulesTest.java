@@ -169,10 +169,12 @@ public final class IsothermalPrecisionExtruderRulesTest {
                 "Must use NON_Y_AXIS rotation");
         assertTrue(registrySrc.contains("GTRecipeTypes.EXTRUDER_RECIPES"),
                 "Must proxy GTRecipeTypes.EXTRUDER_RECIPES");
-        assertTrue(registrySrc.contains("GTRecipeModifiers.PARALLEL_HATCH")
+        assertTrue(registrySrc.contains("SFRecipeModifiers.MULTIPLERECIPE")
+                        && registrySrc.contains("GTRecipeModifiers.PARALLEL_HATCH")
                         && registrySrc.contains("IsothermalPrecisionExtruderMachine::durationModifier")
-                        && registrySrc.contains("GTRecipeModifiers.OC_NON_PERFECT_SUBTICK"),
-                "Must configure parallel, duration, and subtick overclock modifiers");
+                        && registrySrc.contains("GTRecipeModifiers.OC_NON_PERFECT_SUBTICK")
+                        && registrySrc.contains("GTRecipeModifiers.BATCH_MODE"),
+                "Must configure cross-recipe parallel, parallel hatch, duration, subtick overclock, and batch mode modifiers");
         assertTrue(registrySrc.contains(".alwaysTryModifyRecipe(true)"),
                 "Must re-evaluate modifiers across consecutive cycles");
         assertTrue(registrySrc.contains("PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(1)"),
