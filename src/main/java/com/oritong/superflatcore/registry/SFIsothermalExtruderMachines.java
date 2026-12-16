@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.oritong.superflatcore.machine.IsothermalPrecisionExtruderMachine;
 import com.oritong.superflatcore.machine.IsothermalPrecisionExtruderRules;
+import com.oritong.superflatcore.recipe.SFRecipeModifiers;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -40,9 +41,11 @@ public final class SFIsothermalExtruderMachines {
                 .rotationState(RotationState.NON_Y_AXIS)
                 .recipeType(GTRecipeTypes.EXTRUDER_RECIPES)
                 .recipeModifiers(
+                        SFRecipeModifiers.MULTIPLERECIPE,
                         GTRecipeModifiers.PARALLEL_HATCH,
                         IsothermalPrecisionExtruderMachine::durationModifier,
-                        GTRecipeModifiers.OC_NON_PERFECT_SUBTICK)
+                        GTRecipeModifiers.OC_NON_PERFECT_SUBTICK,
+                        GTRecipeModifiers.BATCH_MODE)
                 .alwaysTryModifyRecipe(true)
                 .appearanceBlock(GCYMBlocks.CASING_REACTION_SAFE)
                 .pattern(SFIsothermalExtruderMachines::buildPattern)
