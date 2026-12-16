@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=east": { "model": "superflatcore:block/machine/isothermal_precision_extruder", "y": 90 },
+    "facing=north": { "model": "superflatcore:block/machine/isothermal_precision_extruder" },
+    "facing=south": { "model": "superflatcore:block/machine/isothermal_precision_extruder", "y": 180 },
+    "facing=west": { "model": "superflatcore:block/machine/isothermal_precision_extruder", "y": 270 }
+  }
+}

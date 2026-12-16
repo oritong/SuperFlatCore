@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.33`
+Current version: `1.5.34`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -21,6 +21,10 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **Tool Welding Assembler:** LV-and-up single-block machines with the assembler front overlay, nine item input slots, one item output and two fluid input tanks. GT's generated manual tools (including flint tools, mallets and plungers), electric tools and netherite upgrades are redirected here. Original material quantities and output NBT are retained; crafting-tool catalysts are removed. Vanilla stick ingredients are replaced with `gtceu:treated_wood_rod`. Manual recipes use ULV, electric recipes use their tool tier, at 80% of nominal tier voltage (rounded to integer EU/t) for 100 ticks without overclocking. Diamond harvest level and higher produces two alternatives: 576 mB tin or 288 mB soldering alloy. Every electric tool recipe additionally consumes 288 mB polyethylene. Configured circuits distinguish manual tool shapes with identical remaining materials. Electric assembly transfers the input power unit's capacity and charge; netherite upgrades retain the base tool's NBT. Machine crafting uses `ABC/DED/FGF`: conveyor, robot arm, pump, two emitters, hull, two single cables, and a double steel plate. Components follow the machine tier; the double steel plate is fixed. Recipe-viewer titles are localized and voltage prefixes use GT's tier colors.
 
 - **GTNN Component Assembly Line:** Corrects the component tier lookup after GT's missing-tier fallbacks are expanded, so LV components retain LV recipe voltage and casing requirements instead of being promoted to MAX.
+
+- **Glimmer Soaking Machine (`superflatcore:glimmer_soaking_machine`):** Adds a non-electric 5×6×5 Botania/Glimmer multiblock using `superflatcore:mana_fluid_input_hatch` and 1 Maintenance Hatch, with the standalone 1-item-in / 1-item-out `superflatcore:glimmer_soaking` recipe type (recipes supplied by pack scripts).
+- **Isothermal Precision Extruder (`superflatcore:isothermal_precision_extruder`):** Adds a 15×11×25 `gtceu:extruder` multiblock using Machine Soul Activity (starting at `2.0x` recipe duration / `1.0x` machine speed, ramping up to `4.0x` machine speed / `0.5x` duration at `120.0`, and maintaining at least `2.0x` machine speed when continuously supplied with steam via a single fluid input hatch).
+- **GCYM Large Extruder, AE2 Tiny TNT & Wireless Hatch Recipes:** Fixes `GCYMMachines.LARGE_EXTRUDER` pattern axis order so the controller faces outward; makes GT lighters/igniters (`LighterBehavior` & `CustomTags.TOOLS_IGNITER`) ignite AE2 Tiny TNT; and restores vanilla GTMThings wireless receiver cover counts (`2×` 1A for 4A cover/hatch, `2×` 4A for 16A hatch, `4×` 4A for 64A hatch).
 
 ### Machines and parts
 

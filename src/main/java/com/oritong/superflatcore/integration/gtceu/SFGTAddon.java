@@ -399,21 +399,21 @@ public class SFGTAddon implements IGTAddon {
         int maxTier = com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? OpV : UV;
         for (int tier : tiersBetween(LV, maxTier)) {
             addWirelessHatchRecipe(provider, tier, energyInput4A, WirelessMachines.WIRELESS_ENERGY_INPUT_HATCH_4A,
-                    1, "wireless_energy_input_hatch", "_4a");
+                    false, 2, "wireless_energy_input_hatch", "_4a");
             addWirelessHatchRecipe(provider, tier, energyOutput4A, WirelessMachines.WIRELESS_ENERGY_OUTPUT_HATCH_4A,
-                    1, "wireless_energy_output_hatch", "_4a");
+                    false, 2, "wireless_energy_output_hatch", "_4a");
             addWirelessHatchRecipe(provider, tier, energyInput16A, WirelessMachines.WIRELESS_ENERGY_INPUT_HATCH_16A,
-                    4, "wireless_energy_input_hatch", "_16a");
+                    true, 2, "wireless_energy_input_hatch", "_16a");
             addWirelessHatchRecipe(provider, tier, energyOutput16A, WirelessMachines.WIRELESS_ENERGY_OUTPUT_HATCH_16A,
-                    4, "wireless_energy_output_hatch", "_16a");
+                    true, 2, "wireless_energy_output_hatch", "_16a");
         }
 
         for (int tier : tiersBetween(HV, maxTier)) {
             addWirelessHatchRecipe(provider, tier, SFMachines.SUBSTATION_ENERGY_INPUT_HATCH,
-                    SFMachines.WIRELESS_ENERGY_INPUT_HATCH_64A, 16,
+                    SFMachines.WIRELESS_ENERGY_INPUT_HATCH_64A, true, 4,
                     "wireless_energy_input_hatch", "_64a", SuperFlatCore.MODID);
             addWirelessHatchRecipe(provider, tier, SFMachines.SUBSTATION_ENERGY_OUTPUT_HATCH,
-                    SFMachines.WIRELESS_ENERGY_OUTPUT_HATCH_64A, 16,
+                    SFMachines.WIRELESS_ENERGY_OUTPUT_HATCH_64A, true, 4,
                     "wireless_energy_output_hatch", "_64a", SuperFlatCore.MODID);
         }
     }
@@ -460,21 +460,23 @@ public class SFGTAddon implements IGTAddon {
     private static void addWirelessHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
                                                 MachineDefinition[] wiredHatches,
                                                 MachineDefinition[] wirelessHatches,
-                                                int receiverCount, String idPrefix, String amperageSuffix) {
-        addWirelessHatchRecipe(provider, tier, wiredHatches, wirelessHatches, receiverCount,
+                                                boolean fourAmpCover, int receiverCount,
+                                                String idPrefix, String amperageSuffix) {
+        addWirelessHatchRecipe(provider, tier, wiredHatches, wirelessHatches, fourAmpCover, receiverCount,
                 idPrefix, amperageSuffix, SuperFlatCore.MODID);
     }
 
     private static void addWirelessHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
                                                 MachineDefinition[] wiredHatches,
                                                 MachineDefinition[] wirelessHatches,
-                                                int receiverCount, String idPrefix, String amperageSuffix,
+                                                boolean fourAmpCover, int receiverCount,
+                                                String idPrefix, String amperageSuffix,
                                                 String namespace) {
         if (tier >= wiredHatches.length || tier >= wirelessHatches.length
                 || wiredHatches[tier] == null || wirelessHatches[tier] == null) {
             return;
         }
-        ItemStack receiver = wirelessReceiveCover4A(tier);
+        ItemStack receiver = fourAmpCover ? wirelessReceiveCover4A(tier) : wirelessReceiveCover(tier);
         if (receiver.isEmpty()) {
             return;
         }
@@ -502,7 +504,7 @@ public class SFGTAddon implements IGTAddon {
             }
             GTRecipeBuilder builder = ASSEMBLER_RECIPES.recipeBuilder(new ResourceLocation(SuperFlatCore.MODID,
                     "wireless_energy_receive_cover_" + VN[tier].toLowerCase(Locale.ROOT) + "_4a"));
-            builder.inputItems(oneAmp.copyWithCount(4));
+            builder.inputItems(oneAmp.copyWithCount(2));
             switch (tier) {
                 case LV -> builder.inputItems(INDUCTOR, 4)
                         .inputItems(cableGtQuadruple, Tin, 4)

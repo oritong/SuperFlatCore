@@ -427,5 +427,13 @@
   "gui.superflatcore.smart_blocking": "Smart Blocking",
   "gui.superflatcore.smart_blocking.enabled": "Enabled; requires Blocking Mode. Allows dispatch when every pattern input kind is present in the target.",
   "gui.superflatcore.smart_blocking.disabled": "Disabled",
-  "superflatcore.multiblock.chemical_plant.voltage_tier": "Chemical plant machine casing tier too low: current %s, recipe requires %s. Upgrade the internal machine casings; an energy hatch upgrade alone is insufficient."
+  "superflatcore.multiblock.chemical_plant.voltage_tier": "Chemical plant machine casing tier too low: current %s, recipe requires %s. Upgrade the internal machine casings; an energy hatch upgrade alone is insufficient.",
+  "block.superflatcore.isothermal_precision_extruder": "Isothermal Precision Extruder",
+  "superflatcore.multiblock.isothermal_precision_extruder.speed_multiplier": "Current Speed Multiplier: %s (Duration %s)",
+  "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_active": "Steam Isothermal Hold (min 2.00x): Active (%s mB/t)",
+  "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_unlocked": "Steam Isothermal Hold (min 2.00x): Unlocked (consumes steam when idle)",
+  "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_locked": "Steam Isothermal Hold (min 2.00x): Locked (requires %s activity)",
+  "block.superflatcore.glimmer_soaking_machine": "Glimmer Soaking Machine",
+  "superflatcore.glimmer_soaking": "Glimmer Soaking",
+  "gtceu.glimmer_soaking": "Glimmer Soaking"
 }

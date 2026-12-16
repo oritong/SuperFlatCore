@@ -13,10 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.BACK;
-import static com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.LEFT;
-import static com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.UP;
-
 @Pseudo
 @Mixin(value = GCYMMachines.class, remap = false)
 public abstract class GCYMMachinesMixin {
@@ -53,12 +49,12 @@ public abstract class GCYMMachinesMixin {
                         .or(Predicates.blocks(SFMachines.RADIOACTIVE_FLUID_OUTPUT_HATCH.get())))
                 .build());
 
-        GCYMMachines.LARGE_EXTRUDER.setPatternFactory(() -> FactoryBlockPattern.start(BACK, UP, LEFT)
-                .aisle("XXXXX", "XSXXX", "XXXXX")
-                .aisle("XXXXX", "XAXPX", "XXXGX")
-                .aisle("XXXXX", "XXXPX", "XXXGX")
-                .aisle("##XXX", "##XPX", "##XGX").setRepeatable(2)
+        GCYMMachines.LARGE_EXTRUDER.setPatternFactory(() -> FactoryBlockPattern.start()
                 .aisle("##XXX", "##XXX", "##XXX")
+                .aisle("##XXX", "##XPX", "##XGX").setRepeatable(2)
+                .aisle("XXXXX", "XXXPX", "XXXGX")
+                .aisle("XXXXX", "XAXPX", "XXXGX")
+                .aisle("XXXXX", "XSXXX", "XXXXX")
                 .where('S', Predicates.controller(Predicates.blocks(GCYMMachines.LARGE_EXTRUDER.getBlock())))
                 .where('X', Predicates.blocks(GCYMBlocks.CASING_STRESS_PROOF.get()).setMinGlobalLimited(40)
                         .or(Predicates.autoAbilities(GCYMMachines.LARGE_EXTRUDER.getRecipeTypes()))

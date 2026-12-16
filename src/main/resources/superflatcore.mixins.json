@@ -156,7 +156,8 @@
     "eaep.advancedae.smartblocking.SmartBlockingMenuMixin",
     "GTNNChemicalPlantStructureMixin",
     "ExtendedAEPreciseExportBusMixin",
-    "GTNNChemicalPlantRecipeMixin"
+    "GTNNChemicalPlantRecipeMixin",
+    "TinyTNTBlockMixin"
   ],
   "client": [
     "client.MinecraftPendingServerMixin",
