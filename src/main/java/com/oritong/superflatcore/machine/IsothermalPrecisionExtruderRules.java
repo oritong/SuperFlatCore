@@ -24,8 +24,8 @@ public final class IsothermalPrecisionExtruderRules {
     public static final double MAX_SPEED_MULTIPLIER = 4.0D;
     public static final double BASE_DURATION_MULTIPLIER = 2.0D;
 
-    /** Steam (mB/t) consumed while non-working to hold Machine Soul Activity at the 2.0x speed floor. */
-    public static final int STEAM_CONSUMPTION_PER_TICK = 10;
+    /** Steam (mB/t) consumed while non-working to hold Machine Soul Activity at the 2.0x speed floor (2 B/s = 100 mB/t). */
+    public static final int STEAM_CONSUMPTION_PER_TICK = 100;
 
     public static final String SPEED_DISPLAY_KEY =
             "superflatcore.multiblock.isothermal_precision_extruder.speed_multiplier";
