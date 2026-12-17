@@ -438,12 +438,12 @@ public class MultipleRecipesLogic extends RecipeLogic {
         }
 
         private boolean canAcceptMana(Selection selection) {
-            if (!(machine instanceof ManaOppressorMachine manaMachine)) {
+            if (!(machine instanceof IManaConsumerMachine manaMachine)) {
                 return true;
             }
             long storedMana = manaMachine.getStoredMana();
             long requiredMana = Math.max(0L,
-                    selection.modified().data.getLong(ManaOppressorMachine.MANA_DATA_KEY));
+                    selection.modified().data.getLong(IManaConsumerMachine.MANA_DATA_KEY));
             return mana <= storedMana && requiredMana <= storedMana - mana;
         }
 
@@ -455,9 +455,9 @@ public class MultipleRecipesLogic extends RecipeLogic {
             selectedRecipes++;
             totalRuns = saturatedAddInt(totalRuns, selection.totalRuns());
             maxDuration = Math.max(maxDuration, selection.modified().duration);
-            if (machine instanceof ManaOppressorMachine) {
+            if (machine instanceof IManaConsumerMachine) {
                 mana = saturatedAdd(mana,
-                        selection.modified().data.getLong(ManaOppressorMachine.MANA_DATA_KEY));
+                        selection.modified().data.getLong(IManaConsumerMachine.MANA_DATA_KEY));
             }
             if (displayRecipe == null) {
                 displayRecipe = selection.modified();
@@ -498,8 +498,8 @@ public class MultipleRecipesLogic extends RecipeLogic {
             recipe.parallels = Math.max(1, totalRuns);
             recipe.subtickParallels = 1;
             recipe.batchParallels = 1;
-            if (machine instanceof ManaOppressorMachine) {
-                recipe.data.putLong(ManaOppressorMachine.MANA_DATA_KEY, mana);
+            if (machine instanceof IManaConsumerMachine) {
+                recipe.data.putLong(IManaConsumerMachine.MANA_DATA_KEY, mana);
             }
             return recipe;
         }
@@ -543,8 +543,8 @@ public class MultipleRecipesLogic extends RecipeLogic {
             recipe.parallels = Math.max(1, totalRuns);
             recipe.subtickParallels = 1;
             recipe.batchParallels = 1;
-            if (machine instanceof ManaOppressorMachine) {
-                recipe.data.putLong(ManaOppressorMachine.MANA_DATA_KEY, mana);
+            if (machine instanceof IManaConsumerMachine) {
+                recipe.data.putLong(IManaConsumerMachine.MANA_DATA_KEY, mana);
             }
             return recipe;
         }

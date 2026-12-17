@@ -55,8 +55,8 @@ import java.util.Locale;
 import java.util.Map;
 
 public class ManaOppressorMachine extends WorkableMultiblockMachine
-        implements IFancyUIMachine, IDisplayUIMachine {
-    public static final String MANA_DATA_KEY = "superflatcore:mana";
+        implements IFancyUIMachine, IDisplayUIMachine, IManaConsumerMachine {
+    public static final String MANA_DATA_KEY = IManaConsumerMachine.MANA_DATA_KEY;
     private static final ResourceTexture MANA_BAR_TEXTURE = new ResourceTexture(
             new ResourceLocation("botania", "textures/gui/mana_hud.png"));
     private static final ResourceTexture MANA_BAR_FRAME = MANA_BAR_TEXTURE.getSubTexture(

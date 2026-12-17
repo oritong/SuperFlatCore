@@ -46,7 +46,7 @@ import java.util.Locale;
  * without EU input or overclocking.
  */
 public class GlimmerSoakingMachine extends WorkableMultiblockMachine
-        implements IFancyUIMachine, IDisplayUIMachine {
+        implements IFancyUIMachine, IDisplayUIMachine, IManaConsumerMachine {
     public static final String MANA_DATA_KEY = GlimmerSoakingRules.MANA_DATA_KEY;
 
     private static final ResourceTexture MANA_BAR_TEXTURE = new ResourceTexture(

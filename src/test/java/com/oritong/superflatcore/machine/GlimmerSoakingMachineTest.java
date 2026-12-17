@@ -183,11 +183,20 @@ public final class GlimmerSoakingMachineTest {
         assertTrue(machineSrc.contains("ParallelLogic.getParallelAmountWithoutEU")
                         && machineSrc.contains("GlimmerSoakingRules.MAX_PARALLEL"),
                 "GlimmerSoakingMachine must apply int max parallel without EU");
+        assertTrue(machineSrc.contains("IManaConsumerMachine"),
+                "GlimmerSoakingMachine must implement IManaConsumerMachine for MultipleRecipesLogic");
+
+        String multipleLogicSrc = Files.readString(
+                javaRoot.resolve("machine/MultipleRecipesLogic.java"), StandardCharsets.UTF_8);
+        assertTrue(multipleLogicSrc.contains("IManaConsumerMachine"),
+                "MultipleRecipesLogic must accumulate and validate mana for IManaConsumerMachine");
 
         String registrySrc = Files.readString(
                 javaRoot.resolve("registry/SFGlimmerMachines.java"), StandardCharsets.UTF_8);
         assertTrue(registrySrc.contains(".multiblock(\"glimmer_soaking_machine\", GlimmerSoakingMachine::new)"),
                 "SFGlimmerMachines must register glimmer_soaking_machine");
+        assertTrue(registrySrc.contains("SFRecipeModifiers.MULTIPLERECIPE"),
+                "SFGlimmerMachines must enable cross-recipe parallel (MULTIPLERECIPE)");
         assertTrue(registrySrc.contains(".langValue(\"Glimmer Soaking Machine\")"),
                 "SFGlimmerMachines must set English langValue");
         assertTrue(registrySrc.contains("SFMachines.MANA_FLUID_INPUT_HATCH"),
