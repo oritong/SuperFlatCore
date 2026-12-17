@@ -37,11 +37,13 @@ public final class SFIsothermalExtruderMachines {
         }
         ISOTHERMAL_PRECISION_EXTRUDER = SFRegistrate.REGISTRATE
                 .multiblock("isothermal_precision_extruder", IsothermalPrecisionExtruderMachine::new)
-                .langValue("Isothermal Precision Extruder")
+                .langValue("Warp Multiphase Extrusion Factory")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .recipeType(GTRecipeTypes.EXTRUDER_RECIPES)
                 .recipeModifiers(
                         SFRecipeModifiers.MULTIPLERECIPE,
+                        IsothermalPrecisionExtruderMachine::glassInputModifier,
+                        IsothermalPrecisionExtruderMachine::energyModifier,
                         GTRecipeModifiers.PARALLEL_HATCH,
                         IsothermalPrecisionExtruderMachine::durationModifier,
                         GTRecipeModifiers.OC_NON_PERFECT_SUBTICK,
@@ -78,7 +80,7 @@ public final class SFIsothermalExtruderMachines {
                 .where('D', Predicates.blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
                 .where('E', Predicates.frames(GTMaterials.Steel))
                 .where('F', Predicates.blocks(teleporterFrame))
-                .where('G', Predicates.blocks(GCYMBlocks.MOLYBDENUM_DISILICIDE_COIL_BLOCK.get()))
+                .where('G', Predicates.heatingCoils())
                 .where('H', Predicates.blocks(GCYMBlocks.CASING_SHOCK_PROOF.get()))
                 .where('I', Predicates.blocks(GCYMBlocks.CASING_REACTION_SAFE.get())
                         .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))

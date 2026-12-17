@@ -3,38 +3,34 @@ package com.oritong.superflatcore.machine;
 import java.util.Locale;
 
 /**
- * Pure math, speed/duration scaling, steam-floor maintenance, and multiblock pattern rules for
- * {@link IsothermalPrecisionExtruderMachine}.
+ * Pure math, speed/duration/energy scaling, coil-tier Chaos Value gain, extra glass fluid
+ * selection, and multiblock pattern rules for {@link IsothermalPrecisionExtruderMachine}.
  */
 public final class IsothermalPrecisionExtruderRules {
-    public static final double STEAM_FLOOR_ACTIVITY_VALUE = 40.0D;
-    public static final long STEAM_FLOOR_TICKS =
-            MachineSoulActivityRules.activityToTicks(STEAM_FLOOR_ACTIVITY_VALUE);
     public static final double MAX_ACTIVITY_VALUE = 120.0D;
     public static final long MAX_ACTIVITY_TICKS =
             MachineSoulActivityRules.activityToTicks(MAX_ACTIVITY_VALUE);
 
     /**
-     * Machine speed starts at 1.0x (0.5x original extruder speed, i.e. 2.0x recipe duration),
-     * reaches 2.0x (1.0x original extruder speed) at 40.0 activity (800 ticks),
-     * and caps at 4.0x (2.0x original extruder speed, i.e. 0.5x recipe duration) at 120.0 (2400 ticks).
+     * Machine speed starts at 1.0x (1.35x base extruder recipe duration) and caps at 4.0x
+     * (0.3375x recipe duration) at 120.0 Chaos Value (2400 ticks).
      */
     public static final double MIN_SPEED_MULTIPLIER = 1.0D;
-    public static final double STEAM_FLOOR_SPEED_MULTIPLIER = 2.0D;
     public static final double MAX_SPEED_MULTIPLIER = 4.0D;
-    public static final double BASE_DURATION_MULTIPLIER = 2.0D;
+    public static final double BASE_DURATION_MULTIPLIER = 1.35D;
 
-    /** Steam (mB/t) consumed while non-working to hold Machine Soul Activity at the 2.0x speed floor (2 B/s = 100 mB/t). */
-    public static final int STEAM_CONSUMPTION_PER_TICK = 100;
+    /** Base EU/t multiplier: 0.8x (4/5), applied before parallel and overclocking. */
+    public static final long VOLTAGE_NUMERATOR = 8L;
+    public static final long VOLTAGE_DENOMINATOR = 10L;
+
+    /** Extra fluid consumed per single recipe run (6 mB Liquid Glass or 2 mB Liquid Borosilicate Glass). */
+    public static final int LIQUID_GLASS_MB_PER_RECIPE = 6;
+    public static final int BOROSILICATE_GLASS_MB_PER_RECIPE = 2;
 
     public static final String SPEED_DISPLAY_KEY =
             "superflatcore.multiblock.isothermal_precision_extruder.speed_multiplier";
-    public static final String STEAM_HOLD_ACTIVE_KEY =
-            "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_active";
-    public static final String STEAM_HOLD_UNLOCKED_KEY =
-            "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_unlocked";
-    public static final String STEAM_HOLD_LOCKED_KEY =
-            "superflatcore.multiblock.isothermal_precision_extruder.steam_hold_locked";
+    public static final String COIL_CHAOS_GAIN_KEY =
+            "superflatcore.multiblock.isothermal_precision_extruder.coil_chaos_gain";
 
     public static final String[][] PATTERN_AISLES = {
             {"AAAAAAAAAAAAAAA", "               ", "               ", " B   B    DDD  ", "          DDD  ", "          DDD  ", "               ", " B   B         ", "               ", "               ", "               "},
@@ -67,8 +63,25 @@ public final class IsothermalPrecisionExtruderRules {
     private IsothermalPrecisionExtruderRules() {}
 
     /**
-     * Computes machine speed multiplier in {@code [1.0, 4.0]} from Machine Soul Activity ticks.
-     * Linearly ramps from 1.0x at 0.0 to 2.0x at 40.0 (800 ticks) and 4.0x at 120.0 (2400 ticks).
+     * Computes Chaos Value gain in ticks per working server tick:
+     * {@code 1 + max(0, coilTier)} (positively correlated with heating coil tier).
+     */
+    public static long calculateActivityGainPerTick(int coilTier) {
+        return MachineSoulActivityRules.DEFAULT_GAIN_PER_TICK + Math.max(0, coilTier);
+    }
+
+    /** Applies the machine's 0.8x EU/t discount with half-up rounding, keeping positive voltage >= 1. */
+    public static long scaleBaseVoltage(long voltage) {
+        if (voltage <= 0L) {
+            return voltage;
+        }
+        return Math.max(1L, (voltage / VOLTAGE_DENOMINATOR) * VOLTAGE_NUMERATOR
+                + ((voltage % VOLTAGE_DENOMINATOR) * VOLTAGE_NUMERATOR + 5L) / VOLTAGE_DENOMINATOR);
+    }
+
+    /**
+     * Computes machine speed multiplier in {@code [1.0, 4.0]} from Chaos Value ticks.
+     * Linearly ramps from 1.0x at 0.0 to 4.0x at 120.0 (2400 ticks).
      */
     public static double calculateSpeedMultiplier(long activityTicks) {
         double progress = MachineSoulActivityRules.progressRatio(activityTicks, MAX_ACTIVITY_TICKS);
@@ -77,13 +90,13 @@ public final class IsothermalPrecisionExtruderRules {
 
     /**
      * Computes recipe duration multiplier relative to the base extruder recipe duration:
-     * 2.0x at 0.0 activity, 1.0x at 40.0 (800 ticks), and 0.5x at 120.0 (2400 ticks).
+     * 1.35x at 0.0 Chaos Value down to 0.3375x (1.35 / 4.0) at 120.0 (2400 ticks).
      */
     public static double calculateDurationMultiplier(long activityTicks) {
         return BASE_DURATION_MULTIPLIER / calculateSpeedMultiplier(activityTicks);
     }
 
-    /** Scales base recipe duration by the current activity duration multiplier, clamped to >= 1 tick. */
+    /** Scales base recipe duration by the current Chaos Value duration multiplier, clamped to >= 1 tick. */
     public static int scaleDuration(int durationTicks, long activityTicks) {
         if (durationTicks <= 0) {
             return 1;
@@ -92,32 +105,20 @@ public final class IsothermalPrecisionExtruderRules {
         return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, scaled));
     }
 
-    public static boolean hasReachedSteamFloor(long activityTicks) {
-        return activityTicks >= STEAM_FLOOR_TICKS;
-    }
-
     /**
-     * Returns {@code true} only when activity is at or above the 2.0x threshold and one normal decay
-     * step would drop it below that floor (so steam is neither checked nor consumed while cooling
-     * down well above the floor or below the threshold).
+     * Chooses between Liquid Borosilicate Glass (2 mB/run) and Liquid Glass (6 mB/run):
+     * prefers Borosilicate Glass whenever available unless it would throttle parallels while
+     * Liquid Glass has more available runs.
      */
-    public static boolean needsSteamToMaintainFloor(long activityTicks, long normalDecayPerTick) {
-        long clamped = Math.max(0L, activityTicks);
-        long safeDecay = Math.max(0L, normalDecayPerTick);
-        return clamped >= STEAM_FLOOR_TICKS && clamped - safeDecay < STEAM_FLOOR_TICKS;
-    }
-
-    /**
-     * Computes the effective per-tick decay rate, clamping at {@link #STEAM_FLOOR_TICKS} when
-     * {@code steamAvailable} is true and the floor has been reached.
-     */
-    public static long calculateDecayPerTick(long activityTicks, long normalDecayPerTick, boolean steamAvailable) {
-        long clamped = Math.max(0L, activityTicks);
-        long safeDecay = Math.max(0L, normalDecayPerTick);
-        if (!needsSteamToMaintainFloor(clamped, safeDecay) || !steamAvailable) {
-            return safeDecay;
+    public static boolean shouldPreferBorosilicateGlass(int boroRuns, int glassRuns, int maxParallel) {
+        if (boroRuns <= 0) {
+            return false;
         }
-        return clamped - STEAM_FLOOR_TICKS;
+        if (glassRuns <= 0) {
+            return true;
+        }
+        int targetRuns = Math.max(1, maxParallel);
+        return boroRuns >= targetRuns || boroRuns >= glassRuns;
     }
 
     public static String formatSpeedMultiplier(long activityTicks) {
