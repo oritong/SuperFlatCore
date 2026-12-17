@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.oritong.superflatcore.machine.GlimmerSoakingMachine;
 import com.oritong.superflatcore.machine.GlimmerSoakingRules;
 import com.oritong.superflatcore.recipe.SFGlimmerRecipeTypes;
+import com.oritong.superflatcore.recipe.SFRecipeModifiers;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -41,8 +42,7 @@ public final class SFGlimmerMachines {
                 .langValue("Glimmer Soaking Machine")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .recipeType(SFGlimmerRecipeTypes.GLIMMER_SOAKING_RECIPES)
-                .recipeModifier(GlimmerSoakingMachine::recipeModifier)
-                .alwaysTryModifyRecipe(true)
+                .recipeModifiers(true, SFRecipeModifiers.MULTIPLERECIPE, GlimmerSoakingMachine::recipeModifier)
                 .appearanceBlock(() -> BotaniaBlocks.livingrockBrick)
                 .pattern(SFGlimmerMachines::buildPattern)
                 .workableCasingModel(
