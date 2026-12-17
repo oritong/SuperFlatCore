@@ -135,6 +135,27 @@ public final class GlimmerSoakingMachineTest {
         longMana.putLong(GlimmerSoakingRules.MANA_DATA_KEY, 500_000L);
         assertEquals(500_000L, GlimmerSoakingRules.resolveRequiredMana(longMana),
                 "long mana data resolves cleanly");
+
+        assertEquals(Integer.MAX_VALUE, GlimmerSoakingRules.MAX_PARALLEL,
+                "max parallel should be Integer.MAX_VALUE");
+        assertEquals(Integer.MAX_VALUE,
+                GlimmerSoakingRules.calculateMaxParallel(Integer.MAX_VALUE, 0L, 0L),
+                "zero-mana recipes scale up to full int parallel");
+        assertEquals(64,
+                GlimmerSoakingRules.calculateMaxParallel(64, 100_000L, 1000L),
+                "sufficient mana preserves full item parallel");
+        assertEquals(5,
+                GlimmerSoakingRules.calculateMaxParallel(64, 5500L, 1000L),
+                "partial mana clamps parallel to affordable runs");
+        assertEquals(0,
+                GlimmerSoakingRules.calculateMaxParallel(64, 999L, 1000L),
+                "insufficient mana for 1 run returns 0");
+        assertEquals(0,
+                GlimmerSoakingRules.calculateMaxParallel(0, 100_000L, 1000L),
+                "zero item parallel returns 0");
+        assertEquals(Long.MAX_VALUE,
+                GlimmerSoakingRules.saturatedMultiply(Long.MAX_VALUE / 2 + 10, 4L),
+                "mana scaling saturates at Long.MAX_VALUE");
     }
 
     private static void testSourceGuards(Path projectDir) throws IOException {
@@ -159,6 +180,9 @@ public final class GlimmerSoakingMachineTest {
                 "GlimmerSoakingMachine must consume mana from ManaFluidHatchPartMachine");
         assertTrue(machineSrc.contains("ManaFluidPolicy"),
                 "GlimmerSoakingMachine must check ManaFluidPolicy for mana fluid");
+        assertTrue(machineSrc.contains("ParallelLogic.getParallelAmountWithoutEU")
+                        && machineSrc.contains("GlimmerSoakingRules.MAX_PARALLEL"),
+                "GlimmerSoakingMachine must apply int max parallel without EU");
 
         String registrySrc = Files.readString(
                 javaRoot.resolve("registry/SFGlimmerMachines.java"), StandardCharsets.UTF_8);

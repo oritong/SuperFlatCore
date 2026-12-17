@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class GlimmerSoakingRules {
     public static final String MANA_DATA_KEY = "superflatcore:mana";
+    public static final int MAX_PARALLEL = Integer.MAX_VALUE;
 
     public static final String[][] PATTERN_AISLES = {
             { "HDDDH", "GAAAG", "CBBBC", "CBBBC", "GAAAG", "CC CC" },
@@ -25,5 +26,25 @@ public final class GlimmerSoakingRules {
             return 0L;
         }
         return Math.max(0L, data.getLong(MANA_DATA_KEY));
+    }
+
+    public static int calculateMaxParallel(int itemParallel, long storedMana, long requiredManaPerRun) {
+        if (itemParallel <= 0) {
+            return 0;
+        }
+        if (requiredManaPerRun <= 0L) {
+            return itemParallel;
+        }
+        if (storedMana < requiredManaPerRun) {
+            return 0;
+        }
+        return (int) Math.min(itemParallel, storedMana / requiredManaPerRun);
+    }
+
+    public static long saturatedMultiply(long left, long right) {
+        if (left <= 0L || right <= 0L) {
+            return 0L;
+        }
+        return left > Long.MAX_VALUE / right ? Long.MAX_VALUE : left * right;
     }
 }
