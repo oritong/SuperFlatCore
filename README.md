@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.35`
+Current version: `1.5.35-hotfix1`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -22,7 +22,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 - **GTNN Component Assembly Line:** Corrects the component tier lookup after GT's missing-tier fallbacks are expanded, so LV components retain LV recipe voltage and casing requirements instead of being promoted to MAX.
 
-- **Glimmer Soaking Machine (`superflatcore:glimmer_soaking_machine`):** Adds a non-electric 5×6×5 Botania/Glimmer multiblock using `superflatcore:mana_fluid_input_hatch` and 1 Maintenance Hatch, with the standalone 1-item-in / 1-item-out `superflatcore:glimmer_soaking` recipe type (recipes supplied by pack scripts).
+- **Glimmer Soaking Machine (`superflatcore:glimmer_soaking_machine`):** Adds a non-electric 5×6×5 Botania/Glimmer multiblock with `Integer.MAX_VALUE` (`int`) parallel processing using `superflatcore:mana_fluid_input_hatch` and 1 Maintenance Hatch, with the standalone 1-item-in / 1-item-out `superflatcore:glimmer_soaking` recipe type (recipes supplied by pack scripts).
 - **Warp Multiphase Extrusion Factory (`superflatcore:isothermal_precision_extruder`):** Adds a 15×11×25 `gtceu:extruder` multiblock using tiered heating coils (`Predicates.heatingCoils()`), supporting cross-recipe parallel processing (`MULTIPLERECIPE`), parallel hatches, subtick non-perfect overclocking, batch mode (`BATCH_MODE`), a `0.8x` EU/t multiplier, Chaos Value speed scaling (starting at `1.35x` recipe duration / `1.0x` machine speed, ramping up to `4.0x` machine speed / `0.3375x` duration at `120.0`, with gain rate scaling as `1 + coilTier` ticks/tick), and an extra input of `6 mB` Liquid Glass or `2 mB` Liquid Borosilicate Glass per recipe run.
 - **GCYM Large Extruder, AE2 Tiny TNT & Wireless Hatch Recipes:** Fixes `GCYMMachines.LARGE_EXTRUDER` pattern axis order so the controller faces outward; makes GT lighters/igniters (`LighterBehavior` & `CustomTags.TOOLS_IGNITER`) ignite AE2 Tiny TNT; and restores vanilla GTMThings wireless receiver cover counts (`2×` 1A for 4A cover/hatch, `2×` 4A for 16A hatch, `4×` 4A for 64A hatch).
 

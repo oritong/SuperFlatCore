@@ -11,7 +11,9 @@ import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
+import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
@@ -75,13 +77,38 @@ public class GlimmerSoakingMachine extends WorkableMultiblockMachine
         if (!(machine instanceof GlimmerSoakingMachine soakingMachine)) {
             return ModifierFunction.NULL;
         }
-        long requiredMana = resolveRequiredMana(recipe);
-        if (requiredMana > 0L && soakingMachine.getStoredMana() < requiredMana) {
+        long requiredManaPerRun = resolveRequiredMana(recipe);
+        long storedMana = soakingMachine.getStoredMana();
+        if (requiredManaPerRun > 0L && storedMana < requiredManaPerRun) {
             RecipeLogic.putFailureReason(soakingMachine, recipe,
-                    Component.translatable("recipe.superflatcore.mana_required", requiredMana));
+                    Component.translatable("recipe.superflatcore.mana_required", requiredManaPerRun));
             return ModifierFunction.NULL;
         }
-        return ModifierFunction.IDENTITY;
+        int itemParallel = ParallelLogic.getParallelAmountWithoutEU(
+                machine, recipe, GlimmerSoakingRules.MAX_PARALLEL);
+        int parallel = GlimmerSoakingRules.calculateMaxParallel(
+                itemParallel, storedMana, requiredManaPerRun);
+        if (parallel <= 0) {
+            return ModifierFunction.NULL;
+        }
+        ModifierFunction parallelModifier = parallel == 1
+                ? ModifierFunction.IDENTITY
+                : ModifierFunction.builder()
+                        .modifyAllContents(ContentModifier.multiplier(parallel))
+                        .parallels(parallel)
+                        .build();
+        return modified -> {
+            GTRecipe result = parallelModifier.apply(modified);
+            if (result == null) {
+                return null;
+            }
+            if (requiredManaPerRun > 0L) {
+                long runs = Math.max(1, result.getTotalRuns());
+                result.data.putLong(MANA_DATA_KEY,
+                        GlimmerSoakingRules.saturatedMultiply(requiredManaPerRun, runs));
+            }
+            return result;
+        };
     }
 
     @Override
@@ -127,6 +154,13 @@ public class GlimmerSoakingMachine extends WorkableMultiblockMachine
     @Override
     public void addDisplayText(List<Component> textList) {
         IDisplayUIMachine.super.addDisplayText(textList);
+        if (isFormed() && getRecipeLogic().isActive()) {
+            GTRecipe active = getRecipeLogic().getLastRecipe();
+            if (active != null && active.parallels > 1) {
+                textList.add(Component.translatable("gtceu.multiblock.parallel", active.parallels)
+                        .withStyle(ChatFormatting.DARK_PURPLE));
+            }
+        }
         textList.add(Component.literal(getManaMeterText()));
         textList.add(getProgressText());
         getDefinition().getAdditionalDisplay().accept(this, textList);
