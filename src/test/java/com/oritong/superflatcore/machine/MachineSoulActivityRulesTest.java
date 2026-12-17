@@ -158,8 +158,8 @@ public final class MachineSoulActivityRulesTest {
         JsonObject zh = JsonParser.parseString(
                 Files.readString(res.resolve("assets/superflatcore/lang/zh_cn.json"), StandardCharsets.UTF_8))
                 .getAsJsonObject();
-        assertEquals("机魂活跃度：%s", zh.get(MachineSoulActivityAccess.DISPLAY_KEY).getAsString(), "zh activity label");
-        assertEquals("机魂活跃度：%s / %s",
+        assertEquals("混沌值：%s", zh.get(MachineSoulActivityAccess.DISPLAY_KEY).getAsString(), "zh activity label");
+        assertEquals("混沌值：%s / %s",
                 zh.get(MachineSoulActivityAccess.DISPLAY_CAPPED_KEY).getAsString(), "zh capped activity label");
         assertTrue(!zh.get(MachineSoulActivityAccess.DISPLAY_KEY).getAsString().contains("秒"),
                 "zh activity label must not show seconds unit");

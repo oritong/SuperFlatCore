@@ -1,49 +1,42 @@
 package com.oritong.superflatcore.machine;
 
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
-import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Isothermal Precision Extruder multiblock.
+ * Warp Multiphase Extrusion Factory multiblock (registry id {@code superflatcore:isothermal_precision_extruder}).
  *
- * <p>Starts at 1.0x machine speed (2.0x extruder recipe duration), ramps smoothly via Machine Soul
- * Activity up to 4.0x machine speed (0.5x recipe duration) at 120.0 (2400 ticks), and preserves at
- * least 2.0x machine speed (40.0 / 800 ticks) while supplied with {@link GTMaterials#Steam}.</p>
+ * <p>Applies a 0.8x base EU/t multiplier, starts at 1.0x machine speed (1.35x recipe duration),
+ * ramps smoothly via Chaos Value up to 4.0x machine speed (0.3375x recipe duration) at 120.0
+ * (2400 ticks) with gain rate scaling positively with heating coil tier, and requires either
+ * 6 mB Liquid Glass or 2 mB Liquid Borosilicate Glass per recipe run.</p>
  */
-public class IsothermalPrecisionExtruderMachine extends WorkableElectricMultiblockMachine
+public class IsothermalPrecisionExtruderMachine extends CoilWorkableElectricMultiblockMachine
         implements IMachineSoulActivityMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
             IsothermalPrecisionExtruderMachine.class,
-            WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
+            CoilWorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
 
-    @Persisted
-    @DescSynced
-    private boolean steamFloorActive;
-
-    private transient boolean structureCapabilitiesReady;
-
-    public IsothermalPrecisionExtruderMachine(IMachineBlockEntity holder, Object... args) {
-        super(holder, args);
+    public IsothermalPrecisionExtruderMachine(IMachineBlockEntity holder) {
+        super(holder);
     }
 
     @Override
@@ -57,56 +50,66 @@ public class IsothermalPrecisionExtruderMachine extends WorkableElectricMultiblo
     }
 
     @Override
-    public void onStructureFormed() {
-        super.onStructureFormed();
-        this.structureCapabilitiesReady = true;
+    public long getMachineSoulActivityGainPerTick() {
+        return IsothermalPrecisionExtruderRules.calculateActivityGainPerTick(getCoilTier());
     }
 
-    @Override
-    public void onStructureInvalid() {
-        super.onStructureInvalid();
-        this.structureCapabilitiesReady = false;
-        setSteamFloorActive(false);
-    }
-
-    @Override
-    public void onPartUnload() {
-        super.onPartUnload();
-        this.structureCapabilitiesReady = false;
-    }
-
-    @Override
-    public void notifyStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
-        if (newStatus == RecipeLogic.Status.WORKING && !isRemote()) {
-            setSteamFloorActive(false);
+    public static ModifierFunction glassInputModifier(MetaMachine machine, GTRecipe recipe) {
+        if (!(machine instanceof IsothermalPrecisionExtruderMachine extruder)) {
+            return ModifierFunction.NULL;
         }
-        super.notifyStatusChanged(oldStatus, newStatus);
-    }
-
-    @Override
-    public long getMachineSoulActivityDecayPerTick() {
-        long normalDecay = MachineSoulActivityRules.DEFAULT_DECAY_PER_TICK;
-        if (isRemote() || !isFormed() || getRecipeLogic().isWorking()) {
-            if (!isRemote()) {
-                setSteamFloorActive(false);
+        FluidIngredient borosilicate = createBorosilicateGlassIngredient();
+        FluidIngredient glass = createLiquidGlassIngredient();
+        int maxHatchParallel = extruder.getParallelHatch()
+                .map(hatch -> Math.max(1, hatch.getCurrentParallel()))
+                .orElse(1);
+        int boroRuns = borosilicate.isEmpty() ? 0 : probeMaxFluidRuns(extruder, recipe, borosilicate);
+        int glassRuns = glass.isEmpty() ? 0 : probeMaxFluidRuns(extruder, recipe, glass);
+        FluidIngredient chosen = IsothermalPrecisionExtruderRules.shouldPreferBorosilicateGlass(
+                boroRuns, glassRuns, maxHatchParallel)
+                ? borosilicate
+                : (!glass.isEmpty() ? glass : borosilicate);
+        if (chosen.isEmpty()) {
+            return ModifierFunction.IDENTITY;
+        }
+        return original -> {
+            GTRecipe adjusted = original.copy();
+            List<Content> existing = adjusted.inputs.get(FluidRecipeCapability.CAP);
+            List<Content> updated = existing == null
+                    ? new ArrayList<>(1)
+                    : new ArrayList<>(existing.size() + 1);
+            if (existing != null) {
+                updated.addAll(existing);
             }
-            return normalDecay;
+            updated.add(new Content(
+                    chosen.copy(),
+                    ChanceLogic.getMaxChancedValue(),
+                    ChanceLogic.getMaxChancedValue(),
+                    0));
+            adjusted.inputs.put(FluidRecipeCapability.CAP, updated);
+            return adjusted;
+        };
+    }
+
+    public static ModifierFunction energyModifier(MetaMachine machine, GTRecipe recipe) {
+        if (!(machine instanceof IsothermalPrecisionExtruderMachine)) {
+            return ModifierFunction.NULL;
         }
-        long currentTicks = MachineSoulActivityAccess.getActivityTicks(this);
-        if (!IsothermalPrecisionExtruderRules.needsSteamToMaintainFloor(currentTicks, normalDecay)) {
-            if (!IsothermalPrecisionExtruderRules.hasReachedSteamFloor(currentTicks)) {
-                setSteamFloorActive(false);
+        return original -> {
+            GTRecipe adjusted = original.copy();
+            var energyInputs = adjusted.tickInputs.get(EURecipeCapability.CAP);
+            if (energyInputs != null) {
+                var scaled = new ArrayList<Content>(energyInputs.size());
+                for (Content input : energyInputs) {
+                    var energy = EURecipeCapability.CAP.of(input.content);
+                    scaled.add(new Content(energy.withVoltage(
+                            IsothermalPrecisionExtruderRules.scaleBaseVoltage(energy.voltage())),
+                            input.chance, input.maxChance, input.tierChanceBoost));
+                }
+                adjusted.tickInputs.put(EURecipeCapability.CAP, scaled);
             }
-            return normalDecay;
-        }
-        if (!structureCapabilitiesReady) {
-            // Preserve an active steam floor across the brief async formation window on chunk load.
-            return IsothermalPrecisionExtruderRules.calculateDecayPerTick(
-                    currentTicks, normalDecay, steamFloorActive);
-        }
-        boolean steamDrained = consumeMaintenanceSteam(IsothermalPrecisionExtruderRules.STEAM_CONSUMPTION_PER_TICK);
-        setSteamFloorActive(steamDrained);
-        return IsothermalPrecisionExtruderRules.calculateDecayPerTick(currentTicks, normalDecay, steamDrained);
+            return adjusted;
+        };
     }
 
     public static ModifierFunction durationModifier(MetaMachine machine, GTRecipe recipe) {
@@ -135,124 +138,56 @@ public class IsothermalPrecisionExtruderMachine extends WorkableElectricMultiblo
                         Component.literal(IsothermalPrecisionExtruderRules.formatDurationMultiplier(activityTicks))
                                 .withStyle(ChatFormatting.YELLOW))
                 .withStyle(ChatFormatting.GRAY));
-        if (steamFloorActive) {
-            textList.add(Component.translatable(
-                            IsothermalPrecisionExtruderRules.STEAM_HOLD_ACTIVE_KEY,
-                            IsothermalPrecisionExtruderRules.STEAM_CONSUMPTION_PER_TICK)
-                    .withStyle(ChatFormatting.AQUA));
-        } else if (IsothermalPrecisionExtruderRules.hasReachedSteamFloor(activityTicks)) {
-            textList.add(Component.translatable(IsothermalPrecisionExtruderRules.STEAM_HOLD_UNLOCKED_KEY)
-                    .withStyle(ChatFormatting.GREEN));
-        } else {
-            textList.add(Component.translatable(
-                            IsothermalPrecisionExtruderRules.STEAM_HOLD_LOCKED_KEY,
-                            MachineSoulActivityRules.formatActivityText(
-                                    IsothermalPrecisionExtruderRules.STEAM_FLOOR_TICKS))
-                    .withStyle(ChatFormatting.GRAY));
-        }
+        long gainTicks = getMachineSoulActivityGainPerTick();
+        textList.add(Component.translatable(
+                        IsothermalPrecisionExtruderRules.COIL_CHAOS_GAIN_KEY,
+                        Component.literal(String.valueOf(getCoilTier())).withStyle(ChatFormatting.GOLD),
+                        Component.literal("+" + MachineSoulActivityRules.formatActivityText(
+                                        gainTicks * MachineSoulActivityRules.TICKS_PER_ACTIVITY_UNIT) + "/s")
+                                .withStyle(ChatFormatting.GREEN))
+                .withStyle(ChatFormatting.GRAY));
     }
 
-    private void setSteamFloorActive(boolean active) {
-        if (this.steamFloorActive != active) {
-            this.steamFloorActive = active;
-            markDirty();
+    private static FluidIngredient createBorosilicateGlassIngredient() {
+        if (!GTMaterials.BorosilicateGlass.hasFluid()) {
+            return FluidIngredient.EMPTY;
         }
+        return FluidIngredient.of(GTMaterials.BorosilicateGlass.getFluid(
+                IsothermalPrecisionExtruderRules.BOROSILICATE_GLASS_MB_PER_RECIPE));
     }
 
-    private boolean consumeMaintenanceSteam(int amount) {
-        if (amount <= 0) {
-            return false;
+    private static FluidIngredient createLiquidGlassIngredient() {
+        if (!GTMaterials.Glass.hasFluid()) {
+            return FluidIngredient.EMPTY;
         }
-        List<IRecipeHandler<FluidIngredient>> handlers = getInputFluidHandlers();
-        if (handlers.isEmpty()) {
-            return false;
-        }
-        List<FluidDrainStep> plan = new ArrayList<>();
-        int remaining = amount;
-
-        for (IRecipeHandler<FluidIngredient> handler : handlers) {
-            if (remaining <= 0) {
-                break;
-            }
-            List<FluidStack> probedFluids = new ArrayList<>();
-            for (Object content : handler.getContents()) {
-                if (remaining <= 0) {
-                    break;
-                }
-                if (!(content instanceof FluidStack stack) || stack.isEmpty() || !isSteam(stack)) {
-                    continue;
-                }
-                boolean alreadyProbed = false;
-                for (FluidStack seen : probedFluids) {
-                    if (seen.isFluidEqual(stack)) {
-                        alreadyProbed = true;
-                        break;
-                    }
-                }
-                if (alreadyProbed) {
-                    continue;
-                }
-                probedFluids.add(stack);
-
-                FluidStack probeStack = stack.copy();
-                probeStack.setAmount(remaining);
-                int drained = invokeDrain(handler, probeStack, true);
-                if (drained > 0) {
-                    FluidStack execStack = stack.copy();
-                    execStack.setAmount(drained);
-                    plan.add(new FluidDrainStep(handler, execStack));
-                    remaining -= drained;
-                }
-            }
-        }
-
-        if (remaining > 0) {
-            return false;
-        }
-        for (FluidDrainStep step : plan) {
-            invokeDrain(step.handler(), step.stack().copy(), false);
-        }
-        return true;
+        return FluidIngredient.of(GTMaterials.Glass.getFluid(
+                IsothermalPrecisionExtruderRules.LIQUID_GLASS_MB_PER_RECIPE));
     }
 
-    @SuppressWarnings("unchecked")
-    private List<IRecipeHandler<FluidIngredient>> getInputFluidHandlers() {
-        List<IRecipeHandler<?>> raw = getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP);
-        if (raw.isEmpty()) {
-            return List.of();
-        }
-        List<IRecipeHandler<FluidIngredient>> result = new ArrayList<>(raw.size());
-        for (IRecipeHandler<?> handler : raw) {
-            result.add((IRecipeHandler<FluidIngredient>) handler);
-        }
-        return result;
+    private static int probeMaxFluidRuns(
+            IsothermalPrecisionExtruderMachine extruder,
+            GTRecipe template,
+            FluidIngredient fluidIngredient) {
+        GTRecipe probe = new GTRecipe(
+                template.recipeType,
+                Map.of(FluidRecipeCapability.CAP, List.of(new Content(
+                        fluidIngredient,
+                        ChanceLogic.getMaxChancedValue(),
+                        ChanceLogic.getMaxChancedValue(),
+                        0))),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                List.of(),
+                List.of(),
+                new CompoundTag(),
+                1,
+                template.recipeCategory,
+                0);
+        return FluidRecipeCapability.CAP.getMaxParallelByInput(extruder, probe, Integer.MAX_VALUE, false);
     }
-
-    private static int invokeDrain(IRecipeHandler<FluidIngredient> handler, FluidStack stack, boolean simulate) {
-        int requested = stack.getAmount();
-        List<FluidIngredient> list = new ArrayList<>(1);
-        list.add(FluidIngredient.of(stack));
-        List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, list, simulate);
-        if (leftover == null || leftover.isEmpty()) {
-            return requested;
-        }
-        int notDrained = 0;
-        for (FluidIngredient rem : leftover) {
-            notDrained += Math.max(0, rem.getAmount());
-        }
-        return Math.max(0, requested - notDrained);
-    }
-
-    private static boolean isSteam(FluidStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        Fluid fluid = stack.getFluid();
-        if (GTMaterials.Steam.hasFluid() && fluid == GTMaterials.Steam.getFluid()) {
-            return true;
-        }
-        return fluid.is(GTMaterials.Steam.getFluidTag());
-    }
-
-    private record FluidDrainStep(IRecipeHandler<FluidIngredient> handler, FluidStack stack) {}
 }
