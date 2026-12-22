@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.36`
+Current version: `1.5.36-hotfix1`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -98,6 +98,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **Other integrations:** RainRot drink effects and a 64-item Data Pearl stack limit; GTNN mining output; AE2 radioactive-fluid restrictions; Super Factory Manager catalyst display; GT multiblock preview panning; spring bounce behavior; and TIAB/Jade machine effect displays.
 - **Merged Diamond Core fixes:** AE2 pattern amount limits and ExtendedAE Infinity Cell handling; GT parallel hatch initialization; Pipez energy transfer into GT machines; GTMThings wireless FE input; BetterGTAE pattern hatch/assembler behavior; EMI recipe filling for TConstruct crafting stations and Botania fluid outputs; and fixes for ME Requester fields, GTMQOL data-stick rendering, and Industrial Foregoing JEI subtype lookup.
 - **GTMQOL fluid bars:** Restores Forge item decorators after Reliable Recount (`o123456789`) draws its compact stack counts, so tank capacity bars and other registered decorations render again.
+- **ModelDataManager concurrent refresh fix:** Snapshots Forge's `needModelDataRefresh` set under its monitor before iterating in `ModelDataManager.refreshAt`, preventing `ConcurrentModificationException` crashes during multithreaded Embeddium chunk meshing (e.g. GT/LDLib CTM querying adjacent AE2 cables).
 
 ### Player features and recipe tools
 

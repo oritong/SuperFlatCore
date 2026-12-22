@@ -162,6 +162,7 @@
   ],
   "client": [
     "client.MinecraftPendingServerMixin",
+    "client.ModelDataManagerMixin",
     "client.ClientHandshakePacketListenerMixin",
     "client.GTModelUtilsMixin",
     "client.ExtendedAEPlusJeiRuntimeProxyMixin",
