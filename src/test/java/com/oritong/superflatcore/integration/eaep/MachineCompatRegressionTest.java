@@ -50,6 +50,13 @@ public final class MachineCompatRegressionTest implements Opcodes {
                     "voltage rejection hook shadow");
             check(calls(method(plant, "getRealRecipe"), "com/gregtechceu/gtceu/api/recipe/RecipeHelper", "getRecipeEUtTier") == 1,
                     "upstream casing voltage gate still exists");
+            var dehydratorStructure = method(machines, "LARGE_DEHYDRATOR$lambda$11");
+            check(fieldReads(dehydratorStructure, "com/gregtechceu/gtceu/common/data/GTBlocks", "COIL_NAQUADAH") == 1,
+                    "large dehydrator structure must have exactly one COIL_NAQUADAH field read");
+            var dehydratorFix = readResource("GTNNLargeDehydratorStructureMixin");
+            check(fieldReads(method(dehydratorFix, "superflatcore$useNichromeCoil"),
+                    "com/gregtechceu/gtceu/common/data/GTBlocks", "COIL_NICHROME") == 1,
+                    "large dehydrator redirect must return GTBlocks.COIL_NICHROME");
             for (var pair : List.of(new Object[]{ae2, "appeng/helpers/patternprovider/PatternProviderLogic"},
                     new Object[]{advanced, "net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic"})) {
                 var jar = (ZipFile) pair[0];
@@ -112,6 +119,13 @@ public final class MachineCompatRegressionTest implements Opcodes {
         long result = 0;
         for (var instruction : method.instructions)
             if (instruction instanceof MethodInsnNode call && call.owner.equals(owner) && call.name.equals(name)) result++;
+        return result;
+    }
+    private static long fieldReads(MethodNode method, String owner, String name) {
+        long result = 0;
+        for (var instruction : method.instructions)
+            if (instruction instanceof FieldInsnNode field && field.getOpcode() == GETSTATIC
+                    && field.owner.equals(owner) && field.name.equals(name)) result++;
         return result;
     }
     private static MethodNode method(ClassNode node, String name) {

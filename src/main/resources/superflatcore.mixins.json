@@ -155,6 +155,7 @@
     "eaep.advancedae.smartblocking.SmartBlockingLogicMixin",
     "eaep.advancedae.smartblocking.SmartBlockingMenuMixin",
     "GTNNChemicalPlantStructureMixin",
+    "GTNNLargeDehydratorStructureMixin",
     "ExtendedAEPreciseExportBusMixin",
     "GTNNChemicalPlantRecipeMixin",
     "TinyTNTBlockMixin"

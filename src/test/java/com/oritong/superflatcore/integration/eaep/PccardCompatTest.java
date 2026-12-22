@@ -61,8 +61,8 @@ public final class PccardCompatTest {
         String updateChecker = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/client/SFUpdateChecker.java"),
                 StandardCharsets.UTF_8);
-        check(updateChecker.contains("CURRENT_PACK_VERSION = \"0.3.0\""),
-                "SFUpdateChecker must declare pack version 0.3.0");
+        check(updateChecker.contains("CURRENT_PACK_VERSION = \"0.3.1\""),
+                "SFUpdateChecker must declare pack version 0.3.1");
     }
 
     private static void verifyMixinPluginSafety() throws Exception {

@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.35-hotfix2`
+Current version: `1.5.36`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -14,6 +14,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 - **Smart Blocking:** Ports EAEP smart blocking to AE2/ExtendedAE and AdvancedAE large/small pattern providers. Enable the new left toolbar toggle together with vanilla Blocking Mode to keep dispatching when the target already contains every input kind for the current pattern. Defaults off, persists with provider settings and memory cards, and disables itself completely when `extendedae_plus` is installed.
 - **GTNN Chemical Plant:** Removes minimum item/fluid IO port counts while retaining energy, maintenance and catalyst constraints. Preserves the internal machine casing voltage limit and shows its rejection reason on the controller panel.
+- **GTNN Large Dehydrator:** Replaces Naquadah Coils (`gtceu:naquadah_coil_block`) with Nichrome Coils (`gtceu:nichrome_coil_block`) in the multiblock structure.
 - **ExtendedAE Precise Export Bus:** Fixes the Exact Amount/Batch Output toggle being ignored with a redstone card in non-pulse modes. Pulse mode still forces one exact batch. Includes the missing Chinese button names.
 
 - **Steel Component Assembly Line:** An 11 x 3 x 3, fully rotatable multiblock with a fixed parallel limit of 32 and standard non-perfect electric overclocking. Its `superflatcore:component_assembly_line` recipe type accepts up to nine unordered item inputs, one fluid input and one item output. On recipe reload or synchronization, assembler recipes producing GT motors, pistons, pumps, conveyors, robot arms, field generators, emitters or sensors are copied here with their original assembler duration and EU/t. The machine applies a 0.9x EU/t multiplier with integer rounding before overclocking and parallel power checks, plus a 2x runtime penalty; the recipe viewer shows the original assembler power and time. Original assembler recipes, ingredients, quantities, conditions and output NBT are preserved. Copies reflect the final scripted recipes and are rebuilt without accumulating multipliers. The structure requires exactly nine ULV input buses, accepting any mix of GTCEu standard buses and GTMThings huge buses (`gtmthings:ulv_huge_item_import_bus`), one single-fluid input hatch, one item output bus, one energy hatch, one muffler and one maintenance hatch. Muffler tier limits the output component tier: MV components require an MV or higher muffler even when their recipe consumes LV power. Recipe voltage, overclocking and combined parallel EU demand are governed by the energy hatch. A full or obstructed muffler pauses work without consuming tick inputs or discarding batch progress. No machine tooltip is supplied.
@@ -100,7 +101,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 
 ### Player features and recipe tools
 
-- **Pack update check:** Uses `0.3.0` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
+- **Pack update check:** Uses `0.3.1` as the installed pack version when checking the update manifest in the background. The reminder shows the installed and latest versions, with a clickable release download link and a note about obtaining test builds in the QQ group.
 - **Chat flight:** Send `中国人能飞` in chat to enable and immediately enter creative-style flight, or `曼巴out` to stop it. No operator permission is required, and the player's game mode stays unchanged. Flight permission persists through reconnects, respawns, and dimension changes until disabled. Normal flight controls still apply, and disabling the feature preserves Creative/Spectator mode flight permission.
 - **`/spawn`:** Teleports a player to the Overworld world spawn, moving upward only if the standing space is obstructed. Works at any distance and from other dimensions without operator permission or consuming an item, with Botania world seed sound and particles.
 - **Structure Detect:** Reports GT multiblock formation errors and highlights the problem position. Sneak-right-clicking air toggles Cable Facades disguise rendering.
