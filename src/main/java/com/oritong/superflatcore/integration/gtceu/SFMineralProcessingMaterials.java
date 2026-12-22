@@ -19,8 +19,25 @@ public final class SFMineralProcessingMaterials {
     private static final MaterialFlag GENERATE_MILLED = new MaterialFlag.Builder("generate_milled").build();
     private static final MaterialIconType MILLED_ICON = new MaterialIconType("milled");
     private static TagPrefix milledPrefix;
+    public static Material SODIUM_ETHYLATE;
+    public static Material POTASSIUM_ETHYLATE;
+    public static Material HIGH_PURITY_CALCIUM_CARBONATE;
+    public static Material CARBON_DISULFIDE;
+    public static Material SODIUM_ETHYLXANTHATE;
+    public static Material POTASSIUM_ETHYLXANTHATE;
+    public static Material TURPENTINE;
+    public static Material LEACHED_TURPENTINE;
+    public static Material STEAM_CRACKED_TURPENTINE;
+    public static Material RED_MUD;
 
     private SFMineralProcessingMaterials() {}
+
+    public static TagPrefix milledPrefix() {
+        if (milledPrefix == null) {
+            throw new IllegalStateException("milled TagPrefix has not been registered yet");
+        }
+        return milledPrefix;
+    }
 
     public static void registerMilledPrefix() {
         if (milledPrefix != null) {
@@ -60,28 +77,28 @@ public final class SFMineralProcessingMaterials {
                 Nickel, Cobalt, Rhodium, Platinum, Iridium, Osmium, Palladium, Magnesium, Boron, Silicon,
                 Strontium, Zinc, Gallium, Bismuth, Ruthenium, NaquadahEnriched, Naquadah, Naquadria, Trinium);
 
-        new Material.Builder(GTCEu.id("sodium_ethylate"))
+        SODIUM_ETHYLATE = new Material.Builder(GTCEu.id("sodium_ethylate"))
                 .dust()
                 .color(0x9bcd9b)
                 .components(Carbon, 2, Hydrogen, 5, Oxygen, 1, Sodium, 1)
                 .iconSet(MaterialIconSet.DULL)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("potassium_ethylate"))
+        POTASSIUM_ETHYLATE = new Material.Builder(GTCEu.id("potassium_ethylate"))
                 .dust()
                 .color(0xcd661d)
                 .components(Carbon, 2, Hydrogen, 5, Oxygen, 1, Potassium, 1)
                 .iconSet(MaterialIconSet.DULL)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("high_purity_calcium_carbonate"))
+        HIGH_PURITY_CALCIUM_CARBONATE = new Material.Builder(GTCEu.id("high_purity_calcium_carbonate"))
                 .dust()
                 .color(0xeeeee0)
                 .components(Calcium, 1, Carbon, 1, Oxygen, 3)
                 .iconSet(MaterialIconSet.DULL)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("carbon_disulfide"))
+        CARBON_DISULFIDE = new Material.Builder(GTCEu.id("carbon_disulfide"))
                 .fluid()
                 .components(Carbon, 1, Sulfur, 2)
                 .color(0x104e8b)
@@ -89,7 +106,7 @@ public final class SFMineralProcessingMaterials {
                 .iconSet(MaterialIconSet.FLUID)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("sodium_ethylxanthate"))
+        SODIUM_ETHYLXANTHATE = new Material.Builder(GTCEu.id("sodium_ethylxanthate"))
                 .dust()
                 .color(0xcdad00)
                 .components(Carbon, 3, Hydrogen, 5, Sodium, 1, Oxygen, 1, Sulfur, 2)
@@ -97,7 +114,7 @@ public final class SFMineralProcessingMaterials {
                 .iconSet(MaterialIconSet.DULL)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("potassium_ethylxanthate"))
+        POTASSIUM_ETHYLXANTHATE = new Material.Builder(GTCEu.id("potassium_ethylxanthate"))
                 .dust()
                 .color(0xcdc8b1)
                 .components(Carbon, 3, Hydrogen, 5, Potassium, 1, Oxygen, 1, Sulfur, 2)
@@ -105,7 +122,7 @@ public final class SFMineralProcessingMaterials {
                 .iconSet(MaterialIconSet.DULL)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("turpentine"))
+        TURPENTINE = new Material.Builder(GTCEu.id("turpentine"))
                 .fluid()
                 .components(Carbon, 10, Hydrogen, 16)
                 .color(0x9acd32)
@@ -113,7 +130,7 @@ public final class SFMineralProcessingMaterials {
                 .iconSet(MaterialIconSet.FLUID)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("leached_turpentine"))
+        LEACHED_TURPENTINE = new Material.Builder(GTCEu.id("leached_turpentine"))
                 .fluid()
                 .components(Carbon, 10, Hydrogen, 16, Concrete, 1)
                 .color(0xcd9b1d)
@@ -121,7 +138,7 @@ public final class SFMineralProcessingMaterials {
                 .iconSet(MaterialIconSet.FLUID)
                 .buildAndRegister();
 
-        new Material.Builder(GTCEu.id("steam_cracked_turpentine"))
+        STEAM_CRACKED_TURPENTINE = new Material.Builder(GTCEu.id("steam_cracked_turpentine"))
                 .fluid()
                 .color(0x8b6914)
                 .iconSet(MaterialIconSet.FLUID)
@@ -140,7 +157,7 @@ public final class SFMineralProcessingMaterials {
         registerFront("pentlandite_front", Pentlandite, 0xcdaa7d);
         registerFront("enriched_naquadah_front", NaquadahEnriched, 0x58d00f);
 
-        new Material.Builder(GTCEu.id("red_mud"))
+        RED_MUD = new Material.Builder(GTCEu.id("red_mud"))
                 .fluid()
                 .color(0x972903)
                 .iconSet(MaterialIconSet.FLUID)

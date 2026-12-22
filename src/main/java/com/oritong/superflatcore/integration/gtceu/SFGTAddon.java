@@ -1,11 +1,9 @@
 package com.oritong.superflatcore.integration.gtceu;
 
-import com.hepdd.gtmthings.data.CustomItems;
-import com.hepdd.gtmthings.data.WirelessMachines;
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.addon.GTAddon;
 import com.gregtechceu.gtceu.api.addon.IGTAddon;
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
@@ -17,28 +15,31 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
+import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.hepdd.gtmthings.data.CustomItems;
+import com.hepdd.gtmthings.data.WirelessMachines;
 import com.oritong.superflatcore.SuperFlatCore;
-import com.oritong.superflatcore.registry.SFRegistrate;
 import com.oritong.superflatcore.registry.SFMachines;
+import com.oritong.superflatcore.registry.SFRegistrate;
 import com.oritong.superflatcore.registry.WindRotorPrefix;
-
 import mekanism.common.registries.MekanismItems;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -50,13 +51,64 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECI
 
 @GTAddon
 public class SFGTAddon implements IGTAddon {
+    private static final List<Supplier<ItemStack>> WIRELESS_RECEIVE_COVERS = List.of(
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV::asStack);
+
+    private static final List<Supplier<ItemStack>> WIRELESS_RECEIVE_COVERS_4A = List.of(
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV_4A::asStack,
+            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV_4A::asStack);
+
+    private static final HatchTierSpec[] HATCH_TIER_SPECS = {
+            new HatchTierSpec(ULV, RedAlloy, Lead, null, 0, null, VOLTAGE_COIL_ULV::asStack, 1, 0, 0, false, 0, 0),
+            new HatchTierSpec(LV, Tin, Tin, null, 0, null, VOLTAGE_COIL_LV::asStack, 1, 0, 0, false, 0, 0),
+            new HatchTierSpec(MV, Copper, Copper, ULTRA_LOW_POWER_INTEGRATED_CIRCUIT::asStack, 1, null, VOLTAGE_COIL_MV::asStack, 1, 0, 0, false, 0, 0),
+            new HatchTierSpec(HV, Gold, Gold, LOW_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_HV::asStack, 1, 1000, 0, true, 0, 0),
+            new HatchTierSpec(EV, Aluminium, Aluminium, POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_EV::asStack, 1, 2000, 0, false, 0, 0),
+            new HatchTierSpec(IV, Tungsten, Tungsten, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_IV::asStack, 1, 3000, 0, false, 0, 0),
+            new HatchTierSpec(LuV, NiobiumTitanium, NiobiumTitanium, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.LuV_CIRCUITS, VOLTAGE_COIL_LuV::asStack, 2, 6000, 5 * L, false, 0, 0),
+            new HatchTierSpec(ZPM, VanadiumGallium, VanadiumGallium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.ZPM_CIRCUITS, VOLTAGE_COIL_ZPM::asStack, 2, 8000, 10 * L, false, 8, 0),
+            new HatchTierSpec(UV, YttriumBariumCuprate, YttriumBariumCuprate, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UV_CIRCUITS, VOLTAGE_COIL_UV::asStack, 2, 10000, 20 * L, false, 64, VA[ZPM]),
+            new HatchTierSpec(UHV, Europium, Europium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UHV_CIRCUITS, null, 2, 12000, 40 * L, false, 128, VA[UV])
+    };
+
+    private static final String[] AMP_HATCH_PREFIXES = {
+            "energy_hatch_4a", "dynamo_hatch_4a",
+            "energy_hatch_16a", "dynamo_hatch_16a",
+            "substation_energy_hatch", "substation_dynamo_hatch"
+    };
+
     @Override
     public GTRegistrate getRegistrate() {
         return SFRegistrate.REGISTRATE;
     }
 
     @Override
-    public void initializeAddon() {}
+    public void initializeAddon() {
+        GTMaterials.Steel.setMaterialARGB(0xB2B2B2);
+    }
 
     @Override
     public String addonModId() {
@@ -74,6 +126,16 @@ public class SFGTAddon implements IGTAddon {
     public void addRecipes(Consumer<FinishedRecipe> provider) {
         SFMineralProcessingRecipes.addRecipes(provider);
         SFBlackHoleRecipes.addRecipes(provider);
+        addWindRotorRecipes(provider);
+        addEnergyHatchRecipes(provider);
+        addWirelessEnergyHatchRecipes(provider);
+        addElectrolyzerRecipes(provider);
+        addParallelHatchRecipes(provider);
+        addRotorHatchRecipe(provider);
+        addLiquidHydrogenRecipe(provider);
+    }
+
+    private static void addWindRotorRecipes(Consumer<FinishedRecipe> provider) {
         ItemStack steelRod = ChemicalHelper.get(TagPrefix.rodLong, GTMaterials.Steel);
         if (steelRod.isEmpty()) {
             return;
@@ -95,13 +157,6 @@ public class SFGTAddon implements IGTAddon {
                     .duration(10)
                     .save(provider);
         }
-
-        addEnergyHatchRecipes(provider);
-        addWirelessEnergyHatchRecipes(provider);
-        addElectrolyzerRecipes(provider);
-        addParallelHatchRecipes(provider);
-        addRotorHatchRecipe(provider);
-        addLiquidHydrogenRecipe(provider);
     }
 
     private static void addLiquidHydrogenRecipe(Consumer<FinishedRecipe> provider) {
@@ -125,7 +180,6 @@ public class SFGTAddon implements IGTAddon {
                 'E', EMITTER_EV.asStack(),
                 'H', HULL[EV].asStack(),
                 'C', new MaterialEntry(cableGtDouble, Aluminium));
-
     }
 
     private static void addRotorHatchRecipe(Consumer<FinishedRecipe> provider) {
@@ -148,12 +202,15 @@ public class SFGTAddon implements IGTAddon {
      */
     private static void addEnergyHatchRecipes(Consumer<FinishedRecipe> provider) {
         int baseTiers = Math.min(VN.length, Math.min(ENERGY_INPUT_HATCH.length, ENERGY_OUTPUT_HATCH.length));
-        for (int tier = 0; tier < baseTiers; tier++) {
-            if (ENERGY_INPUT_HATCH[tier] != null) {
-                addEnergyHatchRecipe(provider, tier, ENERGY_INPUT_HATCH[tier]);
+        for (HatchTierSpec spec : HATCH_TIER_SPECS) {
+            if (spec.tier >= baseTiers) {
+                continue;
             }
-            if (ENERGY_OUTPUT_HATCH[tier] != null) {
-                addDynamoHatchRecipe(provider, tier, ENERGY_OUTPUT_HATCH[tier]);
+            if (ENERGY_INPUT_HATCH[spec.tier] != null) {
+                addHatchRecipe(provider, spec, ENERGY_INPUT_HATCH[spec.tier], false);
+            }
+            if (ENERGY_OUTPUT_HATCH[spec.tier] != null) {
+                addHatchRecipe(provider, spec, ENERGY_OUTPUT_HATCH[spec.tier], true);
             }
         }
 
@@ -185,7 +242,7 @@ public class SFGTAddon implements IGTAddon {
     }
 
     private static MachineDefinition[] addMissingPackHatches(MachineDefinition[] gtMachines,
-                                                               MachineDefinition[] packMachines) {
+                                                             MachineDefinition[] packMachines) {
         MachineDefinition[] merged = Arrays.copyOf(gtMachines, Math.max(gtMachines.length, packMachines.length));
         for (int tier = 0; tier < packMachines.length; tier++) {
             if (merged[tier] == null) {
@@ -195,153 +252,64 @@ public class SFGTAddon implements IGTAddon {
         return merged;
     }
 
-    private static void addEnergyHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
-                                             MachineDefinition output) {
-        ItemStack ceramic = ceramicPlate(tier);
-        if (ceramic.isEmpty()) return;
-
-        String name = VN[tier].toLowerCase(Locale.ROOT);
-        GTRecipeBuilder builder = tier >= LuV
-                ? ASSEMBLY_LINE_RECIPES.recipeBuilder(SuperFlatCore.id("energy_hatch_" + name))
-                : ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id("energy_hatch_" + name));
-        builder.inputItems(HULL[tier]);
-
-        switch (tier) {
-            case ULV -> builder.inputItems(cableGtSingle, RedAlloy, 4)
-                    .inputItems(VOLTAGE_COIL_ULV);
-            case LV -> builder.inputItems(cableGtSingle, Tin, 4)
-                    .inputItems(VOLTAGE_COIL_LV);
-            case MV -> builder.inputItems(cableGtSingle, Copper, 4)
-                    .inputItems(ULTRA_LOW_POWER_INTEGRATED_CIRCUIT)
-                    .inputItems(VOLTAGE_COIL_MV);
-            case HV -> builder.inputItems(cableGtSingle, Gold, 4)
-                    .inputItems(LOW_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_HV)
-                    .inputFluids(SodiumPotassium, 1000)
-                    .cleanroom(CleanroomType.CLEANROOM);
-            case EV -> builder.inputItems(cableGtSingle, Aluminium, 4)
-                    .inputItems(POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_EV)
-                    .inputFluids(SodiumPotassium, 2000);
-            case IV -> builder.inputItems(cableGtSingle, Tungsten, 4)
-                    .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_IV)
-                    .inputFluids(SodiumPotassium, 3000);
-            case LuV -> builder.inputItems(cableGtSingle, NiobiumTitanium, 4)
-                    .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.LuV_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_LuV, 2)
-                    .inputFluids(SodiumPotassium, 6000)
-                    .inputFluids(SolderingAlloy, 5 * L)
-                    .scannerResearch(ENERGY_INPUT_HATCH[IV].asStack());
-            case ZPM -> builder.inputItems(cableGtSingle, VanadiumGallium, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.ZPM_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_ZPM, 2)
-                    .inputFluids(SodiumPotassium, 8000)
-                    .inputFluids(SolderingAlloy, 10 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_INPUT_HATCH[LuV].asStack()).CWUt(8));
-            case UV -> builder.inputItems(cableGtSingle, YttriumBariumCuprate, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.UV_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_UV, 2)
-                    .inputFluids(SodiumPotassium, 10000)
-                    .inputFluids(SolderingAlloy, 20 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_INPUT_HATCH[ZPM].asStack()).CWUt(64).EUt(VA[ZPM]));
-            case UHV -> builder.inputItems(cableGtSingle, Europium, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.UHV_CIRCUITS)
-                    .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 2)
-                    .inputFluids(SodiumPotassium, 12000)
-                    .inputFluids(SolderingAlloy, 40 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_INPUT_HATCH[UV].asStack()).CWUt(128).EUt(VA[UV]));
-            default -> {
-                return;
-            }
+    private static void addHatchRecipe(Consumer<FinishedRecipe> provider, HatchTierSpec spec,
+                                       MachineDefinition output, boolean dynamo) {
+        ItemStack ceramic = ceramicPlate(spec.tier);
+        if (ceramic.isEmpty()) {
+            return;
         }
-
+        String prefix = dynamo ? "dynamo_hatch_" : "energy_hatch_";
+        String name = VN[spec.tier].toLowerCase(Locale.ROOT);
+        GTRecipeBuilder builder = spec.tier >= LuV
+                ? ASSEMBLY_LINE_RECIPES.recipeBuilder(SuperFlatCore.id(prefix + name))
+                : ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id(prefix + name));
+        builder.inputItems(HULL[spec.tier]);
+        if (dynamo) {
+            builder.inputItems(spring, spec.dynamoMaterial, spec.tier >= LuV ? 4 : 2);
+        } else {
+            builder.inputItems(cableGtSingle, spec.energyMaterial, 4);
+        }
+        if (spec.pic != null) {
+            builder.inputItems(spec.pic.get().copyWithCount(spec.picCount));
+        }
+        if (spec.circuitTag != null) {
+            builder.inputItems(spec.circuitTag);
+        }
+        if (spec.coil != null) {
+            builder.inputItems(spec.coil.get().copyWithCount(spec.coilCount));
+        } else {
+            builder.inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, spec.coilCount);
+        }
+        if (spec.sodiumPotassium > 0) {
+            builder.inputFluids(SodiumPotassium, spec.sodiumPotassium);
+        }
+        if (spec.solderingAlloy > 0) {
+            builder.inputFluids(SolderingAlloy, spec.solderingAlloy);
+        }
+        if (spec.cleanroom) {
+            builder.cleanroom(CleanroomType.CLEANROOM);
+        }
+        MachineDefinition[] researchPool = dynamo ? ENERGY_OUTPUT_HATCH : ENERGY_INPUT_HATCH;
+        if (spec.tier == LuV && !dynamo) {
+            builder.scannerResearch(researchPool[IV].asStack());
+        } else if (spec.researchCwut > 0) {
+            builder.stationResearch(b -> {
+                var research = b.researchStack(researchPool[spec.tier - 1].asStack()).CWUt(spec.researchCwut);
+                return spec.researchEUt > 0 ? research.EUt(spec.researchEUt) : research;
+            });
+        }
         builder.inputItems(ceramic)
                 .outputItems(output)
-                .duration(tier >= LuV ? 400 + (tier - LuV) * 200 : 200)
-                .EUt(VA[tier])
-                .addMaterialInfo(true)
-                .save(provider);
-    }
-
-    private static void addDynamoHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
-                                              MachineDefinition output) {
-        ItemStack ceramic = ceramicPlate(tier);
-        if (ceramic.isEmpty()) return;
-
-        String name = VN[tier].toLowerCase(Locale.ROOT);
-        GTRecipeBuilder builder = tier >= LuV
-                ? ASSEMBLY_LINE_RECIPES.recipeBuilder(SuperFlatCore.id("dynamo_hatch_" + name))
-                : ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id("dynamo_hatch_" + name));
-        builder.inputItems(HULL[tier]);
-
-        switch (tier) {
-            case ULV -> builder.inputItems(spring, Lead, 2).inputItems(VOLTAGE_COIL_ULV);
-            case LV -> builder.inputItems(spring, Tin, 2).inputItems(VOLTAGE_COIL_LV);
-            case MV -> builder.inputItems(spring, Copper, 2)
-                    .inputItems(ULTRA_LOW_POWER_INTEGRATED_CIRCUIT)
-                    .inputItems(VOLTAGE_COIL_MV);
-            case HV -> builder.inputItems(spring, Gold, 2)
-                    .inputItems(LOW_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_HV)
-                    .inputFluids(SodiumPotassium, 1000)
-                    .cleanroom(CleanroomType.CLEANROOM);
-            case EV -> builder.inputItems(spring, Aluminium, 2)
-                    .inputItems(POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_EV)
-                    .inputFluids(SodiumPotassium, 2000);
-            case IV -> builder.inputItems(spring, Tungsten, 2)
-                    .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(VOLTAGE_COIL_IV)
-                    .inputFluids(SodiumPotassium, 3000);
-            case LuV -> builder.inputItems(spring, NiobiumTitanium, 4)
-                    .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.LuV_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_LuV, 2)
-                    .inputFluids(SodiumPotassium, 6000)
-                    .inputFluids(SolderingAlloy, 5 * L);
-            case ZPM -> builder.inputItems(spring, VanadiumGallium, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.ZPM_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_ZPM, 2)
-                    .inputFluids(SodiumPotassium, 8000)
-                    .inputFluids(SolderingAlloy, 10 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_OUTPUT_HATCH[LuV].asStack()).CWUt(8));
-            case UV -> builder.inputItems(spring, YttriumBariumCuprate, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.UV_CIRCUITS)
-                    .inputItems(VOLTAGE_COIL_UV, 2)
-                    .inputFluids(SodiumPotassium, 10000)
-                    .inputFluids(SolderingAlloy, 20 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_OUTPUT_HATCH[ZPM].asStack()).CWUt(64).EUt(VA[ZPM]));
-            case UHV -> builder.inputItems(spring, Europium, 4)
-                    .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                    .inputItems(CustomTags.UHV_CIRCUITS)
-                    .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 2)
-                    .inputFluids(SodiumPotassium, 12000)
-                    .inputFluids(SolderingAlloy, 40 * L)
-                    .stationResearch(b -> b.researchStack(ENERGY_OUTPUT_HATCH[UV].asStack()).CWUt(128).EUt(VA[UV]));
-            default -> {
-                return;
-            }
-        }
-
-        builder.inputItems(ceramic)
-                .outputItems(output)
-                .duration(tier >= LuV ? 400 + (tier - LuV) * 200 : 200)
-                .EUt(VA[tier])
+                .duration(spec.tier >= LuV ? 400 + (spec.tier - LuV) * 200 : 200)
+                .EUt(VA[spec.tier])
                 .addMaterialInfo(true)
                 .save(provider);
     }
 
     private static void addAmpHatchRecipes(Consumer<FinishedRecipe> provider, MachineDefinition[] outputs,
-                                            MachineDefinition[] previous, MachineDefinition[] transformers,
-                                            String idPrefix, CraftingComponent wireComponent, int plateCount,
-                                            int ceramicCount, int duration, boolean dynamo) {
+                                           MachineDefinition[] previous, MachineDefinition[] transformers,
+                                           String idPrefix, CraftingComponent wireComponent, int plateCount,
+                                           int ceramicCount, int duration, boolean dynamo) {
         int tiers = Math.min(VN.length, outputs.length);
         for (int tier = 0; tier < tiers; tier++) {
             MachineDefinition output = outputs[tier];
@@ -356,12 +324,7 @@ public class SFGTAddon implements IGTAddon {
             builder.inputItems(previous[tier]);
 
             if (transformers != null) {
-                MachineDefinition transformer;
-                if (tier == (com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? MAX : UHV)) {
-                    transformer = transformers[tier - 1];
-                } else {
-                    transformer = transformers[tier];
-                }
+                MachineDefinition transformer = transformers[tier == (GTCEuAPI.isHighTier() ? MAX : UHV) ? tier - 1 : tier];
                 if (transformer == null) continue;
                 builder.inputItems(transformer);
             }
@@ -396,7 +359,7 @@ public class SFGTAddon implements IGTAddon {
         MachineDefinition[] energyOutput16A = addMissingPackHatches(ENERGY_OUTPUT_HATCH_16A,
                 SFMachines.ENERGY_OUTPUT_HATCH_16A);
 
-        int maxTier = com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? OpV : UV;
+        int maxTier = GTCEuAPI.isHighTier() ? OpV : UV;
         for (int tier : tiersBetween(LV, maxTier)) {
             addWirelessHatchRecipe(provider, tier, energyInput4A, WirelessMachines.WIRELESS_ENERGY_INPUT_HATCH_4A,
                     false, 2, "wireless_energy_input_hatch", "_4a");
@@ -411,10 +374,10 @@ public class SFGTAddon implements IGTAddon {
         for (int tier : tiersBetween(HV, maxTier)) {
             addWirelessHatchRecipe(provider, tier, SFMachines.SUBSTATION_ENERGY_INPUT_HATCH,
                     SFMachines.WIRELESS_ENERGY_INPUT_HATCH_64A, true, 4,
-                    "wireless_energy_input_hatch", "_64a", SuperFlatCore.MODID);
+                    "wireless_energy_input_hatch", "_64a");
             addWirelessHatchRecipe(provider, tier, SFMachines.SUBSTATION_ENERGY_OUTPUT_HATCH,
                     SFMachines.WIRELESS_ENERGY_OUTPUT_HATCH_64A, true, 4,
-                    "wireless_energy_output_hatch", "_64a", SuperFlatCore.MODID);
+                    "wireless_energy_output_hatch", "_64a");
         }
     }
 
@@ -429,16 +392,13 @@ public class SFGTAddon implements IGTAddon {
                 continue;
             }
             int tier = machine.getTier();
-            Object glass = GTCraftingComponents.GLASS.get(tier);
-            Object circuit = GTCraftingComponents.CIRCUIT.get(tier);
-            Object cable = GTCraftingComponents.CABLE.get(tier);
             VanillaRecipeHelper.addShapedRecipe(provider, true,
                     SuperFlatCore.id("electrolyzer_" + VN[tier].toLowerCase(Locale.ROOT)),
                     machine.asStack(),
                     "GEG", "IMI", "CWC",
-                    'G', glass,
-                    'C', circuit,
-                    'W', cable,
+                    'G', GTCraftingComponents.GLASS.get(tier),
+                    'C', GTCraftingComponents.CIRCUIT.get(tier),
+                    'W', GTCraftingComponents.CABLE.get(tier),
                     'M', HULL[tier].asStack(),
                     'I', electrolyzerDoubleWire(tier),
                     'E', MekanismItems.ELECTROLYTIC_CORE.getItemStack());
@@ -458,20 +418,10 @@ public class SFGTAddon implements IGTAddon {
     }
 
     private static void addWirelessHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
-                                                MachineDefinition[] wiredHatches,
-                                                MachineDefinition[] wirelessHatches,
-                                                boolean fourAmpCover, int receiverCount,
-                                                String idPrefix, String amperageSuffix) {
-        addWirelessHatchRecipe(provider, tier, wiredHatches, wirelessHatches, fourAmpCover, receiverCount,
-                idPrefix, amperageSuffix, SuperFlatCore.MODID);
-    }
-
-    private static void addWirelessHatchRecipe(Consumer<FinishedRecipe> provider, int tier,
-                                                MachineDefinition[] wiredHatches,
-                                                MachineDefinition[] wirelessHatches,
-                                                boolean fourAmpCover, int receiverCount,
-                                                String idPrefix, String amperageSuffix,
-                                                String namespace) {
+                                               MachineDefinition[] wiredHatches,
+                                               MachineDefinition[] wirelessHatches,
+                                               boolean fourAmpCover, int receiverCount,
+                                               String idPrefix, String amperageSuffix) {
         if (tier >= wiredHatches.length || tier >= wirelessHatches.length
                 || wiredHatches[tier] == null || wirelessHatches[tier] == null) {
             return;
@@ -482,7 +432,7 @@ public class SFGTAddon implements IGTAddon {
         }
         receiver.setCount(receiverCount);
 
-        ASSEMBLER_RECIPES.recipeBuilder(new ResourceLocation(namespace,
+        ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id(
                         idPrefix + "_" + VN[tier].toLowerCase(Locale.ROOT) + amperageSuffix))
                 .inputItems(wiredHatches[tier])
                 .inputItems(receiver)
@@ -495,14 +445,14 @@ public class SFGTAddon implements IGTAddon {
     }
 
     private static void addWirelessReceiver4ARecipes(Consumer<FinishedRecipe> provider) {
-        int maxTier = com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? OpV : UV;
+        int maxTier = GTCEuAPI.isHighTier() ? OpV : UV;
         for (int tier : tiersBetween(LV, maxTier)) {
             ItemStack oneAmp = wirelessReceiveCover(tier);
             ItemStack fourAmp = wirelessReceiveCover4A(tier);
             if (oneAmp.isEmpty() || fourAmp.isEmpty()) {
                 continue;
             }
-            GTRecipeBuilder builder = ASSEMBLER_RECIPES.recipeBuilder(new ResourceLocation(SuperFlatCore.MODID,
+            GTRecipeBuilder builder = ASSEMBLER_RECIPES.recipeBuilder(SuperFlatCore.id(
                     "wireless_energy_receive_cover_" + VN[tier].toLowerCase(Locale.ROOT) + "_4a"));
             builder.inputItems(oneAmp.copyWithCount(2));
             switch (tier) {
@@ -547,41 +497,17 @@ public class SFGTAddon implements IGTAddon {
     }
 
     private static ItemStack wirelessReceiveCover(int tier) {
-        return switch (tier) {
-            case LV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV.asStack();
-            case MV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV.asStack();
-            case HV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV.asStack();
-            case EV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV.asStack();
-            case IV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV.asStack();
-            case LuV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV.asStack();
-            case ZPM -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM.asStack();
-            case UV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV.asStack();
-            case UHV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV.asStack();
-            case UEV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV.asStack();
-            case UIV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV.asStack();
-            case UXV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV.asStack();
-            case OpV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV.asStack();
-            default -> ItemStack.EMPTY;
-        };
+        int index = tier - LV;
+        return index >= 0 && index < WIRELESS_RECEIVE_COVERS.size()
+                ? WIRELESS_RECEIVE_COVERS.get(index).get()
+                : ItemStack.EMPTY;
     }
 
     private static ItemStack wirelessReceiveCover4A(int tier) {
-        return switch (tier) {
-            case LV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV_4A.asStack();
-            case MV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV_4A.asStack();
-            case HV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV_4A.asStack();
-            case EV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV_4A.asStack();
-            case IV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV_4A.asStack();
-            case LuV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV_4A.asStack();
-            case ZPM -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM_4A.asStack();
-            case UV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV_4A.asStack();
-            case UHV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV_4A.asStack();
-            case UEV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV_4A.asStack();
-            case UIV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV_4A.asStack();
-            case UXV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV_4A.asStack();
-            case OpV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV_4A.asStack();
-            default -> ItemStack.EMPTY;
-        };
+        int index = tier - LV;
+        return index >= 0 && index < WIRELESS_RECEIVE_COVERS_4A.size()
+                ? WIRELESS_RECEIVE_COVERS_4A.get(index).get()
+                : ItemStack.EMPTY;
     }
 
     private static ItemStack ceramicPlate(int tier) {
@@ -598,7 +524,7 @@ public class SFGTAddon implements IGTAddon {
         } else {
             name = "tungsten_tetraboride_ceramic_plate";
         }
-        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("gtceu", name));
+        Item item = BuiltInRegistries.ITEM.get(GTCEu.id(name));
         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, 2);
     }
 
@@ -611,51 +537,60 @@ public class SFGTAddon implements IGTAddon {
 
         removeTieredRecipes(consumer, ENERGY_INPUT_HATCH.length, "energy_hatch");
         removeTieredRecipes(consumer, ENERGY_OUTPUT_HATCH.length, "dynamo_hatch");
-        removeTieredRecipes(consumer, ENERGY_INPUT_HATCH_4A.length, "energy_hatch_4a");
-        removeTieredRecipes(consumer, ENERGY_OUTPUT_HATCH_4A.length, "dynamo_hatch_4a");
-        removeTieredRecipes(consumer, ENERGY_INPUT_HATCH_16A.length, "energy_hatch_16a");
-        removeTieredRecipes(consumer, ENERGY_OUTPUT_HATCH_16A.length, "dynamo_hatch_16a");
-        removeTieredRecipes(consumer, SUBSTATION_ENERGY_INPUT_HATCH.length, "substation_energy_hatch");
-        removeTieredRecipes(consumer, SUBSTATION_ENERGY_OUTPUT_HATCH.length, "substation_dynamo_hatch");
+        MachineDefinition[][] ampPools = {
+                ENERGY_INPUT_HATCH_4A, ENERGY_OUTPUT_HATCH_4A,
+                ENERGY_INPUT_HATCH_16A, ENERGY_OUTPUT_HATCH_16A,
+                SUBSTATION_ENERGY_INPUT_HATCH, SUBSTATION_ENERGY_OUTPUT_HATCH
+        };
+        for (int i = 0; i < AMP_HATCH_PREFIXES.length; i++) {
+            removeTieredRecipes(consumer, ampPools[i].length, AMP_HATCH_PREFIXES[i]);
+        }
 
         for (MachineDefinition machine : ELECTROLYZER) {
             if (machine != null) {
-                // GTCEu writes the original shaped machine recipe under the
-                // `shaped/` recipe folder. Keep the legacy bare ID as well so
-                // this removal remains safe across GTCEu data-pack versions.
+                // GTCEu writes the original shaped machine recipe under `shaped/`.
+                // Keep the legacy bare ID for safety across GTCEu data-pack versions.
                 consumer.accept(GTCEu.id("shaped/" + machine.getName()));
                 consumer.accept(GTCEu.id(machine.getName()));
             }
         }
 
-        int maxTier = com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? OpV : UV;
+        int maxTier = GTCEuAPI.isHighTier() ? OpV : UV;
         for (int tier : tiersBetween(LV, maxTier)) {
             String name = VN[tier].toLowerCase(Locale.ROOT);
             removeWirelessRecipe(consumer, "wireless_energy_input_hatch_" + name + "_4a");
             removeWirelessRecipe(consumer, "wireless_energy_output_hatch_" + name + "_4a");
             removeWirelessRecipe(consumer, "wireless_energy_input_hatch_" + name + "_16a");
             removeWirelessRecipe(consumer, "wireless_energy_output_hatch_" + name + "_16a");
-        }
-        int receiverMaxTier = com.gregtechceu.gtceu.api.GTCEuAPI.isHighTier() ? OpV : UV;
-        for (int tier : tiersBetween(LV, receiverMaxTier)) {
-            removeWirelessRecipe(consumer, "wireless_energy_receive_cover_" + VN[tier].toLowerCase(Locale.ROOT) + "_4a");
+            removeWirelessRecipe(consumer, "wireless_energy_receive_cover_" + name + "_4a");
         }
     }
 
     private static void removeWirelessRecipe(Consumer<ResourceLocation> consumer, String path) {
-        removeWirelessRecipe(consumer, path, "gtmthings");
-    }
-
-    private static void removeWirelessRecipe(Consumer<ResourceLocation> consumer, String path, String namespace) {
-        consumer.accept(new ResourceLocation(namespace, "assembler/" + path));
+        consumer.accept(new ResourceLocation("gtmthings", "assembler/" + path));
     }
 
     private static void removeTieredRecipes(Consumer<ResourceLocation> consumer, int length, String prefix) {
+        boolean alwaysAssembler = prefix.startsWith("substation") || prefix.contains("4a") || prefix.contains("16a");
         for (int tier = 0; tier < Math.min(length, VN.length); tier++) {
             String name = VN[tier].toLowerCase(Locale.ROOT);
-            String recipeType = prefix.startsWith("substation") || prefix.contains("4a") || prefix.contains("16a")
-                    ? "assembler/" : tier >= LuV ? "assembly_line/" : "assembler/";
+            String recipeType = alwaysAssembler || tier < LuV ? "assembler/" : "assembly_line/";
             consumer.accept(GTCEu.id(recipeType + prefix + "_" + name));
         }
     }
+
+    private record HatchTierSpec(
+            int tier,
+            Material energyMaterial,
+            Material dynamoMaterial,
+            Supplier<ItemStack> pic,
+            int picCount,
+            TagKey<Item> circuitTag,
+            Supplier<ItemStack> coil,
+            int coilCount,
+            int sodiumPotassium,
+            int solderingAlloy,
+            boolean cleanroom,
+            int researchCwut,
+            int researchEUt) {}
 }

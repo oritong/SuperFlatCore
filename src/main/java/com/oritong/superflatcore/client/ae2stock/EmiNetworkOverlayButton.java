@@ -3,8 +3,9 @@
  */
 package com.oritong.superflatcore.client.ae2stock;
 
-import com.oritong.superflatcore.integration.eaep.ExtendedAEPlus;
+import com.oritong.chocomocha_core.api.client.TooltipBuilder;
 import com.oritong.superflatcore.config.SFConfig;
+import com.oritong.superflatcore.integration.eaep.ExtendedAEPlus;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,9 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
-import java.util.List;
-
-/** EMI 左下角的网络库存开关，与 JEI 共用贴图和配置。 */
+/** EMI bottom-left network stock overlay toggle sharing textures and config with JEI. */
 public final class EmiNetworkOverlayButton {
     public static final int BUTTON_SIZE = 20;
 
@@ -24,8 +23,7 @@ public final class EmiNetworkOverlayButton {
     private static final ResourceLocation DISABLED_TEXTURE =
             ExtendedAEPlus.id("textures/gui/show_ae2_inventory_off.png");
 
-    private EmiNetworkOverlayButton() {
-    }
+    private EmiNetworkOverlayButton() {}
 
     public static void draw(GuiGraphics guiGraphics, int x, int y) {
         ResourceLocation texture = SFConfig.AE2_NETWORK_STOCK_OVERLAY.get()
@@ -40,17 +38,15 @@ public final class EmiNetworkOverlayButton {
                 : "tooltip.extendedae_plus.jei_network_overlay.disabled";
         guiGraphics.renderComponentTooltip(
                 Minecraft.getInstance().font,
-                List.of(
-                        Component.translatable(key),
-                        Component.translatable("tooltip.extendedae_plus.jei_network_overlay.description")
-                                .withStyle(ChatFormatting.GRAY)
-                ),
+                new TooltipBuilder()
+                        .translatable(key)
+                        .line(Component.translatable("tooltip.extendedae_plus.jei_network_overlay.description")
+                                .withStyle(ChatFormatting.GRAY))
+                        .build(),
                 mouseX,
-                mouseY
-        );
+                mouseY);
     }
 
-    /** 即时切换共享配置并播放点击音效。 */
     public static void toggle() {
         SFConfig.AE2_NETWORK_STOCK_OVERLAY.set(!SFConfig.AE2_NETWORK_STOCK_OVERLAY.get());
         SFConfig.AE2_NETWORK_STOCK_OVERLAY.save();

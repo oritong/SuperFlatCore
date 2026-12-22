@@ -9,73 +9,73 @@ import net.minecraft.world.item.ItemStack;
 public final class IndustrialForegoingAugments {
     private static final String AUGMENT_NBT = "TitaniumAugment";
 
-    private IndustrialForegoingAugments() {
-    }
+    private IndustrialForegoingAugments() {}
 
     public static void initializeMissingData(ItemStack stack) {
         if (stack.isEmpty() || stack.getTag() != null && stack.getTag().contains(AUGMENT_NBT, Tag.TAG_COMPOUND)) {
             return;
         }
-
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (itemId == null) {
             return;
         }
-        if ("ifeu".equals(itemId.getNamespace())) {
-            initializeExtraUpgrade(stack, itemId.getPath());
-            return;
-        }
-        if (!"industrialforegoing".equals(itemId.getNamespace())) {
+        String namespace = itemId.getNamespace();
+        String path = itemId.getPath();
+        boolean isIf = "industrialforegoing".equals(namespace);
+        boolean isIfeu = "ifeu".equals(namespace);
+        if (!isIf && !isIfeu) {
             return;
         }
 
-        CompoundTag augment = new CompoundTag();
-        switch (itemId.getPath()) {
-            case "speed_addon_1" -> augment.putFloat("Speed", 2);
-            case "speed_addon_2" -> augment.putFloat("Speed", 3);
-            case "efficiency_addon_1" -> augment.putFloat("Efficiency", 1 - 0.1f);
-            case "efficiency_addon_2" -> augment.putFloat("Efficiency", 1 - 2 * 0.1f);
-            case "processing_addon_1" -> augment.putFloat("Processing", 2);
-            case "processing_addon_2" -> augment.putFloat("Processing", 3);
-            default -> {
-                String path = itemId.getPath();
-                if (!path.startsWith("range_addon")) {
-                    return;
-                }
-                int tier;
-                try {
-                    tier = Integer.parseInt(path.substring("range_addon".length()));
-                } catch (NumberFormatException exception) {
-                    return;
-                }
-                if (tier < 0 || tier > 11) {
-                    return;
-                }
-                augment.putFloat("Range", tier);
-            }
+        CompoundTag augment = createAugmentTag(path, isIf);
+        if (augment != null) {
+            stack.getOrCreateTag().put(AUGMENT_NBT, augment);
         }
-        stack.getOrCreateTag().put(AUGMENT_NBT, augment);
     }
 
-    private static void initializeExtraUpgrade(ItemStack stack, String path) {
-        CompoundTag augment = new CompoundTag();
-        switch (path) {
-            case "speed_addon_3" -> augment.putFloat("Speed", 4);
-            case "speed_addon_4" -> augment.putFloat("Speed", 5);
-            case "speed_addon_5" -> augment.putFloat("Speed", 6);
-            case "speed_addon_6" -> augment.putFloat("Speed", 7);
-            case "efficiency_addon_3" -> augment.putFloat("Efficiency", 1 - 3 * 0.1f);
-            case "efficiency_addon_4" -> augment.putFloat("Efficiency", 1 - 4 * 0.1f);
-            case "efficiency_addon_5" -> augment.putFloat("Efficiency", 1 - 5 * 0.1f);
-            case "efficiency_addon_6" -> augment.putFloat("Efficiency", 1 - 6 * 0.1f);
-            case "processing_addon_3" -> augment.putFloat("Processing", 4);
-            case "processing_addon_4" -> augment.putFloat("Processing", 5);
-            case "processing_addon_5" -> augment.putFloat("Processing", 6);
-            case "processing_addon_6" -> augment.putFloat("Processing", 7);
-            default -> {
-                return;
+    private static CompoundTag createAugmentTag(String path, boolean industrialForegoing) {
+        if (industrialForegoing && path.startsWith("range_addon")) {
+            Integer tier = parseTier(path, "range_addon", 0, 11);
+            if (tier == null) {
+                return null;
             }
+            CompoundTag tag = new CompoundTag();
+            tag.putFloat("Range", tier);
+            return tag;
         }
-        stack.getOrCreateTag().put(AUGMENT_NBT, augment);
+
+        int minTier = industrialForegoing ? 1 : 3;
+        int maxTier = industrialForegoing ? 2 : 6;
+        Integer speedTier = parseTier(path, "speed_addon_", minTier, maxTier);
+        if (speedTier != null) {
+            CompoundTag tag = new CompoundTag();
+            tag.putFloat("Speed", speedTier + 1);
+            return tag;
+        }
+        Integer efficiencyTier = parseTier(path, "efficiency_addon_", minTier, maxTier);
+        if (efficiencyTier != null) {
+            CompoundTag tag = new CompoundTag();
+            tag.putFloat("Efficiency", 1 - efficiencyTier * 0.1f);
+            return tag;
+        }
+        Integer processingTier = parseTier(path, "processing_addon_", minTier, maxTier);
+        if (processingTier != null) {
+            CompoundTag tag = new CompoundTag();
+            tag.putFloat("Processing", processingTier + 1);
+            return tag;
+        }
+        return null;
+    }
+
+    private static Integer parseTier(String path, String prefix, int minTier, int maxTier) {
+        if (!path.startsWith(prefix)) {
+            return null;
+        }
+        try {
+            int tier = Integer.parseInt(path.substring(prefix.length()));
+            return tier >= minTier && tier <= maxTier ? tier : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

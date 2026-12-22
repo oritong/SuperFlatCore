@@ -1,26 +1,35 @@
 package com.oritong.superflatcore.integration.ae2stock;
 
 import appeng.api.stacks.AEKey;
-import com.oritong.superflatcore.client.ae2stock.NetworkStockOverlayClient;
+import com.oritong.chocomocha_core.api.network.NetworkPacket;
+import com.oritong.chocomocha_core.api.network.PacketContext;
+import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
-/** SFC's small, clientbound snapshot/delta packet for the fallback overlay. */
-public record SyncNetworkInventoryPacket(boolean connected, boolean fullUpdate, List<Entry> entries) {
-    public record Entry(long serial, AEKey key, long amount, boolean craftable) {
+/** Small clientbound snapshot/delta packet for the fallback AE2 stock overlay. */
+public record SyncNetworkInventoryPacket(boolean connected, boolean fullUpdate, List<Entry> entries)
+        implements NetworkPacket {
+    public static final ResourceLocation TYPE_ID = SuperFlatCore.id("sync_network_inventory");
+
+    public record Entry(long serial, AEKey key, long amount, boolean craftable) {}
+
+    @Override
+    public ResourceLocation typeId() {
+        return TYPE_ID;
     }
 
-    public static void encode(SyncNetworkInventoryPacket packet, FriendlyByteBuf buffer) {
-        buffer.writeBoolean(packet.connected);
-        buffer.writeBoolean(packet.fullUpdate);
-        buffer.writeVarInt(packet.entries.size());
-        for (Entry entry : packet.entries) {
+    @Override
+    public void encode(FriendlyByteBuf buffer) {
+        buffer.writeBoolean(connected);
+        buffer.writeBoolean(fullUpdate);
+        buffer.writeVarInt(entries.size());
+        for (Entry entry : entries) {
             buffer.writeLong(entry.serial);
             buffer.writeBoolean(entry.key != null);
             if (entry.key != null) {
@@ -44,8 +53,7 @@ public record SyncNetworkInventoryPacket(boolean connected, boolean fullUpdate, 
         return new SyncNetworkInventoryPacket(connected, fullUpdate, entries);
     }
 
-    public static void handle(SyncNetworkInventoryPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(SyncNetworkInventoryPacket packet, PacketContext context) {
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             if (packet.connected) {
                 NetworkItemCache.INSTANCE.handleUpdate(packet.fullUpdate, packet.entries);
@@ -53,6 +61,5 @@ public record SyncNetworkInventoryPacket(boolean connected, boolean fullUpdate, 
                 NetworkItemCache.INSTANCE.clear();
             }
         }));
-        context.setPacketHandled(true);
     }
 }

@@ -1,10 +1,9 @@
 package com.oritong.superflatcore.integration.occultism;
 
+import com.oritong.superflatcore.compat.diamondcore.gtnn.GTNNBedrockOreMinerRestrictions;
 import dev.arbor.gtnn.api.recipe.OresHelper;
 import kotlin.Pair;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.LazyOptional;
@@ -16,10 +15,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class OccultismGtnnMiningIntegration {
-    private static final Set<ResourceLocation> BANNED_OUTPUTS = Set.of(
-            new ResourceLocation("gtceu", "raw_bauxite"),
-            new ResourceLocation("gtceu", "raw_coal"));
-
     private OccultismGtnnMiningIntegration() {}
 
     public static void handleMine(Level level, LazyOptional<ItemStackHandler> inputOptional,
@@ -69,19 +64,14 @@ public final class OccultismGtnnMiningIntegration {
             if (!entry.getFirst().contains(level.dimension())) {
                 continue;
             }
-
             Pair<Integer, ItemStack> weightedOutput = entry.getSecond();
             int weight = weightedOutput.getFirst();
             ItemStack stack = weightedOutput.getSecond();
-            if (weight > 0 && stack != null && !isBanned(stack)) {
-                ores.add(new WeightedOre(weight, stack.copy()));
+            if (weight > 0 && stack != null && !stack.isEmpty() && !GTNNBedrockOreMinerRestrictions.isBanned(stack)) {
+                ores.add(new WeightedOre(weight, stack));
             }
         }
         return ores;
-    }
-
-    private static boolean isBanned(ItemStack stack) {
-        return !stack.isEmpty() && BANNED_OUTPUTS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private record WeightedOre(int weight, ItemStack stack) {}

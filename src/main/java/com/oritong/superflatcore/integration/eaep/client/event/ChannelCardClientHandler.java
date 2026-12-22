@@ -6,7 +6,7 @@ package com.oritong.superflatcore.integration.eaep.client.event;
 
 import com.oritong.superflatcore.integration.eaep.ExtendedAEPlus;
 import com.oritong.superflatcore.integration.eaep.init.ModItems;
-import com.oritong.superflatcore.integration.eaep.init.ModNetwork;
+import com.oritong.superflatcore.network.SFNetwork;
 import com.oritong.superflatcore.integration.eaep.network.ChannelCardBindPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -44,6 +44,6 @@ public class ChannelCardClientHandler {
 
         // 发送网络包到服务端
         InteractionHand hand = event.getHand();
-        ModNetwork.CHANNEL.sendToServer(new ChannelCardBindPacket(hand));
+        SFNetwork.sendToServer(new ChannelCardBindPacket(hand));
     }
 }

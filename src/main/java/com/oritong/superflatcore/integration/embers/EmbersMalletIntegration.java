@@ -1,13 +1,11 @@
 package com.oritong.superflatcore.integration.embers;
 
 import com.oritong.superflatcore.SuperFlatCore;
-import com.rekindled.embers.EmbersClientEvents;
 import com.rekindled.embers.api.EmbersAPI;
 import com.rekindled.embers.api.misc.HammerTarget;
 import com.rekindled.embers.api.power.IEmberPacketProducer;
 import com.rekindled.embers.api.power.IEmberPacketReceiver;
 import com.rekindled.embers.api.power.ITargetable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,18 +21,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
-
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
 public final class EmbersMalletIntegration {
-    private static final TagKey<Item> CRAFTING_MALLETS = ItemTags.create(new ResourceLocation("gtceu",
-            "tools/crafting_mallets"));
+    private static final TagKey<Item> CRAFTING_MALLETS =
+            ItemTags.create(new ResourceLocation("gtceu", "tools/crafting_mallets"));
+    private static final String TAG_TARGET_WORLD = "targetWorld";
+    private static final String TAG_TARGET_FACE = "targetFace";
+    private static final String TAG_TARGET_X = "targetX";
+    private static final String TAG_TARGET_Y = "targetY";
+    private static final String TAG_TARGET_Z = "targetZ";
     private static boolean registered;
 
     private EmbersMalletIntegration() {}
@@ -54,7 +56,6 @@ public final class EmbersMalletIntegration {
         if (!isCraftingMallet(stack)) {
             return;
         }
-
         InteractionResult result = useMalletOnEmberTarget(stack, event.getLevel(), event.getPos(), event.getFace());
         if (result.consumesAction()) {
             event.setCancellationResult(result);
@@ -66,11 +67,12 @@ public final class EmbersMalletIntegration {
                                                             Direction clickedFace) {
         CompoundTag nbt = stack.getOrCreateTag();
         BlockEntity tile = level.getBlockEntity(pos);
-        if (nbt.contains("targetWorld") && level.dimension().location().toString().equals(nbt.getString("targetWorld"))) {
-            BlockPos targetPos = new BlockPos(nbt.getInt("targetX"), nbt.getInt("targetY"), nbt.getInt("targetZ"));
+        String currentDim = level.dimension().location().toString();
+        if (nbt.contains(TAG_TARGET_WORLD) && currentDim.equals(nbt.getString(TAG_TARGET_WORLD))) {
+            BlockPos targetPos = new BlockPos(nbt.getInt(TAG_TARGET_X), nbt.getInt(TAG_TARGET_Y), nbt.getInt(TAG_TARGET_Z));
             BlockEntity targetTile = level.getBlockEntity(targetPos);
             if (targetTile instanceof ITargetable targetable && targetTile instanceof IEmberPacketProducer producer) {
-                Direction face = Direction.byName(nbt.getString("targetFace"));
+                Direction face = Direction.byName(nbt.getString(TAG_TARGET_FACE));
                 if (face == null) {
                     return InteractionResult.PASS;
                 }
@@ -79,29 +81,36 @@ public final class EmbersMalletIntegration {
                     targetable.setTargetPosition(pos, face);
                     receiver.setIncomingDirection(calculateIncomingDirection(pos, targetPos, motion));
                     playHammerSound(level, pos, 1.5f);
-                    nbt.remove("targetWorld");
+                    clearTargetTags(nbt);
                     return InteractionResult.SUCCESS;
                 }
             }
         }
 
         if (tile instanceof IEmberPacketProducer producer && tile instanceof ITargetable) {
-            if (clickedFace == null) {
+            if (clickedFace == null || producer.getEmittingDirection(clickedFace) == null) {
                 return InteractionResult.PASS;
             }
-            if (producer.getEmittingDirection(clickedFace) == null) {
-                return InteractionResult.PASS;
-            }
-            nbt.putString("targetWorld", level.dimension().location().toString());
-            nbt.putString("targetFace", clickedFace.getName());
-            nbt.putInt("targetX", pos.getX());
-            nbt.putInt("targetY", pos.getY());
-            nbt.putInt("targetZ", pos.getZ());
+            nbt.putString(TAG_TARGET_WORLD, currentDim);
+            nbt.putString(TAG_TARGET_FACE, clickedFace.getName());
+            nbt.putInt(TAG_TARGET_X, pos.getX());
+            nbt.putInt(TAG_TARGET_Y, pos.getY());
+            nbt.putInt(TAG_TARGET_Z, pos.getZ());
             playHammerSound(level, pos, 1.95f);
-            clearClientTarget(level);
+            if (level.isClientSide) {
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> EmbersMalletClientHelper::clearLastTarget);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    private static void clearTargetTags(CompoundTag nbt) {
+        nbt.remove(TAG_TARGET_WORLD);
+        nbt.remove(TAG_TARGET_FACE);
+        nbt.remove(TAG_TARGET_X);
+        nbt.remove(TAG_TARGET_Y);
+        nbt.remove(TAG_TARGET_Z);
     }
 
     private static Vec3 calculateIncomingDirection(BlockPos pos, BlockPos targetPos, Vec3 motion) {
@@ -111,6 +120,9 @@ public final class EmbersMalletIntegration {
         for (int i = 0; i <= 80; ++i) {
             Vec3 targetVector = hitPos.subtract(newPos);
             double length = targetVector.length();
+            if (length <= 1.0E-9) {
+                break;
+            }
             targetVector = targetVector.scale(0.3 / length);
             double weight = 0;
             if (length <= 3) {
@@ -131,10 +143,7 @@ public final class EmbersMalletIntegration {
 
     private static HammerTarget getHammerTarget(Player player) {
         HammerTarget mainHandTarget = getHammerTarget(player, player.getMainHandItem());
-        if (mainHandTarget != null) {
-            return mainHandTarget;
-        }
-        return getHammerTarget(player, player.getOffhandItem());
+        return mainHandTarget != null ? mainHandTarget : getHammerTarget(player, player.getOffhandItem());
     }
 
     private static HammerTarget getHammerTarget(Player player, ItemStack stack) {
@@ -142,15 +151,15 @@ public final class EmbersMalletIntegration {
             return null;
         }
         CompoundTag nbt = stack.getTag();
-        if (nbt == null || !nbt.contains("targetWorld")
-                || !player.level().dimension().location().toString().equals(nbt.getString("targetWorld"))) {
+        if (nbt == null || !nbt.contains(TAG_TARGET_WORLD)
+                || !player.level().dimension().location().toString().equals(nbt.getString(TAG_TARGET_WORLD))) {
             return null;
         }
-        Direction face = Direction.byName(nbt.getString("targetFace"));
+        Direction face = Direction.byName(nbt.getString(TAG_TARGET_FACE));
         if (face == null) {
             return null;
         }
-        return new HammerTarget(new BlockPos(nbt.getInt("targetX"), nbt.getInt("targetY"), nbt.getInt("targetZ")), face);
+        return new HammerTarget(new BlockPos(nbt.getInt(TAG_TARGET_X), nbt.getInt(TAG_TARGET_Y), nbt.getInt(TAG_TARGET_Z)), face);
     }
 
     public static boolean isCraftingMallet(ItemStack stack) {
@@ -160,16 +169,5 @@ public final class EmbersMalletIntegration {
     private static void playHammerSound(Level level, BlockPos pos, float pitchBase) {
         level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.ANVIL_LAND,
                 SoundSource.BLOCKS, 0.5f, pitchBase + level.random.nextFloat() * 0.2f, false);
-    }
-
-    private static void clearClientTarget(Level level) {
-        if (level.isClientSide) {
-            clearClientTarget();
-        }
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void clearClientTarget() {
-        EmbersClientEvents.lastTarget = null;
     }
 }

@@ -34,11 +34,21 @@ public final class PccardSlotState {
     }
 
     static boolean isDisableSlotFlagSet() {
-        if (Boolean.getBoolean(DISABLE_SLOT_PROPERTY)) {
-            return true;
+        String prop = System.getProperty(DISABLE_SLOT_PROPERTY);
+        if (prop != null) {
+            return prop.isEmpty() || Boolean.parseBoolean(prop);
         }
         List<String> args = ManagementFactory.getRuntimeMXBean().getInputArguments();
         String prefix = "-D" + DISABLE_SLOT_PROPERTY;
-        return args.stream().anyMatch(arg -> arg.equals(prefix) || arg.startsWith(prefix + "="));
+        for (String arg : args) {
+            if (arg.equals(prefix)) {
+                return true;
+            }
+            if (arg.startsWith(prefix + "=")) {
+                String value = arg.substring(prefix.length() + 1);
+                return value.isEmpty() || Boolean.parseBoolean(value);
+            }
+        }
+        return false;
     }
 }

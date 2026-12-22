@@ -1,9 +1,9 @@
 package com.oritong.superflatcore.registry;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.fluid.LatexFluidType;
 import com.tterrag.registrate.util.entry.FluidEntry;
-
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 
@@ -25,7 +26,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public final class SFFluids {
     public static final String ORITONG_NAMESPACE = "oritong";
-    private static final ResourceLocation GTCEU_ITEM_TAB = new ResourceLocation("gtceu", "item");
+    private static final ResourceLocation GTCEU_ITEM_TAB = GTCEu.id("item");
 
     public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(
             ForgeRegistries.Keys.FLUID_TYPES, ORITONG_NAMESPACE);
@@ -42,8 +43,7 @@ public final class SFFluids {
     public static final RegistryObject<FlowingFluid> FLOWING_LATEX = FLUIDS.register("flowing_latex",
             () -> new ForgeFlowingFluid.Flowing(latexProperties()));
     public static final RegistryObject<LiquidBlock> LATEX_BLOCK = BLOCKS.register("latex",
-            () -> new LiquidBlock(LATEX, net.minecraft.world.level.block.state.BlockBehaviour.Properties.copy(Blocks.WATER)
-                    .noLootTable()));
+            () -> new LiquidBlock(LATEX, BlockBehaviour.Properties.copy(Blocks.WATER).noLootTable()));
     public static final RegistryObject<BucketItem> LATEX_BUCKET = ITEMS.register("latex_bucket",
             () -> new BucketItem(LATEX, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 

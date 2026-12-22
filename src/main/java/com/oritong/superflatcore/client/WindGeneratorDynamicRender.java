@@ -22,9 +22,6 @@ public class WindGeneratorDynamicRender extends DynamicRender<WindGeneratorMachi
     public static final DynamicRenderType<WindGeneratorMachine, WindGeneratorDynamicRender> TYPE =
             new DynamicRenderType<>(CODEC);
 
-    private static float lastItemFrameTime;
-    private static int itemAngle;
-
     private ModelWindGenerator model;
 
     @Override
@@ -59,13 +56,9 @@ public class WindGeneratorDynamicRender extends DynamicRender<WindGeneratorMachi
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        float partialTick = minecraft.getFrameTime();
-        if (lastItemFrameTime != partialTick) {
-            if (minecraft.level != null) {
-                itemAngle = (itemAngle + 2) % 360;
-            }
-            lastItemFrameTime = partialTick;
-        }
+        double itemAngle = minecraft.level == null
+                ? 0.0
+                : ((minecraft.level.getGameTime() + minecraft.getFrameTime()) * 2.0) % 360.0;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.mulPose(Axis.ZP.rotationDegrees(180));

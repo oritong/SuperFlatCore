@@ -42,10 +42,6 @@ public final class ProportionalInputLogic {
         return modified;
     }
 
-    public static boolean isProportionalInputRecipe(GTRecipe recipe) {
-        return recipe != null && recipe.data != null && recipe.data.getBoolean(DATA_KEY);
-    }
-
     public static boolean inputsAreProportional(IRecipeCapabilityHolder holder, GTRecipe recipe) {
         List<Requirement> requirements = collectRequirements(recipe);
         if (requirements.size() < 2) {
@@ -69,13 +65,6 @@ public final class ProportionalInputLogic {
         }
 
         return multiplier > 0;
-    }
-
-    public static GTRecipe withoutOutputs(GTRecipe recipe) {
-        GTRecipe voidedRecipe = recipe.copy();
-        voidedRecipe.outputs.clear();
-        voidedRecipe.tickOutputs.clear();
-        return voidedRecipe;
     }
 
     private static List<Requirement> collectRequirements(GTRecipe recipe) {
@@ -158,11 +147,15 @@ public final class ProportionalInputLogic {
     }
 
     private static boolean sameFluidIngredient(FluidIngredient first, FluidIngredient second) {
-        FluidIngredient firstCopy = first.copy();
-        FluidIngredient secondCopy = second.copy();
-        firstCopy.setAmount(1);
-        secondCopy.setAmount(1);
-        return firstCopy.equals(secondCopy);
+        if (first == second) {
+            return true;
+        }
+        if (first.getAmount() == second.getAmount()) {
+            return first.equals(second);
+        }
+        FluidIngredient resized = first.copy();
+        resized.setAmount(second.getAmount());
+        return resized.equals(second);
     }
 
     private static long saturatedAdd(long left, long right) {

@@ -1,5 +1,6 @@
 package com.oritong.superflatcore.event;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.world.WorldSpawnPosition;
 
@@ -26,11 +27,10 @@ public final class WorldSpawnCommandEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("spawn")
-                .requires(source -> true)
                 .executes(context -> teleportToWorldSpawn(context.getSource())));
     }
 
-    private static int teleportToWorldSpawn(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int teleportToWorldSpawn(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel overworld = source.getServer().overworld();
         var target = WorldSpawnPosition.find(overworld, player);

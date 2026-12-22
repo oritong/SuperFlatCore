@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.pattern.error.PatternError;
 import com.gregtechceu.gtceu.api.pattern.error.PatternStringError;
 import com.gregtechceu.gtceu.api.pattern.error.SinglePredicateError;
 import com.gregtechceu.gtceu.common.item.TooltipBehavior;
+import com.oritong.chocomocha_core.api.client.TooltipBuilder;
 import com.oritong.superflatcore.registry.SFItems;
 
 import net.minecraft.ChatFormatting;
@@ -31,11 +32,12 @@ import java.util.function.Consumer;
  * highlighting. This mirrors GTOCore's structure detection workflow while remaining compatible with GTM 7.5.3.
  */
 public final class StructureDetectBehavior extends TooltipBehavior implements IToolBehavior, IInteractionItem {
-    public static final StructureDetectBehavior INSTANCE = new StructureDetectBehavior(lines -> {
-        lines.add(Component.translatable("item.superflatcore.structure_detect.tooltip.0"));
-        lines.add(Component.translatable("item.superflatcore.structure_detect.tooltip.1"));
-        lines.add(Component.translatable("item.superflatcore.structure_detect.tooltip.2"));
-    });
+    public static final StructureDetectBehavior INSTANCE = new StructureDetectBehavior(lines ->
+            new TooltipBuilder()
+                    .translatable("item.superflatcore.structure_detect.tooltip.0")
+                    .translatable("item.superflatcore.structure_detect.tooltip.1")
+                    .translatable("item.superflatcore.structure_detect.tooltip.2")
+                    .appendTo(lines));
 
     private static final String ERROR_POS_TAG = "error_pos";
     private static final String POSITIONS_TAG = "pos";

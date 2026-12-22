@@ -1,6 +1,7 @@
 package com.oritong.superflatcore.integration.rainrot;
 
 import com.oritong.superflatcore.mixin.ItemFoodPropertiesAccessor;
+import com.oritong.superflatcore.mixin.ItemMaxStackSizeAccessor;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
@@ -10,6 +11,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class RainrotDrinkIntegration {
+    private static final ResourceLocation DATA_PEARL_ID = new ResourceLocation("rainrot", "data_pearl");
     private static final ResourceLocation[] FIVE_PEBBSI_IDS = {
             new ResourceLocation("rainrot", "five_pebbsi_classic"),
             new ResourceLocation("rainrot", "five_pebbsi_rubicon"),
@@ -30,6 +32,10 @@ public final class RainrotDrinkIntegration {
                 if (item != null) {
                     ((ItemFoodPropertiesAccessor) item).superflatcore$setFoodProperties(ALWAYS_EAT_FIVE_PEBBSI);
                 }
+            }
+            Item dataPearl = ForgeRegistries.ITEMS.getValue(DATA_PEARL_ID);
+            if (dataPearl != null) {
+                ((ItemMaxStackSizeAccessor) dataPearl).superflatcore$setMaxStackSize(64);
             }
         });
     }

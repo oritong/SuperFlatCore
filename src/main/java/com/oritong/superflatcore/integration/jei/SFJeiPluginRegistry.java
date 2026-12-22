@@ -1,7 +1,8 @@
 package com.oritong.superflatcore.integration.jei;
 
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
+import com.oritong.superflatcore.client.ae2pattern.PatternRecipeContext;
 import mezz.jei.api.IModPlugin;
-import net.minecraftforge.fml.ModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -92,9 +93,7 @@ public final class SFJeiPluginRegistry {
             "net.creeperhost.polylib.compat.jei.PolyJEIPlugin",
             "ca.teamdman.sfmgui.client.jei.SfmGuiJeiPlugin",
             "mezz.itemzoom.client.compat.JeiModPlugin",
-            "com.pureneko.vjrm.client.VjrmJeiPlugin",
-            "com.oritong.superflatcore.integration.jei.SFBlackHoleJeiPlugin",
-            "com.oritong.superflatcore.integration.jei.SFCuttingBoardJeiPlugin"
+            "com.pureneko.vjrm.client.VjrmJeiPlugin"
     );
 
     private SFJeiPluginRegistry() {
@@ -102,12 +101,11 @@ public final class SFJeiPluginRegistry {
 
     public static List<IModPlugin> createPlugins() {
         Set<String> uniqueClasses = new LinkedHashSet<>(PLUGIN_CLASSES);
-        if (ModList.get().isLoaded("extendedae_plus")) {
+        boolean hasEaep = ChocoPlatform.services().isModLoaded("extendedae_plus");
+        if (hasEaep) {
             uniqueClasses.add(EXTENDED_AE_PLUS_PLUGIN_CLASS);
-        } else {
-            uniqueClasses.add("com.oritong.superflatcore.client.ae2pattern.PatternRecipeContext");
         }
-        List<IModPlugin> plugins = new ArrayList<>(uniqueClasses.size());
+        List<IModPlugin> plugins = new ArrayList<>(uniqueClasses.size() + 3);
         for (String className : uniqueClasses) {
             try {
                 Class<?> pluginClass = Class.forName(className);
@@ -117,9 +115,14 @@ public final class SFJeiPluginRegistry {
                 }
                 Constructor<?> constructor = pluginClass.getDeclaredConstructor();
                 plugins.add((IModPlugin) constructor.newInstance());
-            } catch (ReflectiveOperationException | LinkageError ignored) {
-                // Optional integrations are allowed to be absent from a client.
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.debug("Skipping optional JEI plugin {}: {}", className, e.toString());
             }
+        }
+        plugins.add(new SFBlackHoleJeiPlugin());
+        plugins.add(new SFCuttingBoardJeiPlugin());
+        if (!hasEaep) {
+            plugins.add(new PatternRecipeContext());
         }
         LOGGER.info("Loaded {} explicit JEI plugins without Forge annotation scanning", plugins.size());
         return plugins;

@@ -21,7 +21,6 @@ import com.oritong.superflatcore.recipe.SFRecipeModifiers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Registers the Isothermal Precision Extruder multiblock machine.
@@ -64,10 +63,7 @@ public final class SFIsothermalExtruderMachines {
     }
 
     private static BlockPattern buildPattern(MultiblockMachineDefinition definition) {
-        Block teleporterFrame = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("mekanism", "teleporter_frame"));
-        if (teleporterFrame == null) {
-            throw new IllegalStateException("Required block mekanism:teleporter_frame is not registered");
-        }
+        Block teleporterFrame = SFBlockLookup.requireBlock(new ResourceLocation("mekanism", "teleporter_frame"));
         FactoryBlockPattern builder = FactoryBlockPattern.start();
         for (String[] aisle : IsothermalPrecisionExtruderRules.PATTERN_AISLES) {
             builder.aisle(aisle);

@@ -1,5 +1,6 @@
 package com.oritong.superflatcore.block;
 
+import com.oritong.superflatcore.registry.SFBlocks;
 import com.oritong.superflatcore.registry.SFMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -8,12 +9,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -78,7 +80,7 @@ public class WindGeneratorCollisionBlock extends Block {
 
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
-                                       boolean willHarvest, net.minecraft.world.level.material.FluidState fluid) {
+                                       boolean willHarvest, FluidState fluid) {
         if (willHarvest) {
             return true;
         }
@@ -125,7 +127,7 @@ public class WindGeneratorCollisionBlock extends Block {
                 continue;
             }
             if (current.isAir() || current.canBeReplaced()) {
-                BlockState collisionState = com.oritong.superflatcore.registry.SFBlocks.WIND_GENERATOR_COLLISION.get()
+                BlockState collisionState = SFBlocks.WIND_GENERATOR_COLLISION.get()
                         .defaultBlockState().setValue(PART, part);
                 if (!current.equals(collisionState)) {
                     level.setBlock(partPos, collisionState, 3);
@@ -150,7 +152,7 @@ public class WindGeneratorCollisionBlock extends Block {
         }
         for (int part = 1; part <= 4; part++) {
             BlockPos partPos = rootPos.above(part);
-            if (level.getBlockState(partPos).is(com.oritong.superflatcore.registry.SFBlocks.WIND_GENERATOR_COLLISION.get())) {
+            if (level.getBlockState(partPos).is(SFBlocks.WIND_GENERATOR_COLLISION.get())) {
                 level.removeBlock(partPos, false);
             }
         }

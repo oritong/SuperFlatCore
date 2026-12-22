@@ -20,7 +20,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.CraftingHelper;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
@@ -29,6 +31,7 @@ import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
 public final class ToolAssemblyRecipes {
     public static final String CHARGE_INGREDIENT = "superflatcore:tool_charge_ingredient";
     public static final String UPGRADE_INGREDIENT = "superflatcore:tool_upgrade_ingredient";
+    private static Map<GTToolType, Integer> manualCircuitCache;
 
     private ToolAssemblyRecipes() {}
 
@@ -113,12 +116,20 @@ public final class ToolAssemblyRecipes {
     }
 
     private static int manualCircuit(GTToolType type) {
-        // Stable across material iteration order; avoids sword/file, axe/hoe, etc. collisions.
-        List<GTToolType> types = GTToolType.getTypes().values().stream()
-                .filter(tool -> tool.electricTier < 0)
-                .sorted(Comparator.comparing(tool -> tool.name))
-                .toList();
-        int circuit = types.indexOf(type) + 1;
+        Map<GTToolType, Integer> circuits = manualCircuitCache;
+        if (circuits == null) {
+            // Stable across material iteration order; avoids sword/file, axe/hoe, etc. collisions.
+            List<GTToolType> types = GTToolType.getTypes().values().stream()
+                    .filter(tool -> tool.electricTier < 0)
+                    .sorted(Comparator.comparing(tool -> tool.name))
+                    .toList();
+            circuits = new HashMap<>(types.size());
+            for (int i = 0; i < types.size(); i++) {
+                circuits.put(types.get(i), i + 1);
+            }
+            manualCircuitCache = circuits;
+        }
+        int circuit = circuits.getOrDefault(type, 0);
         if (circuit < 1 || circuit > 32) {
             throw new IllegalStateException("No tool assembly circuit for " + type.name);
         }

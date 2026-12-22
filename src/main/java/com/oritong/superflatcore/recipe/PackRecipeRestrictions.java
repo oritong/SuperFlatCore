@@ -3,6 +3,7 @@ package com.oritong.superflatcore.recipe;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import dev.arbor.gtnn.api.registry.GTRecipeEvent;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +25,14 @@ public final class PackRecipeRestrictions {
     private static final Set<String> TINKERS_CATEGORIES = Set.of("modifiers", "tool_recipes", "worktable");
     private static final Set<String> INDUSTRIAL_OUTPUTS = Set.of(
             "industrialforegoing:meat", "industrialforegoing:pink_slime", "industrialforegoing:dryrubber");
+    private static final Pattern ENERGY_HATCH_PATTERN =
+            Pattern.compile("^(?:[a-z0-9]+_)?energy_(input|output)_hatch(?:_(4a|16a))?$");
+    private static final Pattern SUBSTATION_HATCH_PATTERN =
+            Pattern.compile("^(?:[a-z0-9]+_)?substation_(input|output)_hatch_64a$");
+    private static final Pattern GTNN_HEAVY_PLATE_PATTERN =
+            Pattern.compile("implode_heavy_plate_t[1-4]_(tnt|powderbarrel|dynamite|itnt|bomb)");
+    private static final RegistryAccess REGISTRY_ACCESS =
+            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
 
     private PackRecipeRestrictions() {}
 
@@ -91,8 +100,7 @@ public final class PackRecipeRestrictions {
             return false;
         }
 
-        ItemStack result = recipe.getResultItem(
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        ItemStack result = recipe.getResultItem(REGISTRY_ACCESS);
         if (result.isEmpty()) {
             return false;
         }
@@ -104,14 +112,14 @@ public final class PackRecipeRestrictions {
         }
 
         String path = outputId.getPath();
-        return path.matches("^(?:[a-z0-9]+_)?energy_(input|output)_hatch(?:_(4a|16a))?$")
-                || path.matches("^(?:[a-z0-9]+_)?substation_(input|output)_hatch_64a$");
+        return ENERGY_HATCH_PATTERN.matcher(path).matches()
+                || SUBSTATION_HATCH_PATTERN.matcher(path).matches();
     }
 
     /** GTNN registers four tiers of heavy alloy plates with five explosive variants each. */
     public static boolean removesGTNNHeavyAlloyPlateRecipe(ResourceLocation id) {
         return "gtceu".equals(id.getNamespace())
-                && id.getPath().matches("implode_heavy_plate_t[1-4]_(tnt|powderbarrel|dynamite|itnt|bomb)");
+                && GTNN_HEAVY_PLATE_PATTERN.matcher(id.getPath()).matches();
     }
 
     /** Remove GTNN's generated implosion recipes by their actual output items. */

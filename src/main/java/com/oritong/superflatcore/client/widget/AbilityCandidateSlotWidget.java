@@ -2,9 +2,7 @@ package com.oritong.superflatcore.client.widget;
 
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemStackHandler;
-
+import com.oritong.superflatcore.SuperFlatCore;
 import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.recipe.EmiIngredientRecipe;
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -12,9 +10,11 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.List;
 import java.util.Objects;
@@ -28,7 +28,9 @@ public final class AbilityCandidateSlotWidget extends SlotWidget {
         super(new ItemStackHandler(1), 0, x, y, false, false);
         this.candidates = candidates.stream().map(ItemStack::copy).toList();
         this.abilities = List.copyOf(abilities);
-        setItem(this.candidates.get(0).copy(), false);
+        if (!this.candidates.isEmpty()) {
+            setItem(this.candidates.get(0).copy(), false);
+        }
         setCanTakeItems(false);
         setCanPutItems(false);
     }
@@ -45,7 +47,7 @@ public final class AbilityCandidateSlotWidget extends SlotWidget {
     /** A short, paginated list page rendered by EMI's ingredient-browser recipe widget. */
     private static final class AvailableAbilityPartsRecipe extends EmiIngredientRecipe {
         private static final ResourceLocation CATEGORY_ID =
-                new ResourceLocation("superflatcore", "available_ability_parts");
+                SuperFlatCore.id("available_ability_parts");
         private static final EmiRecipeCategory CATEGORY =
                 new EmiRecipeCategory(CATEGORY_ID, EmiStack.of(Items.IRON_BARS));
 
@@ -60,7 +62,7 @@ public final class AbilityCandidateSlotWidget extends SlotWidget {
                     .toList();
             this.ingredient = EmiIngredient.of(stacks.stream().map(stack -> (EmiIngredient) stack).toList());
             String identity = String.join("_", abilities);
-            this.id = new ResourceLocation("superflatcore",
+            this.id = SuperFlatCore.id(
                     "available_ability_parts/" + Integer.toUnsignedString(Objects.hash(identity, stacks), 16));
         }
 
@@ -92,7 +94,7 @@ public final class AbilityCandidateSlotWidget extends SlotWidget {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             super.addWidgets(widgets);
-            widgets.addText(net.minecraft.network.chat.Component.translatable(
+            widgets.addText(Component.translatable(
                     "superflatcore.multiblock.ability.available"), 2, 14, 0x404040, false);
         }
     }

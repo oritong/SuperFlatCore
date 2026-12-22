@@ -46,14 +46,14 @@ public class DontTouchMeItem extends Item {
         if (stack.isEmpty() || !stack.hasTag()) {
             return 0;
         }
-        return Mth.clamp(stack.getOrCreateTag().getInt(STAGE_KEY), 0, MAX_STAGE);
+        return Mth.clamp(stack.getTag().getInt(STAGE_KEY), 0, MAX_STAGE);
     }
 
     public static long getLastUseTick(ItemStack stack) {
         if (stack.isEmpty() || !stack.hasTag()) {
             return 0L;
         }
-        return stack.getOrCreateTag().getLong(LAST_USE_KEY);
+        return stack.getTag().getLong(LAST_USE_KEY);
     }
 
     public static void resetStage(ItemStack stack) {

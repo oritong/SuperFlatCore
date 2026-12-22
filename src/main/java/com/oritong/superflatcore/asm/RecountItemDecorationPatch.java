@@ -1,7 +1,6 @@
 package com.oritong.superflatcore.asm;
 
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -20,7 +19,8 @@ public final class RecountItemDecorationPatch {
 
     public static void apply(ClassNode target) {
         for (MethodNode method : target.methods) {
-            if (!method.desc.equals(HANDLER_DESCRIPTOR) || !belongsToRecount(method)) {
+            if (!method.desc.equals(HANDLER_DESCRIPTOR)
+                    || !AsmMixinUtils.belongsToMixin(method, RECOUNT_MIXIN)) {
                 continue;
             }
             MethodInsnNode cancel = null;
@@ -55,26 +55,9 @@ public final class RecountItemDecorationPatch {
             callback.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BRIDGE, "render",
                     "(Lnet/minecraft/client/gui/GuiGraphics;" + ARGUMENTS + ")V", false));
             method.instructions.insertBefore(cancel, callback);
-            method.maxStack = Math.max(method.maxStack, 6);
+            method.maxStack = Math.max(method.maxStack + 5, 6);
             return;
         }
         throw new IllegalStateException("Could not find Recount's merged item-decoration handler");
-    }
-
-    private static boolean belongsToRecount(MethodNode method) {
-        if (method.visibleAnnotations == null) {
-            return false;
-        }
-        for (AnnotationNode annotation : method.visibleAnnotations) {
-            if (!annotation.desc.equals("Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;")) {
-                continue;
-            }
-            for (int i = 0; i < annotation.values.size(); i += 2) {
-                if (annotation.values.get(i).equals("mixin") && annotation.values.get(i + 1).equals(RECOUNT_MIXIN)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 }

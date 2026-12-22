@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.oritong.superflatcore.SuperFlatCore;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
@@ -24,7 +23,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 public class MultipleRecipesLogic extends RecipeLogic {
     private static final int MAX_SELECTED_RECIPES = 64;
@@ -32,13 +30,15 @@ public class MultipleRecipesLogic extends RecipeLogic {
     private static final int MIN_SYNTHETIC_DURATION = 20;
     private static final int MAX_SYNTHETIC_DURATION = 20 * 500;
     private static final ResourceLocation SYNTHETIC_RECIPE_ID = SuperFlatCore.id("multiple_recipe_batch");
+
     public MultipleRecipesLogic(IRecipeLogicMachine machine) {
         super(machine);
     }
 
     @Override
     public void findAndHandleRecipe() {
-        if (machine instanceof ManaOppressorMachine manaMachine && manaMachine.isOppressionMode()) {
+        IMultiRecipeBatchMachine batchHook = machine instanceof IMultiRecipeBatchMachine hook ? hook : null;
+        if (batchHook != null && batchHook.shouldUseSingleRecipeMode()) {
             findAndHandleSingleRecipe();
             return;
         }
@@ -49,124 +49,117 @@ public class MultipleRecipesLogic extends RecipeLogic {
         failureReasonMap.clear();
         chanceCaches.clear();
 
-        ManaOppressorMachine manaMachine = machine instanceof ManaOppressorMachine mana ? mana : null;
         if (!machine.hasCapabilityProxies()) {
             setIdle();
             recipeDirty = false;
             return;
         }
 
-        List<GTRecipe> infusionRecipes = manaMachine == null ? List.of() : manaMachine.getInfusionGTRecipes();
-        Iterator<GTRecipe> iterator = manaMachine != null
-                ? infusionRecipes.iterator()
-                : searchRecipe();
-        if (iterator == null) {
-            setIdle();
-            recipeDirty = false;
-            return;
+        if (batchHook != null) {
+            batchHook.beginBatchSearch();
         }
-
-        BatchAccumulator accumulator = new BatchAccumulator();
-        List<Selection> selections = new ArrayList<>();
-        Map<String, Integer> rejections = new TreeMap<>();
-        int scanned = 0;
-
-        while (iterator.hasNext()
-                && scanned++ < MAX_SCANNED_RECIPES
-                && selections.size() < MAX_SELECTED_RECIPES) {
-            GTRecipe origin = iterator.next();
-            Selection selection = createSelection(origin, rejections);
-            if (selection == null) {
-                continue;
-            }
-            if (!accumulator.canAcceptEnergy(selection)) {
-                rejections.merge("mixed-energy-modes", 1, Integer::sum);
-                continue;
-            }
-            if (!accumulator.canAcceptMana(selection)) {
-                rejections.merge("insufficient-mana", 1, Integer::sum);
-                continue;
+        try {
+            Iterator<GTRecipe> customIterator = batchHook == null ? null : batchHook.createBatchRecipeIterator();
+            Iterator<GTRecipe> iterator = customIterator != null ? customIterator : searchRecipe();
+            if (iterator == null) {
+                setIdle();
+                recipeDirty = false;
+                return;
             }
 
-            ActionResult individualResult = RecipeHelper.matchRecipe(machine, selection.modified());
-            if (!individualResult.isSuccess()) {
-                rejections.merge("recipe-match: " + individualResult.reason().getString(), 1, Integer::sum);
-                putFailureReason(this, origin, individualResult.reason());
-                addLastFailedMatch(origin);
-                continue;
+            BatchAccumulator accumulator = new BatchAccumulator(batchHook);
+            List<Selection> selections = new ArrayList<>();
+            int scanned = 0;
+
+            while (iterator.hasNext()
+                    && scanned++ < MAX_SCANNED_RECIPES
+                    && selections.size() < MAX_SELECTED_RECIPES) {
+                GTRecipe origin = iterator.next();
+                Selection selection = createSelection(origin, batchHook);
+                if (selection == null || !accumulator.canAcceptEnergy(selection) || !accumulator.canAcceptMana(selection)) {
+                    continue;
+                }
+
+                ActionResult individualResult = RecipeHelper.matchRecipe(machine, selection.modified());
+                if (!individualResult.isSuccess()) {
+                    putFailureReason(this, origin, individualResult.reason());
+                    addLastFailedMatch(origin);
+                    continue;
+                }
+
+                // Pattern buffer slots are distinct handlers, so only outputs may be checked as one merged recipe.
+                GTRecipe previewRecipe = accumulator.createPreviewWith(selection);
+                ActionResult outputResult = RecipeHelper.matchRecipe(machine, previewRecipe);
+                if (!outputResult.isSuccess()) {
+                    putFailureReason(this, origin, outputResult.reason());
+                    addLastFailedMatch(origin);
+                    continue;
+                }
+
+                accumulator.accept(selection);
+                selections.add(selection);
+                if (accumulator.energyDuration() > MAX_SYNTHETIC_DURATION) {
+                    break;
+                }
             }
 
-            BatchAccumulator preview = accumulator.copy();
-            preview.accept(selection);
-            // Pattern buffer slots are distinct handlers, so only outputs may be checked as one merged recipe.
-            GTRecipe previewRecipe = preview.createOutputPreviewRecipe();
-            ActionResult outputResult = RecipeHelper.matchRecipe(machine, previewRecipe);
-            if (!outputResult.isSuccess()) {
-                rejections.merge("output-match: " + outputResult.reason().getString(), 1, Integer::sum);
-                putFailureReason(this, origin, outputResult.reason());
-                addLastFailedMatch(origin);
-                continue;
+            if (selections.isEmpty()) {
+                setIdle();
+                recipeDirty = false;
+                return;
             }
 
-            accumulator = preview;
-            selections.add(selection);
-            if (accumulator.energyDuration() > MAX_SYNTHETIC_DURATION) {
-                break;
+            GTRecipe previewRecipe = accumulator.createSyntheticRecipe(true);
+            ActionResult tickResult = RecipeHelper.matchTickRecipe(machine, previewRecipe);
+            if (!tickResult.isSuccess()) {
+                for (Selection selection : selections) {
+                    addLastFailedMatch(selection.origin());
+                    putFailureReason(this, selection.origin(), tickResult.reason());
+                }
+                setIdle();
+                recipeDirty = false;
+                return;
             }
-        }
 
-        if (selections.isEmpty()) {
-            setIdle();
-            recipeDirty = false;
-            return;
-        }
+            if (!machine.beforeWorking(previewRecipe)) {
+                for (Selection selection : selections) {
+                    addLastFailedMatch(selection.origin());
+                }
+                setIdle();
+                recipeDirty = false;
+                return;
+            }
 
-        GTRecipe previewRecipe = accumulator.createSyntheticRecipe(true);
-        ActionResult tickResult = RecipeHelper.matchTickRecipe(machine, previewRecipe);
-        if (!tickResult.isSuccess()) {
+            BatchAccumulator consumed = new BatchAccumulator(batchHook);
             for (Selection selection : selections) {
-                addLastFailedMatch(selection.origin());
-                putFailureReason(this, selection.origin(), tickResult.reason());
+                ActionResult result = handleRecipeIO(selection.modified(), IO.IN);
+                if (result.isSuccess()) {
+                    consumed.accept(selection);
+                } else {
+                    addLastFailedMatch(selection.origin());
+                    putFailureReason(this, selection.origin(), result.reason());
+                }
             }
-            setIdle();
-            recipeDirty = false;
-            return;
-        }
 
-        if (!machine.beforeWorking(previewRecipe)) {
-            for (Selection selection : selections) {
-                addLastFailedMatch(selection.origin());
+            if (consumed.selectedRecipes == 0) {
+                setIdle();
+                recipeDirty = false;
+                return;
             }
-            setIdle();
-            recipeDirty = false;
-            return;
-        }
 
-        BatchAccumulator consumed = new BatchAccumulator();
-        for (Selection selection : selections) {
-            ActionResult result = handleRecipeIO(selection.modified(), IO.IN);
-            if (result.isSuccess()) {
-                consumed.accept(selection);
-            } else {
-                addLastFailedMatch(selection.origin());
-                putFailureReason(this, selection.origin(), result.reason());
+            setupSyntheticRecipe(consumed.createSyntheticRecipe(false));
+            recipeDirty = false;
+        } finally {
+            if (batchHook != null) {
+                batchHook.endBatchSearch();
             }
         }
-
-        if (consumed.selectedRecipes == 0) {
-            setIdle();
-            recipeDirty = false;
-            return;
-        }
-
-        setupSyntheticRecipe(consumed.createSyntheticRecipe(false));
-        recipeDirty = false;
     }
 
     // The vanilla failed-match retry path would start one normal recipe and bypass the batch.
     @Override
     public boolean checkMatchedRecipeAvailable(GTRecipe match) {
-        if (machine instanceof ManaOppressorMachine manaMachine && manaMachine.isOppressionMode()) {
+        if (machine instanceof IMultiRecipeBatchMachine batchHook && batchHook.shouldUseSingleRecipeMode()) {
             return super.checkMatchedRecipeAvailable(match);
         }
         return false;
@@ -213,29 +206,20 @@ public class MultipleRecipesLogic extends RecipeLogic {
         findAndHandleRecipe();
     }
 
-    private Selection createSelection(GTRecipe origin, Map<String, Integer> rejections) {
+    private Selection createSelection(GTRecipe origin, IMultiRecipeBatchMachine batchHook) {
         if (origin == null) {
             return null;
         }
-
+        if (batchHook != null && !batchHook.isBatchCandidateAllowed(origin)) {
+            return null;
+        }
         GTRecipe modified = machine.fullModifyRecipe(origin.copy());
-        if (modified == null) {
-            rejections.merge("recipe-modifier-returned-null", 1, Integer::sum);
-            return null;
-        }
-        if (hasUnsupportedTickIO(modified)) {
-            rejections.merge("unsupported-tick-IO", 1, Integer::sum);
-            return null;
-        }
-        if (machine instanceof ManaOppressorMachine manaMachine
-                && !manaMachine.isInfusionRecipeAllowed(origin)) {
-            rejections.merge("base-or-catalyst-mismatch", 1, Integer::sum);
+        if (modified == null || hasUnsupportedTickIO(modified)) {
             return null;
         }
 
         ActionResult conditionResult = RecipeHelper.checkConditions(modified, this);
         if (!conditionResult.isSuccess()) {
-            rejections.merge("recipe-condition: " + conditionResult.reason().getString(), 1, Integer::sum);
             putFailureReason(this, origin, conditionResult.reason());
             return null;
         }
@@ -243,7 +227,6 @@ public class MultipleRecipesLogic extends RecipeLogic {
         long inputEnergy = recipeEnergy(modified.getInputEUt(), modified.duration);
         long outputEnergy = recipeEnergy(modified.getOutputEUt(), modified.duration);
         if (inputEnergy > 0 && outputEnergy > 0) {
-            rejections.merge("simultaneous-input-and-output-EU", 1, Integer::sum);
             return null;
         }
 
@@ -298,8 +281,7 @@ public class MultipleRecipesLogic extends RecipeLogic {
                 || hasUnsupportedTickCapabilities(recipe.tickOutputs);
     }
 
-    private static boolean hasUnsupportedTickCapabilities(
-            Map<RecipeCapability<?>, List<Content>> contents) {
+    private static boolean hasUnsupportedTickCapabilities(Map<RecipeCapability<?>, List<Content>> contents) {
         for (RecipeCapability<?> capability : contents.keySet()) {
             if (capability != EURecipeCapability.CAP) {
                 return true;
@@ -319,20 +301,14 @@ public class MultipleRecipesLogic extends RecipeLogic {
         if (left <= 0 || right <= 0) {
             return 0L;
         }
-        if (left > Long.MAX_VALUE / right) {
-            return Long.MAX_VALUE;
-        }
-        return left * right;
+        return left > Long.MAX_VALUE / right ? Long.MAX_VALUE : left * right;
     }
 
     private static long saturatedAdd(long left, long right) {
         if (right <= 0) {
             return left;
         }
-        if (left > Long.MAX_VALUE - right) {
-            return Long.MAX_VALUE;
-        }
-        return left + right;
+        return left > Long.MAX_VALUE - right ? Long.MAX_VALUE : left + right;
     }
 
     private static int saturatedAddInt(int left, int right) {
@@ -388,46 +364,20 @@ public class MultipleRecipesLogic extends RecipeLogic {
     }
 
     private final class BatchAccumulator {
-        private final Map<RecipeCapability<?>, List<Content>> inputs;
-        private final Map<RecipeCapability<?>, List<Content>> outputs;
+        private final IMultiRecipeBatchMachine batchHook;
+        private final Map<RecipeCapability<?>, List<Content>> inputs = new HashMap<>();
+        private final Map<RecipeCapability<?>, List<Content>> outputs = new HashMap<>();
         private long inputEnergy;
         private long outputEnergy;
         private int selectedRecipes;
         private int totalRuns;
         private int maxDuration;
         private long mana;
-        private EnergyMode energyMode;
+        private EnergyMode energyMode = EnergyMode.NONE;
         private GTRecipe displayRecipe;
 
-        private BatchAccumulator() {
-            this(new HashMap<>(), new HashMap<>(), 0L, 0L, 0, 0, 0, 0L, EnergyMode.NONE, null);
-        }
-
-        private BatchAccumulator(Map<RecipeCapability<?>, List<Content>> inputs,
-                                 Map<RecipeCapability<?>, List<Content>> outputs,
-                                 long inputEnergy,
-                                 long outputEnergy,
-                                 int selectedRecipes,
-                                 int totalRuns,
-                                 int maxDuration,
-                                 long mana,
-                                 EnergyMode energyMode,
-                                 GTRecipe displayRecipe) {
-            this.inputs = inputs;
-            this.outputs = outputs;
-            this.inputEnergy = inputEnergy;
-            this.outputEnergy = outputEnergy;
-            this.selectedRecipes = selectedRecipes;
-            this.totalRuns = totalRuns;
-            this.maxDuration = maxDuration;
-            this.mana = mana;
-            this.energyMode = energyMode;
-            this.displayRecipe = displayRecipe;
-        }
-
-        private BatchAccumulator copy() {
-            return new BatchAccumulator(copyContents(inputs), copyContents(outputs), inputEnergy, outputEnergy,
-                    selectedRecipes, totalRuns, maxDuration, mana, energyMode, displayRecipe);
+        private BatchAccumulator(IMultiRecipeBatchMachine batchHook) {
+            this.batchHook = batchHook;
         }
 
         private boolean canAcceptEnergy(Selection selection) {
@@ -467,67 +417,58 @@ public class MultipleRecipesLogic extends RecipeLogic {
             }
         }
 
-        private GTRecipe createOutputPreviewRecipe() {
-            int recipeDuration = syntheticDuration();
-            Map<RecipeCapability<?>, List<Content>> tickInputs = new HashMap<>();
-            Map<RecipeCapability<?>, List<Content>> tickOutputs = new HashMap<>();
+        private GTRecipe createPreviewWith(Selection candidate) {
+            Map<RecipeCapability<?>, List<Content>> combinedOutputs = copyContents(outputs);
+            addContents(combinedOutputs, candidate.modified().outputs);
 
-            if (energyMode == EnergyMode.INPUT && inputEnergy > 0) {
-                EURecipeCapability.putEUContent(tickInputs,
-                        new EnergyStack(Math.max(1L, ceilDiv(inputEnergy, recipeDuration))));
-            } else if (energyMode == EnergyMode.OUTPUT && outputEnergy > 0) {
-                EURecipeCapability.putEUContent(tickOutputs,
-                        new EnergyStack(Math.max(1L, ceilDiv(outputEnergy, recipeDuration))));
-            }
-
-            GTRecipe recipe = new GTRecipe(machine.getRecipeType(), SYNTHETIC_RECIPE_ID,
-                    new HashMap<>(),
-                    copyContents(outputs),
-                    tickInputs,
-                    tickOutputs,
-                    new HashMap<RecipeCapability<?>, ChanceLogic>(),
-                    new HashMap<RecipeCapability<?>, ChanceLogic>(),
-                    new HashMap<RecipeCapability<?>, ChanceLogic>(),
-                    new HashMap<RecipeCapability<?>, ChanceLogic>(),
-                    Collections.emptyList(),
-                    Collections.emptyList(),
-                    new CompoundTag(),
-                    recipeDuration,
-                    displayRecipe == null ? null : displayRecipe.recipeCategory,
-                    displayRecipe == null ? 0 : displayRecipe.groupColor);
-            recipe.parallels = Math.max(1, totalRuns);
-            recipe.subtickParallels = 1;
-            recipe.batchParallels = 1;
-            if (machine instanceof IManaConsumerMachine) {
-                recipe.data.putLong(IManaConsumerMachine.MANA_DATA_KEY, mana);
-            }
-            return recipe;
+            long nextInputEnergy = saturatedAdd(inputEnergy, candidate.inputEnergy());
+            long nextOutputEnergy = saturatedAdd(outputEnergy, candidate.outputEnergy());
+            EnergyMode nextMode = energyMode == EnergyMode.NONE ? candidate.energyMode() : energyMode;
+            int nextRuns = saturatedAddInt(totalRuns, candidate.totalRuns());
+            int nextMaxDuration = Math.max(maxDuration, candidate.modified().duration);
+            long nextMana = machine instanceof IManaConsumerMachine
+                    ? saturatedAdd(mana, candidate.modified().data.getLong(IManaConsumerMachine.MANA_DATA_KEY))
+                    : 0L;
+            GTRecipe nextDisplay = displayRecipe == null ? candidate.modified() : displayRecipe;
+            int duration = computeSyntheticDuration(nextMode, nextInputEnergy, nextOutputEnergy, nextMaxDuration);
+            return buildRecipe(new HashMap<>(), combinedOutputs, nextMode, nextInputEnergy, nextOutputEnergy,
+                    duration, nextRuns, nextMana, nextDisplay);
         }
 
         private long energyDuration() {
             long totalEnergy = energyMode == EnergyMode.OUTPUT ? outputEnergy : inputEnergy;
-            if (totalEnergy <= 0) {
-                return 0L;
-            }
-            return ceilDiv(totalEnergy, maxEnergyPerTick());
+            return totalEnergy <= 0 ? 0L : ceilDiv(totalEnergy, maxEnergyPerTick());
         }
 
         private GTRecipe createSyntheticRecipe(boolean includeInputs) {
-            int recipeDuration = syntheticDuration();
+            int recipeDuration = computeSyntheticDuration(energyMode, inputEnergy, outputEnergy, maxDuration);
+            return buildRecipe(includeInputs ? copyContents(inputs) : new HashMap<>(),
+                    copyContents(outputs), energyMode, inputEnergy, outputEnergy,
+                    recipeDuration, totalRuns, mana, displayRecipe);
+        }
+
+        private GTRecipe buildRecipe(Map<RecipeCapability<?>, List<Content>> recipeInputs,
+                                     Map<RecipeCapability<?>, List<Content>> recipeOutputs,
+                                     EnergyMode mode,
+                                     long inEnergy,
+                                     long outEnergy,
+                                     int recipeDuration,
+                                     int runs,
+                                     long requiredMana,
+                                     GTRecipe display) {
             Map<RecipeCapability<?>, List<Content>> tickInputs = new HashMap<>();
             Map<RecipeCapability<?>, List<Content>> tickOutputs = new HashMap<>();
-
-            if (energyMode == EnergyMode.INPUT && inputEnergy > 0) {
+            if (mode == EnergyMode.INPUT && inEnergy > 0) {
                 EURecipeCapability.putEUContent(tickInputs,
-                        new EnergyStack(Math.max(1L, ceilDiv(inputEnergy, recipeDuration))));
-            } else if (energyMode == EnergyMode.OUTPUT && outputEnergy > 0) {
+                        new EnergyStack(Math.max(1L, ceilDiv(inEnergy, recipeDuration))));
+            } else if (mode == EnergyMode.OUTPUT && outEnergy > 0) {
                 EURecipeCapability.putEUContent(tickOutputs,
-                        new EnergyStack(Math.max(1L, ceilDiv(outputEnergy, recipeDuration))));
+                        new EnergyStack(Math.max(1L, ceilDiv(outEnergy, recipeDuration))));
             }
 
             GTRecipe recipe = new GTRecipe(machine.getRecipeType(), SYNTHETIC_RECIPE_ID,
-                    includeInputs ? copyContents(inputs) : new HashMap<>(),
-                    copyContents(outputs),
+                    recipeInputs,
+                    recipeOutputs,
                     tickInputs,
                     tickOutputs,
                     new HashMap<RecipeCapability<?>, ChanceLogic>(),
@@ -538,24 +479,27 @@ public class MultipleRecipesLogic extends RecipeLogic {
                     Collections.emptyList(),
                     new CompoundTag(),
                     recipeDuration,
-                    displayRecipe == null ? null : displayRecipe.recipeCategory,
-                    displayRecipe == null ? 0 : displayRecipe.groupColor);
-            recipe.parallels = Math.max(1, totalRuns);
+                    display == null ? null : display.recipeCategory,
+                    display == null ? 0 : display.groupColor);
+            recipe.parallels = Math.max(1, runs);
             recipe.subtickParallels = 1;
             recipe.batchParallels = 1;
             if (machine instanceof IManaConsumerMachine) {
-                recipe.data.putLong(IManaConsumerMachine.MANA_DATA_KEY, mana);
+                recipe.data.putLong(IManaConsumerMachine.MANA_DATA_KEY, requiredMana);
             }
             return recipe;
         }
 
-        private int syntheticDuration() {
-            if (machine instanceof ManaOppressorMachine manaMachine && !manaMachine.isOppressionMode()) {
-                return 40;
+        private int computeSyntheticDuration(EnergyMode mode, long inEnergy, long outEnergy, int longest) {
+            if (batchHook != null) {
+                int fixed = batchHook.getFixedBatchDuration();
+                if (fixed > 0) {
+                    return fixed;
+                }
             }
-            long totalEnergy = energyMode == EnergyMode.OUTPUT ? outputEnergy : inputEnergy;
+            long totalEnergy = mode == EnergyMode.OUTPUT ? outEnergy : inEnergy;
             if (totalEnergy <= 0) {
-                return Math.max(MIN_SYNTHETIC_DURATION, maxDuration);
+                return Math.max(MIN_SYNTHETIC_DURATION, longest);
             }
             long ticks = Math.max(MIN_SYNTHETIC_DURATION, ceilDiv(totalEnergy, maxEnergyPerTick()));
             return ticks > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) ticks;

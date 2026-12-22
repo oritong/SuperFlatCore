@@ -71,12 +71,6 @@ public final class ChannelCardLinkHelper {
         return link != null && (link.getFrequency() != 0L || link.isConnected());
     }
 
-    public static boolean shouldKeepTicking(@Nullable IUpgradeInventory upgrades,
-                                            @Nullable WirelessSlaveLink link,
-                                            boolean initialized) {
-        return !initialized || hasChannelCard(upgrades) || hasActiveLink(link);
-    }
-
     public static void disconnect(@Nullable WirelessSlaveLink link) {
         if (link == null) {
             return;

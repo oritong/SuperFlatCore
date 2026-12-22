@@ -2,20 +2,51 @@ package com.oritong.superflatcore.event;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.haoict.tiab.common.entities.TimeAcceleratorEntity;
-
+import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
 public final class MachineSoulDispleasureManager {
+    private static final int PRUNE_INTERVAL_TICKS = 600;
     private static final Map<MachineKey, Slowdown> ACTIVE_SLOWDOWNS = new HashMap<>();
 
     private MachineSoulDispleasureManager() {}
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        ACTIVE_SLOWDOWNS.clear();
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            ResourceKey<Level> dimension = serverLevel.dimension();
+            ACTIVE_SLOWDOWNS.keySet().removeIf(key -> key.dimension().equals(dimension));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ACTIVE_SLOWDOWNS.isEmpty()) {
+            return;
+        }
+        int tickCount = event.getServer().getTickCount();
+        if (tickCount % PRUNE_INTERVAL_TICKS == 0) {
+            ACTIVE_SLOWDOWNS.values().removeIf(slowdown -> tickCount >= slowdown.expiresAt());
+        }
+    }
 
     public static void apply(ServerLevel level, BlockPos pos, int tickInterval, int durationTicks) {
         Slowdown activeSlowdown = getActiveSlowdown(level, pos);
@@ -37,11 +68,7 @@ public final class MachineSoulDispleasureManager {
         }
 
         Slowdown slowdown = getActiveSlowdown(level, machine.getPos());
-        if (slowdown == null) {
-            return false;
-        }
-
-        return level.getServer().getTickCount() % slowdown.tickInterval() != 0;
+        return slowdown != null && level.getServer().getTickCount() % slowdown.tickInterval() != 0;
     }
 
     public static SlowdownInfo getInfo(ServerLevel level, BlockPos pos) {
@@ -71,17 +98,12 @@ public final class MachineSoulDispleasureManager {
             ACTIVE_SLOWDOWNS.remove(key);
             return null;
         }
-        if (hasTimeAcceleration(level, pos)) {
+        if (MachineSoulTimeEffects.hasTimeAcceleration(level, pos)) {
             ACTIVE_SLOWDOWNS.remove(key);
             removeVisualMarkers(level, pos);
             return null;
         }
         return slowdown;
-    }
-
-    private static boolean hasTimeAcceleration(ServerLevel level, BlockPos pos) {
-        return level.getEntitiesOfClass(TimeAcceleratorEntity.class, new AABB(pos)).stream()
-                .anyMatch(accelerator -> accelerator.getTimeRate() > 0);
     }
 
     private static void ensureVisualMarker(ServerLevel level, BlockPos pos, int tickInterval, int remainingTicks) {
@@ -119,7 +141,7 @@ public final class MachineSoulDispleasureManager {
     private static void removeVisualMarkers(ServerLevel level, BlockPos pos) {
         level.getEntitiesOfClass(TimeAcceleratorEntity.class, new AABB(pos)).stream()
                 .filter(accelerator -> accelerator.getTimeRate() < 0)
-                .forEach(accelerator -> accelerator.discard());
+                .forEach(TimeAcceleratorEntity::discard);
     }
 
     private static int toVisualTimeRate(int tickInterval) {

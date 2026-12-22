@@ -5,6 +5,8 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.menu.me.items.PatternEncodingTermMenu;
+import com.mojang.logging.LogUtils;
+import com.oritong.superflatcore.SuperFlatCore;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.jemi.runtime.JemiBookmarkOverlay;
 import dev.emi.emi.jemi.JemiUtil;
@@ -19,22 +21,30 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
+import org.slf4j.Logger;
 
-import java.util.Objects;
-import java.util.List;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Captures the transferred recipe category, including JEMI's JEI-backed recipes. */
 public final class PatternRecipeContext implements IModPlugin {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final WeakHashMap<PatternEncodingTermMenu, Category> CONTEXTS = new WeakHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Method> BOOKMARK_LIST_METHODS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Method> ELEMENTS_METHODS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Method> TYPED_INGREDIENT_METHODS = new ConcurrentHashMap<>();
+    private static boolean bookmarkErrorLogged;
     private static IJeiRuntime jei;
     public record Category(String id, String title) {
         public String search() { return PatternUploadSettings.get().resolve(id, title); }
     }
 
-    @Override public ResourceLocation getPluginUid() { return new ResourceLocation("superflatcore", "pattern_upload"); }
+    @Override public ResourceLocation getPluginUid() { return SuperFlatCore.id("pattern_upload"); }
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) { jei = runtime; }
     @Override public void onRuntimeUnavailable() { jei = null; CONTEXTS.clear(); }
 
@@ -53,14 +63,21 @@ public final class PatternRecipeContext implements IModPlugin {
             // Read only the new bookmark list API, without an unsafe overlay cast.
             try {
                 Object overlay = jei.getBookmarkOverlay();
-                Object list = overlay.getClass().getMethod("getBookmarkList").invoke(overlay);
-                var elements = (List<?>) list.getClass().getMethod("getElements").invoke(list);
-                var typed = new ArrayList<ITypedIngredient<?>>();
+                Method getBookmarkList = cachedMethod(BOOKMARK_LIST_METHODS, overlay.getClass(), "getBookmarkList");
+                Object list = getBookmarkList.invoke(overlay);
+                Method getElements = cachedMethod(ELEMENTS_METHODS, list.getClass(), "getElements");
+                var elements = (List<?>) getElements.invoke(list);
+                var typed = new ArrayList<ITypedIngredient<?>>(elements.size());
                 for (Object element : elements) {
-                    typed.add((ITypedIngredient<?>) element.getClass().getMethod("getTypedIngredient").invoke(element));
+                    Method getTyped = cachedMethod(TYPED_INGREDIENT_METHODS, element.getClass(), "getTypedIngredient");
+                    typed.add((ITypedIngredient<?>) getTyped.invoke(element));
                 }
                 bookmarks = typed;
             } catch (ReflectiveOperationException error) {
+                if (!bookmarkErrorLogged) {
+                    bookmarkErrorLogged = true;
+                    LOGGER.debug("JEI bookmark list API unavailable; skipping bookmark priority", error);
+                }
                 return List.of();
             }
         }
@@ -111,6 +128,17 @@ public final class PatternRecipeContext implements IModPlugin {
             }
         }
         CONTEXTS.remove(menu);
+    }
+
+    private static Method cachedMethod(ConcurrentHashMap<Class<?>, Method> cache, Class<?> type, String name)
+            throws NoSuchMethodException {
+        Method existing = cache.get(type);
+        if (existing != null) {
+            return existing;
+        }
+        Method resolved = type.getMethod(name);
+        cache.put(type, resolved);
+        return resolved;
     }
 
     private static <T> boolean contains(IRecipeManager manager, RecipeType<T> type, Object recipe) {

@@ -1,20 +1,16 @@
 package com.oritong.superflatcore.machine;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
-import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
 import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
-import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
@@ -23,20 +19,18 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-import com.oritong.superflatcore.SuperFlatCore;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
-import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
+import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.util.List;
 
@@ -50,7 +44,7 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
     }
 
     public static ModifierFunction recipeModifier(MetaMachine machine, GTRecipe recipe) {
-        if (!(machine instanceof HeatExchangerMachine)) {
+        if (!(machine instanceof HeatExchangerMachine heatExchanger)) {
             return ModifierFunction.NULL;
         }
 
@@ -91,11 +85,7 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
             return ModifierFunction.NULL;
         }
 
-        GTRecipe distilledWaterCheck = new GTRecipeBuilder(
-                SuperFlatCore.id("heat_exchanger_distilled_water"), GTRecipeTypes.DUMMY_RECIPES)
-                .inputFluids(GTMaterials.DistilledWater.getFluid((int) distilledWaterAmount))
-                .buildRawRecipe();
-        if (!RecipeHelper.matchRecipe((IRecipeCapabilityHolder) machine, distilledWaterCheck).isSuccess()) {
+        if (!drainDistilledWater(heatExchanger, (int) distilledWaterAmount, true)) {
             return ModifierFunction.NULL;
         }
 
@@ -114,14 +104,34 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
         if (recipe == null || recipe.data == null || !recipe.data.contains(DISTILLED_WATER_AMOUNT)) {
             return true;
         }
+        return drainDistilledWater(this, recipe.data.getInt(DISTILLED_WATER_AMOUNT), false);
+    }
 
-        int amount = recipe.data.getInt(DISTILLED_WATER_AMOUNT);
-        GTRecipe waterRecipe = new GTRecipeBuilder(
-                SuperFlatCore.id("heat_exchanger_distilled_water"), GTRecipeTypes.DUMMY_RECIPES)
-                .inputFluids(GTMaterials.DistilledWater.getFluid(amount))
-                .buildRawRecipe();
-        return RecipeHelper.handleRecipeIO(this, waterRecipe, IO.IN,
-                getRecipeLogic().getChanceCaches()).isSuccess();
+    @SuppressWarnings("unchecked")
+    private static boolean drainDistilledWater(HeatExchangerMachine machine, int amount, boolean simulate) {
+        if (amount <= 0) {
+            return true;
+        }
+        Fluid distilledWater = GTMaterials.DistilledWater.getFluid();
+        int remaining = amount;
+        for (IRecipeHandler<?> rawHandler : machine.getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP)) {
+            if (remaining <= 0) {
+                break;
+            }
+            var handler = (IRecipeHandler<FluidIngredient>) rawHandler;
+            List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null,
+                    List.of(FluidIngredient.of(new FluidStack(distilledWater, remaining))), simulate);
+            if (leftover == null || leftover.isEmpty()) {
+                remaining = 0;
+            } else {
+                int notDrained = 0;
+                for (FluidIngredient rem : leftover) {
+                    notDrained += Math.max(0, rem.getAmount());
+                }
+                remaining = Math.min(remaining, notDrained);
+            }
+        }
+        return remaining == 0;
     }
 
     @Override
@@ -136,8 +146,8 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
                 textList.add(Component.translatable("gtceu.multiblock.work_paused"));
             } else if (isActive()) {
                 textList.add(Component.translatable("gtceu.multiblock.running"));
-                int progress = (int) (recipeLogic.getProgressPercent() * 100);
-                textList.add(Component.translatable("gtceu.multiblock.progress", progress));
+                textList.add(Component.translatable("gtceu.multiblock.progress",
+                        (int) (recipeLogic.getProgressPercent() * 100)));
             } else {
                 textList.add(Component.translatable("gtceu.multiblock.idling"));
             }
@@ -161,41 +171,26 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
 
     @Override
     public Widget createUIWidget() {
-        var group = new WidgetGroup(0, 0, 190, 125);
-        group.addWidget(new DraggableScrollableWidgetGroup(4, 4, 182, 117)
-                .setBackground(getScreenTexture())
-                .addWidget(new LabelWidget(4, 5, getBlockState().getBlock().getDescriptionId()))
-                .addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
-                        .setMaxWidthLimit(150)
-                        .clickHandler(this::handleDisplayClick)));
-        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
-        return group;
+        return MultiblockUIHelper.createDisplayWidget(this, this::addDisplayText, this::handleDisplayClick);
     }
 
     @Override
     public ModularUI createUI(Player player) {
-        return new ModularUI(198, 208, this, player)
-                .widget(new FancyMachineUIWidget(this, 198, 208));
+        return MultiblockUIHelper.createFancyUI(this, player);
     }
 
     @Override
     public List<IFancyUIProvider> getSubTabs() {
-        return getParts().stream()
-                .filter(IFancyUIProvider.class::isInstance)
-                .map(IFancyUIProvider.class::cast)
-                .toList();
+        return MultiblockUIHelper.getSubTabs(this);
     }
 
     @Override
     public void attachTooltips(TooltipsPanel tooltipsPanel) {
-        for (IMultiPart part : getParts()) {
-            part.attachFancyTooltipsToController(this, tooltipsPanel);
-        }
+        MultiblockUIHelper.attachPartTooltips(this, tooltipsPanel);
     }
 
     @Override
     public ManagedFieldHolder getFieldHolder() {
         return MANAGED_FIELD_HOLDER;
     }
-
 }

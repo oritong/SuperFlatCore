@@ -15,50 +15,67 @@ import java.util.List;
 import java.util.Set;
 
 public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin {
+    private static final String MIXIN_PREFIX = "com.oritong.superflatcore.mixin.";
+    private static final String EAEP_PREFIX = MIXIN_PREFIX + "eaep.";
+    private static final String EAEP_MOD_ID = "extendedae_plus";
+    private static final String ADVANCED_AE_MOD_ID = "advanced_ae";
+    private static final String EMI_MOD_ID = "emi";
     private static final String QUICK_MATH_MOD_ID = "pattern_encoding_terminal_quick_math";
+
     private static final String PROCESSING_PATTERN_AMOUNT_MIXIN =
-            "com.oritong.superflatcore.mixin.diamondcore.ae2.MixinSetProcessingPatternAmountScreen";
+            MIXIN_PREFIX + "diamondcore.ae2.MixinSetProcessingPatternAmountScreen";
     private static final String RECOUNT_ITEM_DECORATIONS_MIXIN =
-            "com.oritong.superflatcore.mixin.client.RecountItemDecorationsMixin";
+            MIXIN_PREFIX + "client.RecountItemDecorationsMixin";
     private static final String EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN =
-            "com.oritong.superflatcore.mixin.client.ExtendedAEPlusJeiRuntimeProxyMixin";
+            MIXIN_PREFIX + "client.ExtendedAEPlusJeiRuntimeProxyMixin";
     private static final String EA2_JEI_STOCK_OVERLAY_MIXIN =
-            "com.oritong.superflatcore.mixin.client.Ea2JeiStockOverlayMixin";
-    private static final String EA2_EMI_STOCK_OVERLAY_MIXIN =
-            "com.oritong.superflatcore.mixin.client.Ea2EmiStockOverlayMixin";
-    private static final String AE2_PATTERN_UPLOAD_MIXIN =
-            "com.oritong.superflatcore.mixin.AE2PatternUploadMenuMixin";
-    private static final String PROVIDER_UPGRADES_MIXIN =
-            "com.oritong.superflatcore.mixin.eaep.ae2.ProviderUpgradesMixin";
+            MIXIN_PREFIX + "client.Ea2JeiStockOverlayMixin";
     private static final String PROVIDER_UPGRADES_PCCARD_MIXIN =
-            "com.oritong.superflatcore.mixin.eaep.ae2.ProviderUpgradesPccardMixin";
+            EAEP_PREFIX + "ae2.ProviderUpgradesPccardMixin";
     private static final String ADV_PROVIDER_CHANNEL_CARD_MIXIN =
-            "com.oritong.superflatcore.mixin.eaep.advancedae.compat.AdvPatternProviderLogicChannelCardMixin";
+            EAEP_PREFIX + "advancedae.compat.AdvPatternProviderLogicChannelCardMixin";
+
+    private static final Set<String> EAEP_FALLBACK_ONLY_MIXINS = Set.of(
+            EA2_JEI_STOCK_OVERLAY_MIXIN,
+            MIXIN_PREFIX + "client.Ea2EmiStockOverlayMixin",
+            MIXIN_PREFIX + "AE2PatternUploadMenuMixin",
+            MIXIN_PREFIX + "client.AE2PatternEncodeButtonMixin",
+            MIXIN_PREFIX + "client.AE2JeiPatternRecipeMixin",
+            MIXIN_PREFIX + "client.AE2BookmarkPriorityMixin",
+            MIXIN_PREFIX + "client.AE2EmiPatternRecipeMixin"
+    );
+
     private static final Set<String> LOCAL_PROVIDER_SLOT_MIXINS = Set.of(
-            PROVIDER_UPGRADES_MIXIN,
-            "com.oritong.superflatcore.mixin.eaep.ae2.ProviderUpgradeMenuMixin",
-            "com.oritong.superflatcore.mixin.eaep.ae2.ProviderUpgradeScreenMixin",
-            "com.oritong.superflatcore.mixin.eaep.advancedae.menu.AdvPatternProviderMenuUpgradesMixin",
-            "com.oritong.superflatcore.mixin.eaep.advancedae.client.gui.AdvPatternProviderScreenUpgradesMixin",
-            "com.oritong.superflatcore.mixin.eaep.advancedae.client.gui.SmallAdvPatternProviderScreenUpgradesMixin"
+            EAEP_PREFIX + "ae2.ProviderUpgradesMixin",
+            EAEP_PREFIX + "ae2.ProviderUpgradeMenuMixin",
+            EAEP_PREFIX + "ae2.ProviderUpgradeScreenMixin",
+            EAEP_PREFIX + "advancedae.menu.AdvPatternProviderMenuUpgradesMixin",
+            EAEP_PREFIX + "advancedae.client.gui.AdvPatternProviderScreensUpgradesMixin"
     );
 
     @Override
-    public void onLoad(String mixinPackage) {
-    }
+    public void onLoad(String mixinPackage) {}
 
     @Override
     public String getRefMapperConfig() {
-        return "superflatcore.refmap.json";
+        return null;
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.startsWith("com.oritong.superflatcore.mixin.eaep.")) {
-            LoadingModList mods = FMLLoader.getLoadingModList();
-            if (mixinClassName.contains(".advancedae.") && mods != null && mods.getModFileById("advanced_ae") == null) return false;
-            if (mixinClassName.contains(".emi.") && mods != null && mods.getModFileById("emi") == null) return false;
-            if (mods != null && mods.getModFileById("extendedae_plus") != null) return false;
+        LoadingModList mods = FMLLoader.getLoadingModList();
+        boolean hasEaep = mods != null && mods.getModFileById(EAEP_MOD_ID) != null;
+
+        if (mixinClassName.startsWith(EAEP_PREFIX)) {
+            if (mixinClassName.contains(".advancedae.") && mods != null && mods.getModFileById(ADVANCED_AE_MOD_ID) == null) {
+                return false;
+            }
+            if (mixinClassName.contains(".emi.") && mods != null && mods.getModFileById(EMI_MOD_ID) == null) {
+                return false;
+            }
+            if (hasEaep) {
+                return false;
+            }
             boolean pccardManagingSlots = PccardSlotState.isPccardManagingSlots();
             if (PROVIDER_UPGRADES_PCCARD_MIXIN.equals(mixinClassName)) {
                 return pccardManagingSlots;
@@ -69,29 +86,19 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
             return true;
         }
         if (EXTENDED_AE_PLUS_JEI_RUNTIME_PROXY_MIXIN.equals(mixinClassName)) {
-            LoadingModList loadingModList = FMLLoader.getLoadingModList();
-            return loadingModList != null && loadingModList.getModFileById("extendedae_plus") != null;
+            return hasEaep;
         }
-        if (EA2_JEI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)
-                || EA2_EMI_STOCK_OVERLAY_MIXIN.equals(mixinClassName)
-                || AE2_PATTERN_UPLOAD_MIXIN.equals(mixinClassName)
-                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2PatternEncodeButtonMixin")
-                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2JeiPatternRecipeMixin")
-                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2BookmarkPriorityMixin")
-                || mixinClassName.equals("com.oritong.superflatcore.mixin.client.AE2EmiPatternRecipeMixin")) {
-            LoadingModList loadingModList = FMLLoader.getLoadingModList();
-            return loadingModList == null || loadingModList.getModFileById("extendedae_plus") == null;
+        if (EAEP_FALLBACK_ONLY_MIXINS.contains(mixinClassName)) {
+            return !hasEaep;
         }
-        if (!PROCESSING_PATTERN_AMOUNT_MIXIN.equals(mixinClassName)) {
-            return true;
+        if (PROCESSING_PATTERN_AMOUNT_MIXIN.equals(mixinClassName)) {
+            return mods == null || mods.getModFileById(QUICK_MATH_MOD_ID) == null;
         }
-        LoadingModList loadingModList = FMLLoader.getLoadingModList();
-        return loadingModList == null || loadingModList.getModFileById(QUICK_MATH_MOD_ID) == null;
+        return true;
     }
 
     @Override
-    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-    }
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
 
     @Override
     public List<String> getMixins() {
@@ -99,8 +106,7 @@ public final class SuperFlatCoreMixinConfigPlugin implements IMixinConfigPlugin 
     }
 
     @Override
-    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-    }
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {

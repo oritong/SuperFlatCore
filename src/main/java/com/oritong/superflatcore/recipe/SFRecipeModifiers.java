@@ -39,12 +39,6 @@ public final class SFRecipeModifiers {
         return definition != null && contains(definition.getRecipeModifier());
     }
 
-    public static boolean hasProportionalInputModifier(MachineDefinition definition) {
-        return definition != null && containsModifier(
-                definition.getRecipeModifier(),
-                child -> child == PROPORTIONAL_INPUT || child instanceof ProportionalInputModifier);
-    }
-
     public static boolean hasMachineSoulActivityModifier(@Nullable MachineDefinition definition) {
         return definition != null && containsModifier(
                 definition.getRecipeModifier(),

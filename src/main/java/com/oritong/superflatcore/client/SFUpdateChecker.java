@@ -1,12 +1,12 @@
 package com.oritong.superflatcore.client;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import com.oritong.chocomocha_core.api.client.ClientHelper;
 import com.oritong.superflatcore.SuperFlatCore;
-
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -16,6 +16,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Checks the pack update manifest without blocking the client or exposing player data. */
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID, value = Dist.CLIENT)
 public final class SFUpdateChecker {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String CURRENT_PACK_VERSION = "0.3.1";
     private static final String MANIFEST_URL = "https://oritong.github.io/updates/superflatcore.json";
     private static final String FALLBACK_DOWNLOAD_URL =
@@ -55,18 +57,14 @@ public final class SFUpdateChecker {
 
     @SubscribeEvent
     public static void registerClientCommands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("sfc")
-                .then(Commands.literal("update_debug")
-                        .executes(context -> {
-                            announce(new Manifest(CURRENT_PACK_VERSION, FALLBACK_DOWNLOAD_URL));
-                            return 1;
-                        })));
-        event.getDispatcher().register(Commands.literal("superflatcore")
-                .then(Commands.literal("update_debug")
-                        .executes(context -> {
-                            announce(new Manifest(CURRENT_PACK_VERSION, FALLBACK_DOWNLOAD_URL));
-                            return 1;
-                        })));
+        for (String alias : new String[]{"sfc", "superflatcore"}) {
+            event.getDispatcher().register(Commands.literal(alias)
+                    .then(Commands.literal("update_debug")
+                            .executes(context -> {
+                                announce(new Manifest(CURRENT_PACK_VERSION, FALLBACK_DOWNLOAD_URL));
+                                return 1;
+                            })));
+        }
     }
 
     private static void checkInBackground() {
@@ -75,10 +73,9 @@ public final class SFUpdateChecker {
             if (manifest == null || compareVersions(CURRENT_PACK_VERSION, manifest.latestVersion()) >= 0) {
                 return;
             }
-
-            Minecraft.getInstance().execute(() -> announce(manifest));
-        } catch (Exception ignored) {
-            // A failed update check must never interfere with entering or playing a world.
+            ClientHelper.execute(() -> announce(manifest));
+        } catch (Exception ex) {
+            LOGGER.debug("Pack update check failed", ex);
         }
     }
 
@@ -102,7 +99,11 @@ public final class SFUpdateChecker {
             }
             try (InputStream input = connection.getInputStream();
                  InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
-                JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                JsonElement parsed = JsonParser.parseReader(reader);
+                if (!parsed.isJsonObject()) {
+                    return null;
+                }
+                JsonObject json = parsed.getAsJsonObject();
                 if (!json.has("latestVersion") || !json.get("latestVersion").isJsonPrimitive()) {
                     return null;
                 }
@@ -125,10 +126,11 @@ public final class SFUpdateChecker {
     }
 
     private static void announce(Manifest manifest) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        var playerOpt = ClientHelper.player();
+        if (playerOpt.isEmpty()) {
             return;
         }
+        var player = playerOpt.get();
 
         Component link = Component.literal("链接").withStyle(Style.EMPTY
                 .withColor(ChatFormatting.AQUA)

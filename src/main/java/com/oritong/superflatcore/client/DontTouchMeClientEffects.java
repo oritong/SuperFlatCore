@@ -2,17 +2,25 @@ package com.oritong.superflatcore.client;
 
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.item.DontTouchMeItem;
+import com.oritong.superflatcore.registry.SFItems;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -81,6 +89,9 @@ public final class DontTouchMeClientEffects {
 
     @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
+        if (event.getOverlay() != VanillaGuiOverlay.CHAT_PANEL.type()) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || overlayEndTick <= 0L || minecraft.level.getGameTime() >= overlayEndTick) {
             return;
@@ -90,6 +101,32 @@ public final class DontTouchMeClientEffects {
         int width = event.getWindow().getGuiScaledWidth();
         int height = event.getWindow().getGuiScaledHeight();
         drawMissingTextureOverlay(graphics, width, height);
+    }
+
+    @SubscribeEvent
+    public static void onItemTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!stack.is(SFItems.DONT_TOUCH_ME.get())) {
+            return;
+        }
+        List<Component> tooltip = event.getToolTip();
+        if (tooltip.isEmpty()) {
+            return;
+        }
+        Component replacement = Component.literal("\u522b\u78b0\u6211")
+                .withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC);
+        for (int i = tooltip.size() - 1; i >= 1; i--) {
+            String line = tooltip.get(i).getString();
+            if ("Dont Touch Me".equalsIgnoreCase(line)
+                    || "Don't Touch Me".equalsIgnoreCase(line)
+                    || "dont_touch_me".equalsIgnoreCase(line)
+                    || "SuperFlatCore".equalsIgnoreCase(line)
+                    || "Superflatcore".equalsIgnoreCase(line)) {
+                tooltip.set(i, replacement);
+                return;
+            }
+        }
+        tooltip.add(replacement);
     }
 
     private static void startGrayscale() {

@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
+import java.util.function.Consumer;
+
 public final class RadioactiveFluidTankBlockEntity extends FluidTankBlockEntity {
     public static final int CAPACITY_PER_TANK = 16_000;
 
@@ -72,7 +74,7 @@ public final class RadioactiveFluidTankBlockEntity extends FluidTankBlockEntity 
     }
 
     private static final class RadioactiveSmartFluidTank extends SmartFluidTank implements IRadioactiveFluidStorage {
-        private RadioactiveSmartFluidTank(int capacity, java.util.function.Consumer<FluidStack> updateCallback) {
+        private RadioactiveSmartFluidTank(int capacity, Consumer<FluidStack> updateCallback) {
             super(capacity, updateCallback);
         }
 

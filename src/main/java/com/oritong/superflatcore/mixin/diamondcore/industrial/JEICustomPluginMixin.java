@@ -7,7 +7,10 @@ import com.buuz135.industrial.plugin.jei.JEICustomPlugin;
 import net.minecraft.world.item.Item;
 
 import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryObject;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,6 +24,25 @@ import java.util.Set;
 
 @Mixin(value = JEICustomPlugin.class, remap = false)
 public abstract class JEICustomPluginMixin {
+
+    @Redirect(
+            method = "registerRecipes",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lmezz/jei/api/registration/IRecipeRegistration;addRecipes(Lmezz/jei/api/recipe/RecipeType;Ljava/util/List;)V",
+                    remap = false),
+            remap = false)
+    private <T> void superflatcore$removeGeneratedRecipes(IRecipeRegistration registration, RecipeType<T> type, List<T> recipes) {
+        ResourceLocation recipeType = type.getUid();
+        if ("industrialforegoing".equals(recipeType.getNamespace())
+                && ("fermenter".equals(recipeType.getPath())
+                || "ore_washer".equals(recipeType.getPath())
+                || "ore_sieve".equals(recipeType.getPath())
+                || recipeType.getPath().startsWith("mycelial_"))) {
+            return;
+        }
+        registration.addRecipes(type, recipes);
+    }
 
     @Redirect(method = "registerItemSubtypes",
             at = @At(value = "INVOKE",

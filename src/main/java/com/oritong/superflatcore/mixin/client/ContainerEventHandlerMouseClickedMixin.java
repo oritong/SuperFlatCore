@@ -5,10 +5,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 /**
  * GUI customization mods can rebuild a screen's children while a click is
@@ -25,39 +22,22 @@ public interface ContainerEventHandlerMouseClickedMixin {
      */
     @Overwrite
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
-        List<? extends GuiEventListener> children = ((ContainerEventHandler) this).children();
-        List<? extends GuiEventListener> snapshot = new ArrayList<>(children);
-        Iterator<? extends GuiEventListener> iterator = new Iterator<>() {
-            private int index;
-
-            @Override
-            public boolean hasNext() {
-                if (children.size() != snapshot.size()) {
+        ContainerEventHandler self = (ContainerEventHandler) this;
+        List<? extends GuiEventListener> children = self.children();
+        GuiEventListener[] snapshot = children.toArray(GuiEventListener[]::new);
+        for (GuiEventListener child : snapshot) {
+            if (children.size() != snapshot.length) {
+                return false;
+            }
+            for (int i = 0; i < snapshot.length; i++) {
+                if (children.get(i) != snapshot[i]) {
                     return false;
                 }
-                for (int i = 0; i < snapshot.size(); i++) {
-                    if (children.get(i) != snapshot.get(i)) {
-                        return false;
-                    }
-                }
-                return index < snapshot.size();
             }
-
-            @Override
-            public GuiEventListener next() {
-                if (!hasNext()) {
-                    throw new NoSuchElementException();
-                }
-                return snapshot.get(index++);
-            }
-        };
-
-        while (iterator.hasNext()) {
-            GuiEventListener child = iterator.next();
             if (child.mouseClicked(mouseX, mouseY, button)) {
-                ((ContainerEventHandler) this).setFocused(child);
+                self.setFocused(child);
                 if (button == 0) {
-                    ((ContainerEventHandler) this).setDragging(true);
+                    self.setDragging(true);
                 }
                 return true;
             }

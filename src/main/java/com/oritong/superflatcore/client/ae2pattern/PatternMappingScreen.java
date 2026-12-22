@@ -40,14 +40,15 @@ public final class PatternMappingScreen extends Screen {
         addRenderableWidget(key);
         addRenderableWidget(value);
         addRenderableWidget(Button.builder(Component.translatable("superflatcore.pattern_upload.save"), ignored -> {
-            if (!PatternUploadSettings.get().putMapping(key.getValue(), value.getValue())) {
+            if (!PatternUploadSettings.get().putMapping(key.getValue(), value.getValue())
+                    && minecraft.player != null) {
                 minecraft.player.displayClientMessage(Component.translatable("superflatcore.pattern_upload.mapping_failed"), true);
             }
-            init();
+            rebuildWidgets();
         }).bounds(left, top + 50, 166, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("superflatcore.pattern_upload.delete"), ignored -> {
             PatternUploadSettings.get().removeMapping(key.getValue());
-            init();
+            rebuildWidgets();
         }).bounds(left + 174, top + 50, 166, 20).build());
         List<Map.Entry<String, String>> mappings = PatternUploadSettings.get().mappings().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey()).toList();
@@ -61,11 +62,11 @@ public final class PatternMappingScreen extends Screen {
                         value.setValue(mapping.getValue());
                     }).bounds(left, top + 76 + (i % count) * 22, 340, 20).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("<"), ignored -> { page--; init(); })
+        addRenderableWidget(Button.builder(Component.literal("<"), ignored -> { page--; rebuildWidgets(); })
                 .bounds(left, height - 28, 30, 20).build()).active = page > 0;
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, ignored -> onClose())
                 .bounds(left + 120, height - 28, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), ignored -> { page++; init(); })
+        addRenderableWidget(Button.builder(Component.literal(">"), ignored -> { page++; rebuildWidgets(); })
                 .bounds(left + 310, height - 28, 30, 20).build()).active = (page + 1) * count < mappings.size();
     }
 

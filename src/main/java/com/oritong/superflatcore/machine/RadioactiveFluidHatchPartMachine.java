@@ -1,31 +1,37 @@
 package com.oritong.superflatcore.machine;
 
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
-import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
-import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
+import com.oritong.superflatcore.integration.mekanism.MekanismRadiationIntegration;
 import com.oritong.superflatcore.integration.radioactive.IRadioactiveFluidStorage;
 import com.oritong.superflatcore.integration.radioactive.RadioactiveFluidPolicy;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.fluids.FluidStack;
+
 import java.util.List;
 
 public final class RadioactiveFluidHatchPartMachine extends FluidHatchPartMachine {
     public static final int CAPACITY = 256000;
-    private final IO io;
 
     public RadioactiveFluidHatchPartMachine(IMachineBlockEntity holder, IO io) {
-        // Pass IO through the parent varargs: createTank is invoked from the
-        // parent constructor before subclass fields have been initialized.
-        super(holder, com.gregtechceu.gtceu.api.GTValues.IV, io, CAPACITY, 1, io);
-        this.io = io;
+        super(holder, GTValues.IV, io, CAPACITY, 1);
     }
 
     @Override
     protected NotifiableFluidTank createTank(int ignoredCapacity, int slots, Object... args) {
-        IO tankIo = args.length > 0 && args[0] instanceof IO configuredIo ? configuredIo : IO.NONE;
-        return new NotifiableFluidTank(this,
-                List.of(new RadioactiveTank(CAPACITY)), tankIo, tankIo);
+        return new NotifiableFluidTank(this, List.of(new RadioactiveTank(CAPACITY)), io, io);
+    }
+
+    @Override
+    public void onMachineRemoved() {
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            MekanismRadiationIntegration.radiateRadioactiveFluidHandler(serverLevel, getPos(), tank);
+        }
+        super.onMachineRemoved();
     }
 
     private static final class RadioactiveTank extends CustomFluidTank implements IRadioactiveFluidStorage {

@@ -19,9 +19,7 @@ import com.oritong.superflatcore.recipe.SFRecipeTypes;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Objects;
 
@@ -87,21 +85,10 @@ public final class SFOrbitalMachines {
     }
 
     private static Block iridiumCasingBlock() {
-        return requireBlock(IRIDIUM_CASING_ID);
+        return SFBlockLookup.requireBlock(IRIDIUM_CASING_ID);
     }
 
     private static Block refinedRadianceFrameBlock() {
-        return requireBlock(REFINED_RADIANCE_FRAME_ID);
-    }
-
-    private static Block requireBlock(ResourceLocation id) {
-        if (!ForgeRegistries.BLOCKS.containsKey(id)) {
-            throw new IllegalStateException("Required block not registered: " + id);
-        }
-        Block block = ForgeRegistries.BLOCKS.getValue(id);
-        if (block == null || block == Blocks.AIR) {
-            throw new IllegalStateException("Required block resolved to empty/air: " + id);
-        }
-        return block;
+        return SFBlockLookup.requireBlock(REFINED_RADIANCE_FRAME_ID);
     }
 }

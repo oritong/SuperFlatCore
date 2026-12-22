@@ -1,7 +1,6 @@
 package com.oritong.superflatcore.client;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -12,7 +11,6 @@ import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
-import com.simibubi.create.foundation.block.connected.CTType;
 
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -77,10 +75,6 @@ public final class RadioactiveFluidTankModel extends CTModel {
 
     private static final class CullData {
         private final boolean[] culledFaces = new boolean[4];
-
-        private CullData() {
-            Arrays.fill(culledFaces, false);
-        }
 
         private void setCulled(Direction face, boolean cull) {
             if (face.getAxis().isVertical()) {

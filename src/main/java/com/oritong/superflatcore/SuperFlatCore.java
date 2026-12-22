@@ -3,6 +3,9 @@ package com.oritong.superflatcore;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.oritong.chocomocha_core.platform.forge.ForgeCoreBootstrap;
+import com.oritong.superflatcore.integration.eaep.ExtendedAEPlus;
+import com.oritong.superflatcore.recipe.CuttingBoardRecipe;
 import com.oritong.superflatcore.registry.SFCovers;
 import com.oritong.superflatcore.registry.SFBlocks;
 import com.oritong.superflatcore.registry.SFBlockEntities;
@@ -44,7 +47,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
-import com.gregtechceu.gtceu.api.data.chemical.material.event.MaterialEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -57,9 +60,10 @@ public class SuperFlatCore {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public SuperFlatCore() {
-        SFConfig.register();
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        com.oritong.superflatcore.integration.eaep.ExtendedAEPlus.register(modBus);
+        ForgeCoreBootstrap.registerMod(MODID, modBus, ModLoadingContext.get().getActiveContainer());
+        SFConfig.register();
+        ExtendedAEPlus.register(modBus);
         modBus.addListener(PackRecipeRestrictions::removeGTNNHeavyAlloyPlateRecipes);
         SFRegistrate.REGISTRATE.registerEventListeners(modBus);
         modBus.addListener(SFMineralProcessingMaterials::registerMaterials);
@@ -70,11 +74,10 @@ public class SuperFlatCore {
         SFBlockEntities.init();
         SFFluids.register(modBus);
         SFItems.register(modBus);
-        SFMobEffects.register(modBus);
-        com.oritong.superflatcore.recipe.CuttingBoardRecipe.register(modBus);
+        SFMobEffects.register();
+        CuttingBoardRecipe.register(modBus);
         modBus.addGenericListener(CoverDefinition.class, SFCovers::registerCovers);
-        modBus.addGenericListener(com.gregtechceu.gtceu.api.recipe.GTRecipeType.class,
-                SFToolRecipeTypes::registerRecipeTypes);
+        modBus.addGenericListener(GTRecipeType.class, SFToolRecipeTypes::registerRecipeTypes);
         modBus.addGenericListener(MachineDefinition.class, SFToolMachines::registerMachines);
         modBus.addListener(SFToolMachines::addCreativeTabItems);
         modBus.addGenericListener(GTRecipeType.class, SFComponentRecipeTypes::registerRecipeTypes);
@@ -106,7 +109,7 @@ public class SuperFlatCore {
         modBus.addListener(RainrotDrinkIntegration::commonSetup);
         modBus.addListener(LargeAssemblerRecipeIntegration::commonSetup);
         EmbersMalletIntegration.register();
-        TimeCrystalTiabEvents.requestTiabApi();
+        modBus.addListener(TimeCrystalTiabEvents::onInterModEnqueue);
         SFNetwork.register();
         MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, DominionWandBotaniaIntegration::attachCapabilities);
 

@@ -4,221 +4,143 @@
  */
 package com.oritong.superflatcore.integration.eaep.util.wireless;
 
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Method;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * 无线收发器队伍工具类
  * 实现FTBTeams软依赖：有FTBTeams时使用队伍UUID，没有时使用玩家UUID
  */
-public class WirelessTeamUtil {
+public final class WirelessTeamUtil {
+    private static final boolean FTB_TEAMS_LOADED = ChocoPlatform.services().isModLoaded("ftbteams");
 
-    private static final boolean FTB_TEAMS_LOADED = ModList.get().isLoaded("ftbteams");
+    private WirelessTeamUtil() {}
 
     /**
-     * 获取用于无线网络隔离的UUID
-     * - 如果安装了FTBTeams且玩家在队伍中，返回队伍UUID（同队玩家共享）
-     * - 否则返回玩家自己的UUID（独立网络）
-     *
-     * @param level      服务端世界
-     * @param playerUUID 玩家UUID
-     * @return 网络所有者UUID
+     * 获取用于无线网络隔离的UUID。
+     * 如果安装了FTBTeams且玩家在队伍中，返回队伍UUID（同队玩家共享），否则返回玩家自己的UUID。
      */
     public static UUID getNetworkOwnerUUID(@Nullable ServerLevel level, UUID playerUUID) {
-        if (playerUUID == null) {
-            return null;
-        }
-
-        if (!FTB_TEAMS_LOADED) {
+        if (playerUUID == null || !FTB_TEAMS_LOADED || level == null) {
             return playerUUID;
         }
-
-        if (level == null) {
-            return playerUUID;
-        }
-
-        try {
-            return getTeamUUID(level, playerUUID);
-        } catch (Exception e) {
-            // 如果FTBTeams API调用失败，回退到玩家UUID
-            return playerUUID;
-        }
+        UUID teamId = FtbTeamsBridge.getTeamId(playerUUID);
+        return teamId != null ? teamId : playerUUID;
     }
 
     /**
-     * 获取网络所有者的显示名称（用于UI显示）
-     *
-     * @param level      服务端世界
-     * @param playerUUID 玩家UUID
-     * @return 显示名称
+     * 获取网络所有者的显示名称（用于UI显示）。
      */
     public static Component getNetworkOwnerName(@Nullable ServerLevel level, UUID playerUUID) {
         if (FTB_TEAMS_LOADED && level != null) {
-            try {
-                return getTeamName(level, playerUUID);
-            } catch (Exception ignored) {
+            Component teamName = FtbTeamsBridge.getTeamName(playerUUID);
+            if (teamName != null) {
+                return teamName;
             }
         }
-
-        // 尝试获取玩家名称
         if (level != null) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 return player.getName();
             }
         }
-
         return Component.literal(playerUUID.toString());
     }
 
-    /**
-     * 检查网络所有者是否有效（玩家在线或队伍存在）
-     *
-     * @param level      服务端世界
-     * @param playerUUID 玩家UUID
-     * @return 是否有效
-     */
-    public static boolean hasNetworkOwner(@Nullable ServerLevel level, UUID playerUUID) {
-        if (FTB_TEAMS_LOADED && level != null) {
+    private static final class FtbTeamsBridge {
+        private static final Method API_METHOD;
+        private static final Method IS_MANAGER_LOADED;
+        private static final Method GET_MANAGER;
+        private static final Method GET_TEAM_FOR_PLAYER_ID;
+        private static final Method GET_TEAM_ID;
+        private static final Method GET_TEAM_NAME;
+        private static final boolean AVAILABLE;
+
+        static {
+            Method apiMethod = null;
+            Method isManagerLoaded = null;
+            Method getManager = null;
+            Method getTeamForPlayer = null;
+            Method getTeamId = null;
+            Method getTeamName = null;
+            boolean ok = false;
             try {
-                return hasTeamOwner(level, playerUUID);
-            } catch (Exception ignored) {
+                Class<?> apiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
+                apiMethod = apiClass.getMethod("api");
+                Class<?> apiInstanceClass = apiMethod.getReturnType();
+                isManagerLoaded = apiInstanceClass.getMethod("isManagerLoaded");
+                getManager = apiInstanceClass.getMethod("getManager");
+                Class<?> managerClass = getManager.getReturnType();
+                getTeamForPlayer = managerClass.getMethod("getTeamForPlayerID", UUID.class);
+                Class<?> teamClass = Class.forName("dev.ftb.mods.ftbteams.api.Team");
+                getTeamId = teamClass.getMethod("getTeamId");
+                getTeamName = teamClass.getMethod("getName");
+                ok = true;
+            } catch (ReflectiveOperationException | LinkageError ignored) {
             }
+            API_METHOD = apiMethod;
+            IS_MANAGER_LOADED = isManagerLoaded;
+            GET_MANAGER = getManager;
+            GET_TEAM_FOR_PLAYER_ID = getTeamForPlayer;
+            GET_TEAM_ID = getTeamId;
+            GET_TEAM_NAME = getTeamName;
+            AVAILABLE = ok;
         }
 
-        // 检查玩家是否在线
-        if (level != null) {
-            return level.getServer().getPlayerList().getPlayer(playerUUID) != null;
-        }
-
-        return false;
-    }
-
-    // ==================== FTBTeams 集成（通过反射调用避免硬依赖）====================
-
-    private static UUID getTeamUUID(ServerLevel level, UUID playerUUID) {
-        try {
-            // 使用FTBTeams API
-            var apiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
-            var api = apiClass.getMethod("api").invoke(null);  // 静态方法，返回API实例
-
-            // 检查Manager是否已加载（在api实例上调用）
-            Boolean isLoaded = (Boolean) api.getClass().getMethod("isManagerLoaded").invoke(api);
-
-            if (!isLoaded) {
-                return playerUUID;
+        @Nullable
+        private static Object resolveTeam(UUID playerUUID) {
+            if (!AVAILABLE || playerUUID == null) {
+                return null;
             }
-
-            var getManager = api.getClass().getMethod("getManager").invoke(api);
-
-            if (getManager == null) {
-                return playerUUID;
-            }
-
-            var managerClass = getManager.getClass();
-            var getTeamForPlayer = managerClass.getMethod("getTeamForPlayerID", UUID.class);
-            var teamOptional = getTeamForPlayer.invoke(getManager, playerUUID);
-
-            if (teamOptional != null) {
-                var optionalClass = teamOptional.getClass();
-                var isPresent = (boolean) optionalClass.getMethod("isPresent").invoke(teamOptional);
-
-                if (isPresent) {
-                    var team = optionalClass.getMethod("get").invoke(teamOptional);
-                    var teamClass = team.getClass();
-                    return (UUID) teamClass.getMethod("getTeamId").invoke(team);
+            try {
+                Object api = API_METHOD.invoke(null);
+                if (api == null || !Boolean.TRUE.equals(IS_MANAGER_LOADED.invoke(api))) {
+                    return null;
                 }
-            }
-        } catch (Exception e) {
-            // 反射调用失败，回退
-        }
-
-        return playerUUID;
-    }
-
-    private static Component getTeamName(ServerLevel level, UUID playerUUID) {
-        try {
-            var apiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
-            var api = apiClass.getMethod("api").invoke(null);
-
-            // 检查Manager是否已加载
-            Boolean isLoaded = (Boolean) api.getClass().getMethod("isManagerLoaded").invoke(api);
-            if (!isLoaded) {
-                // Manager未加载，回退到玩家名称
-                ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerUUID);
-                if (player != null) {
-                    return player.getName();
+                Object manager = GET_MANAGER.invoke(api);
+                if (manager == null) {
+                    return null;
                 }
-                return Component.literal(playerUUID.toString());
-            }
-
-            var getManager = api.getClass().getMethod("getManager").invoke(api);
-
-            if (getManager == null) {
-                return Component.literal(playerUUID.toString());
-            }
-
-            var managerClass = getManager.getClass();
-            var getTeamForPlayer = managerClass.getMethod("getTeamForPlayerID", UUID.class);
-            var teamOptional = getTeamForPlayer.invoke(getManager, playerUUID);
-
-            if (teamOptional != null) {
-                var optionalClass = teamOptional.getClass();
-                var isPresent = (boolean) optionalClass.getMethod("isPresent").invoke(teamOptional);
-
-                if (isPresent) {
-                    var team = optionalClass.getMethod("get").invoke(teamOptional);
-                    var teamClass = team.getClass();
-                    return (Component) teamClass.getMethod("getName").invoke(team);
+                Object result = GET_TEAM_FOR_PLAYER_ID.invoke(manager, playerUUID);
+                if (result instanceof Optional<?> optional) {
+                    return optional.orElse(null);
                 }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
             }
-        } catch (Exception e) {
-            // 反射调用失败，回退
+            return null;
         }
 
-        // 回退到玩家名称
-        ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            return player.getName();
+        @Nullable
+        static UUID getTeamId(UUID playerUUID) {
+            Object team = resolveTeam(playerUUID);
+            if (team == null) {
+                return null;
+            }
+            try {
+                return GET_TEAM_ID.invoke(team) instanceof UUID id ? id : null;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                return null;
+            }
         }
 
-        return Component.literal(playerUUID.toString());
-    }
-
-    private static boolean hasTeamOwner(ServerLevel level, UUID playerUUID) {
-        try {
-            var apiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
-            var api = apiClass.getMethod("api").invoke(null);
-
-            // 检查Manager是否已加载
-            Boolean isLoaded = (Boolean) api.getClass().getMethod("isManagerLoaded").invoke(api);
-            if (!isLoaded) {
-                return level.getServer().getPlayerList().getPlayer(playerUUID) != null;
+        @Nullable
+        static Component getTeamName(UUID playerUUID) {
+            Object team = resolveTeam(playerUUID);
+            if (team == null) {
+                return null;
             }
-
-            var getManager = api.getClass().getMethod("getManager").invoke(api);
-
-            if (getManager == null) {
-                return level.getServer().getPlayerList().getPlayer(playerUUID) != null;
+            try {
+                return GET_TEAM_NAME.invoke(team) instanceof Component name ? name : null;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                return null;
             }
-
-            var managerClass = getManager.getClass();
-            var getTeamForPlayer = managerClass.getMethod("getTeamForPlayerID", UUID.class);
-            var teamOptional = getTeamForPlayer.invoke(getManager, playerUUID);
-
-            if (teamOptional != null) {
-                var optionalClass = teamOptional.getClass();
-                return (boolean) optionalClass.getMethod("isPresent").invoke(teamOptional);
-            }
-        } catch (Exception e) {
-            // 反射调用失败，回退
         }
-
-        return level.getServer().getPlayerList().getPlayer(playerUUID) != null;
     }
 }

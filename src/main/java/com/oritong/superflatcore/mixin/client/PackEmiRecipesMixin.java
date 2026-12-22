@@ -20,6 +20,10 @@ import java.util.function.Predicate;
 public abstract class PackEmiRecipesMixin {
     @Shadow public static List<Predicate<EmiRecipe>> invalidators;
 
+    @Unique
+    private static final ResourceLocation superflatcore$MACHINE_PRODUCE =
+            new ResourceLocation("industrialforegoing", "machine_produce");
+
     @Inject(method = "addCategory", at = @At("HEAD"), cancellable = true)
     private static void superflatcore$hideCategory(EmiRecipeCategory category, CallbackInfo ci) {
         if (superflatcore$hiddenCategory(category)) ci.cancel();
@@ -51,8 +55,7 @@ public abstract class PackEmiRecipesMixin {
     @Unique
     private static boolean superflatcore$hiddenRecipe(EmiRecipe recipe) {
         if (superflatcore$hiddenCategory(recipe.getCategory())) return true;
-        ResourceLocation category = recipe.getCategory().getId();
-        if (!category.equals(new ResourceLocation("industrialforegoing", "machine_produce"))) return false;
+        if (!superflatcore$MACHINE_PRODUCE.equals(recipe.getCategory().getId())) return false;
         return recipe.getOutputs().isEmpty() || recipe.getOutputs().stream()
                 .anyMatch(stack -> !PackRecipeRestrictions.keepsIndustrialOutput(stack.getId().toString()));
     }

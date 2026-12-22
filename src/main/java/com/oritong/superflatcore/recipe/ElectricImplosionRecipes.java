@@ -1,14 +1,12 @@
 package com.oritong.superflatcore.recipe;
 
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.api.recipe.lookup.MapIngredientPool;
-import com.gregtechceu.gtceu.api.recipe.lookup.RecipeManagerHandler;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.oritong.superflatcore.SuperFlatCore;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -51,11 +49,8 @@ public final class ElectricImplosionRecipes {
             byName.put(id, copy);
         }
 
+        // PackRecipeManagerMixin rebuilds all GTCEu recipe lookups right after populate().
         recipes.put(type, Collections.unmodifiableMap(copies));
-        type.beginStagingRecipes();
-        RecipeManagerHandler.addRecipesToLookup(copies, type);
-        type.getAdditionHandler().completeStaging();
-        MapIngredientPool.clear();
     }
 
     private static boolean isGenerated(ResourceLocation id) {
@@ -64,14 +59,10 @@ public final class ElectricImplosionRecipes {
     }
 
     private static GTRecipe copyRecipe(GTRecipe source, ResourceLocation id, GTRecipeType targetType) {
-        Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> inputs =
-                filterContents(source.inputs, true);
-        Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> outputs =
-                filterContents(source.outputs, false);
-        Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> tickInputs =
-                filterContents(source.tickInputs, true);
-        Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> tickOutputs =
-                filterContents(source.tickOutputs, false);
+        Map<RecipeCapability<?>, List<Content>> inputs = filterContents(source.inputs);
+        Map<RecipeCapability<?>, List<Content>> outputs = filterContents(source.outputs);
+        Map<RecipeCapability<?>, List<Content>> tickInputs = filterContents(source.tickInputs);
+        Map<RecipeCapability<?>, List<Content>> tickOutputs = filterContents(source.tickOutputs);
 
         // A source recipe with no real item input/output cannot be represented by this machine.
         if (inputs.getOrDefault(ItemRecipeCapability.CAP, List.of()).isEmpty()
@@ -94,16 +85,13 @@ public final class ElectricImplosionRecipes {
         return copy;
     }
 
-    private static Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> filterContents(
-            Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> source,
-            boolean input) {
-        Map<com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability<?>, List<Content>> result =
-                new IdentityHashMap<>();
+    private static Map<RecipeCapability<?>, List<Content>> filterContents(
+            Map<RecipeCapability<?>, List<Content>> source) {
+        Map<RecipeCapability<?>, List<Content>> result = new IdentityHashMap<>();
         source.forEach((capability, contents) -> {
             List<Content> filtered = new ArrayList<>(contents.size());
             for (Content content : contents) {
-                if (capability == ItemRecipeCapability.CAP
-                        && shouldRemoveItem(content, input)) {
+                if (capability == ItemRecipeCapability.CAP && shouldRemoveItem(content)) {
                     continue;
                 }
                 filtered.add(content.copy(capability));
@@ -115,34 +103,24 @@ public final class ElectricImplosionRecipes {
         return result;
     }
 
-    private static boolean shouldRemoveItem(Content content, boolean input) {
-        Object raw = content.content;
-        Ingredient ingredient = ItemRecipeCapability.CAP.of(raw);
+    private static boolean shouldRemoveItem(Content content) {
+        Ingredient ingredient = ItemRecipeCapability.CAP.of(content.content);
         ItemStack[] stacks = ingredient.getItems();
         if (stacks.length == 0) {
             return false;
         }
 
-        // Every implosion explosive is an item input. Remove all known GT/vanilla/mod variants,
-        // including tag-based ingredients whose displayed stacks are explosive items.
-        boolean explosive = true;
-        for (ItemStack stack : stacks) {
-            if (!isExplosive(stack)) {
-                explosive = false;
-                break;
-            }
-        }
-        if (explosive) {
-            return true;
-        }
-
-        // Dark ash is an implosion by-product. It must not appear in the electric copy either.
+        // Remove all explosive variants and dark ash by-products.
+        boolean allExplosive = true;
         for (ItemStack stack : stacks) {
             if (isDarkAsh(stack)) {
                 return true;
             }
+            if (!isExplosive(stack)) {
+                allExplosive = false;
+            }
         }
-        return false;
+        return allExplosive;
     }
 
     private static boolean isDarkAsh(ItemStack stack) {
@@ -156,13 +134,11 @@ public final class ElectricImplosionRecipes {
             return false;
         }
         String path = id.getPath();
-        return path.equals("tnt")
+        return path.contains("tnt")
                 || path.contains("powderbarrel")
                 || path.contains("powder_barrel")
                 || path.contains("dynamite")
-                || path.contains("tnt")
                 || path.contains("bomb")
-                || path.contains("explosive")
-                || path.contains("explosives");
+                || path.contains("explosive");
     }
 }

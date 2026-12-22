@@ -1,7 +1,8 @@
 package com.oritong.superflatcore.config;
 
+import com.oritong.chocomocha_core.platform.forge.ForgeCoreBootstrap;
+import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 
 public final class SFConfig {
@@ -55,6 +56,6 @@ public final class SFConfig {
     private SFConfig() {}
 
     public static void register() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SPEC);
+        ForgeCoreBootstrap.registerConfig(SuperFlatCore.MODID, ModConfig.Type.COMMON, SPEC);
     }
 }

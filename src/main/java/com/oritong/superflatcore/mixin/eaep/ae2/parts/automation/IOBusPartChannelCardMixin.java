@@ -5,15 +5,14 @@
 package com.oritong.superflatcore.mixin.eaep.ae2.parts.automation;
 
 import appeng.api.networking.IGridNode;
-import appeng.api.networking.security.IActionHost;
 import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.ticking.TickingRequest;
 import appeng.api.upgrades.IUpgradeableObject;
 import appeng.parts.AEBasePart;
 import appeng.parts.automation.IOBusPart;
-import com.oritong.superflatcore.integration.eaep.ae.wireless.endpoint.GenericNodeEndpointImpl;
 import com.oritong.superflatcore.integration.eaep.api.bridge.IInterfaceWirelessLinkBridge;
 import com.oritong.superflatcore.integration.eaep.util.wireless.ChannelCardConnectionController;
+import com.oritong.superflatcore.integration.eaep.util.wireless.ChannelCardPartSupport;
 import net.minecraft.nbt.CompoundTag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -39,54 +38,28 @@ public abstract class IOBusPartChannelCardMixin implements IInterfaceWirelessLin
 
     @Inject(method = "getTickingRequest", at = @At("RETURN"), cancellable = true)
     private void eap$keepTickerAwake(IGridNode node, CallbackInfoReturnable<TickingRequest> cir) {
-        if (this.eap$getChannelCardController().shouldKeepTicking()) {
-            var original = cir.getReturnValue();
-            cir.setReturnValue(new TickingRequest(
-                    original.minTickRate(), original.maxTickRate(), false, original.canBeAlerted()));
+        TickingRequest override = ChannelCardPartSupport.awakeRequestIfNeeded(
+                this.eap$getChannelCardController(), cir.getReturnValue());
+        if (override != null) {
+            cir.setReturnValue(override);
         }
     }
 
     @Inject(method = "tickingRequest", at = @At("TAIL"), cancellable = true)
     private void eap$tickChannelCard(IGridNode node, int ticksSinceLastCall,
                                      CallbackInfoReturnable<TickRateModulation> cir) {
-        var controller = this.eap$getChannelCardController();
-        controller.tick();
-        if (controller.shouldKeepTicking() && cir.getReturnValue() == TickRateModulation.SLEEP) {
-            cir.setReturnValue(TickRateModulation.SLOWER);
+        TickRateModulation override = ChannelCardPartSupport.tickAndModulate(
+                this.eap$getChannelCardController(), cir.getReturnValue());
+        if (override != null) {
+            cir.setReturnValue(override);
         }
     }
 
     @Override
     public ChannelCardConnectionController eap$getChannelCardController() {
         if (this.eap$channelController == null) {
-            this.eap$channelController = new ChannelCardConnectionController(
-                    this::getUpgrades,
-                    this::eap$getFallbackOwner,
-                    () -> new GenericNodeEndpointImpl(
-                            () -> ((AEBasePart) (Object) this).getHost().getBlockEntity(),
-                            () -> ((IActionHost) (Object) this).getActionableNode()),
-                    () -> ((AEBasePart) (Object) this).getHost().markForUpdate(),
-                    this::eap$wakeNode,
-                    () -> ((AEBasePart) (Object) this).isClientSide());
-            var blockEntity = ((AEBasePart) (Object) this).getHost().getBlockEntity();
-            if (blockEntity != null) {
-                ChannelCardConnectionController.register(blockEntity, this.eap$channelController);
-            }
+            this.eap$channelController = ChannelCardPartSupport.createController((AEBasePart) (Object) this);
         }
         return this.eap$channelController;
-    }
-
-    @Unique
-    private java.util.UUID eap$getFallbackOwner() {
-        var node = ((IActionHost) (Object) this).getActionableNode();
-        return node != null ? node.getOwningPlayerProfileId() : null;
-    }
-
-    @Unique
-    private void eap$wakeNode() {
-        var node = ((IActionHost) (Object) this).getActionableNode();
-        if (node != null && node.getGrid() != null) {
-            node.getGrid().getTickManager().wakeDevice(node);
-        }
     }
 }

@@ -1,7 +1,8 @@
 package com.oritong.superflatcore.machine;
 
-import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -12,14 +13,13 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
-
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Warp Multiphase Extrusion Factory multiblock (registry id {@code superflatcore:isothermal_precision_extruder}).
@@ -63,8 +63,12 @@ public class IsothermalPrecisionExtruderMachine extends CoilWorkableElectricMult
         int maxHatchParallel = extruder.getParallelHatch()
                 .map(hatch -> Math.max(1, hatch.getCurrentParallel()))
                 .orElse(1);
-        int boroRuns = borosilicate.isEmpty() ? 0 : probeMaxFluidRuns(extruder, recipe, borosilicate);
-        int glassRuns = glass.isEmpty() ? 0 : probeMaxFluidRuns(extruder, recipe, glass);
+        int boroRuns = borosilicate.isEmpty() ? 0 : probeMaxFluidRuns(extruder,
+                GTMaterials.BorosilicateGlass.getFluid(),
+                IsothermalPrecisionExtruderRules.BOROSILICATE_GLASS_MB_PER_RECIPE);
+        int glassRuns = glass.isEmpty() ? 0 : probeMaxFluidRuns(extruder,
+                GTMaterials.Glass.getFluid(),
+                IsothermalPrecisionExtruderRules.LIQUID_GLASS_MB_PER_RECIPE);
         FluidIngredient chosen = IsothermalPrecisionExtruderRules.shouldPreferBorosilicateGlass(
                 boroRuns, glassRuns, maxHatchParallel)
                 ? borosilicate
@@ -95,21 +99,8 @@ public class IsothermalPrecisionExtruderMachine extends CoilWorkableElectricMult
         if (!(machine instanceof IsothermalPrecisionExtruderMachine)) {
             return ModifierFunction.NULL;
         }
-        return original -> {
-            GTRecipe adjusted = original.copy();
-            var energyInputs = adjusted.tickInputs.get(EURecipeCapability.CAP);
-            if (energyInputs != null) {
-                var scaled = new ArrayList<Content>(energyInputs.size());
-                for (Content input : energyInputs) {
-                    var energy = EURecipeCapability.CAP.of(input.content);
-                    scaled.add(new Content(energy.withVoltage(
-                            IsothermalPrecisionExtruderRules.scaleBaseVoltage(energy.voltage())),
-                            input.chance, input.maxChance, input.tierChanceBoost));
-                }
-                adjusted.tickInputs.put(EURecipeCapability.CAP, scaled);
-            }
-            return adjusted;
-        };
+        return original -> RecipeVoltageScaling.scaleEnergyInputs(
+                original, IsothermalPrecisionExtruderRules::scaleBaseVoltage);
     }
 
     public static ModifierFunction durationModifier(MetaMachine machine, GTRecipe recipe) {
@@ -164,30 +155,19 @@ public class IsothermalPrecisionExtruderMachine extends CoilWorkableElectricMult
                 IsothermalPrecisionExtruderRules.LIQUID_GLASS_MB_PER_RECIPE));
     }
 
-    private static int probeMaxFluidRuns(
-            IsothermalPrecisionExtruderMachine extruder,
-            GTRecipe template,
-            FluidIngredient fluidIngredient) {
-        GTRecipe probe = new GTRecipe(
-                template.recipeType,
-                Map.of(FluidRecipeCapability.CAP, List.of(new Content(
-                        fluidIngredient,
-                        ChanceLogic.getMaxChancedValue(),
-                        ChanceLogic.getMaxChancedValue(),
-                        0))),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                List.of(),
-                List.of(),
-                new CompoundTag(),
-                1,
-                template.recipeCategory,
-                0);
-        return FluidRecipeCapability.CAP.getMaxParallelByInput(extruder, probe, Integer.MAX_VALUE, false);
+    private static int probeMaxFluidRuns(IsothermalPrecisionExtruderMachine extruder, Fluid fluid, int mbPerRun) {
+        if (fluid == null || mbPerRun <= 0) {
+            return 0;
+        }
+        long available = 0L;
+        for (IRecipeHandler<?> handler : extruder.getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP)) {
+            for (Object content : handler.getContents()) {
+                if (content instanceof FluidStack stack && !stack.isEmpty() && stack.getFluid() == fluid) {
+                    available += stack.getAmount();
+                }
+            }
+        }
+        long runs = available / mbPerRun;
+        return runs > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) runs;
     }
 }

@@ -4,7 +4,8 @@ import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 
 /** The compressed fusion reactor structure from GTNH. */
 public final class SFCompressedFusionReactorStructure {
-    public static final FactoryBlockPattern SLAUGHTERHOUSE_3 = FactoryBlockPattern.start()
+    public static FactoryBlockPattern createPattern() {
+        return FactoryBlockPattern.start()
             .aisle("                                               ", "                                               ", "                    FCCCCCF                    ", "                    FCIBICF                    ", "                    FCCCCCF                    ", "                                               ", "                                               ")
             .aisle("                                               ", "                    FCBBBCF                    ", "                   CC#####CC                   ", "                   CC#####CC                   ", "                   CC#####CC                   ", "                    FCBBBCF                    ", "                                               ")
             .aisle("                    FCBBBCF                    ", "                   CC#####CC                   ", "                CCCCC#####CCCCC                ", "                CCCHHHHHHHHHCCC                ", "                CCCCC#####CCCCC                ", "                   CC#####CC                   ", "                    FCBBBCF                    ")
@@ -52,6 +53,7 @@ public final class SFCompressedFusionReactorStructure {
             .aisle("                    FCBBBCF                    ", "                   CC#####CC                   ", "                CCCCC#####CCCCC                ", "                CCCHHHHHHHHHCCC                ", "                CCCCC#####CCCCC                ", "                   CC#####CC                   ", "                    FCBBBCF                    ")
             .aisle("                                               ", "                    FCBBBCF                    ", "                   CC#####CC                   ", "                   CC#####CC                   ", "                   CC#####CC                   ", "                    FCBBBCF                    ", "                                               ")
             .aisle("                                               ", "                                               ", "                    FCPPPCF                    ", "                    FCISICF                    ", "                    FCPPPCF                    ", "                                               ", "                                               ");
+    }
 
     private SFCompressedFusionReactorStructure() {}
 }

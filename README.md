@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.5.36-hotfix1`
+Current version: `1.5.36-hotfix2`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -136,7 +136,7 @@ The jar is generated in `build/libs`.
 
 SFC is a modpack core mod and is not intended to run without its companion mods. Required mod IDs and version ranges are declared in `src/main/resources/META-INF/mods.toml`.
 
-- **Platform:** Minecraft `1.20.1`, Forge `47+`
+- **Platform:** Minecraft `1.20.1`, Forge `47+`, Choco Mocha Core (`chocomocha_core`) `1.0.2+`
 - **GregTech:** GTCEu (`gtceu`) `7.5.3+`, GTMThings (`gtmthings`), GTNN (`gtnn`) `1.3.9+`, GTM QOL (`gtmqol`)
 - **Technology:** Create `6.0.8+`, Mekanism and Mekanism Generators `10.4.16+`, AE2 `15.4.10+`, ExtendedAE (`expatternprovider`), ME Beam Former `1.3.0+`, Industrial Foregoing `3.5.21+`, IFEU, Pipez, BetterGTAE
 - **Optional integration:** ExtendedAE Plus (`extendedae_plus`) `1.6.4+` and Programmed Circuit Card (`pccard`); their integrations and compatibility paths activate automatically when installed.

@@ -2,8 +2,12 @@ package com.oritong.superflatcore.integration.gtceu;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GCYMRecipeTypes;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.oritong.superflatcore.SuperFlatCore;
 
@@ -17,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -132,46 +137,46 @@ public final class SFMineralProcessingRecipes {
 
     private static void addXanthateRecipes(Consumer<FinishedRecipe> provider) {
         GTRecipeTypes.MIXER_RECIPES.recipeBuilder(SuperFlatCore.id("mixer/sodium_ethylate"))
-                .inputItems(stack("gtceu:sodium_dust", 1))
-                .inputFluids(fluidStack("gtceu:ethanol", 1_000))
-                .outputItems(stack("gtceu:sodium_ethylate_dust", 9))
-                .outputFluids(fluidStack("gtceu:hydrogen", 1_000))
+                .inputItems(dust(GTMaterials.Sodium, 1))
+                .inputFluids(fluid(GTMaterials.Ethanol, 1_000))
+                .outputItems(dust(SFMineralProcessingMaterials.SODIUM_ETHYLATE, 9))
+                .outputFluids(fluid(GTMaterials.Hydrogen, 1_000))
                 .EUt(GTValues.VA[GTValues.MV])
                 .duration(100)
                 .save(provider);
 
         GTRecipeTypes.LARGE_CHEMICAL_RECIPES.recipeBuilder(SuperFlatCore.id("large_chemical_reactor/potassium_ethylate"))
                 .circuitMeta(2)
-                .inputItems(stack("gtceu:potash_dust", 3), stack("gtceu:quicklime_dust", 5))
-                .inputFluids(fluidStack("gtceu:carbon_dioxide", 1_000), fluidStack("minecraft:water", 5_000))
-                .outputItems(stack("gtceu:potassium_ethylate_dust", 6),
-                        stack("gtceu:high_purity_calcium_carbonate_dust", 5))
+                .inputItems(dust(GTMaterials.Potash, 3), dust(GTMaterials.Quicklime, 5))
+                .inputFluids(fluid(GTMaterials.CarbonDioxide, 1_000), new FluidStack(Fluids.WATER, 5_000))
+                .outputItems(dust(SFMineralProcessingMaterials.POTASSIUM_ETHYLATE, 6),
+                        dust(SFMineralProcessingMaterials.HIGH_PURITY_CALCIUM_CARBONATE, 5))
                 .EUt(GTValues.VA[GTValues.MV])
                 .duration(100)
                 .save(provider);
 
         GCYMRecipeTypes.ALLOY_BLAST_RECIPES.recipeBuilder(SuperFlatCore.id("alloy_blast_smelter/carbon_disulfide"))
                 .circuitMeta(8)
-                .inputItems(stack("gtceu:carbon_dust", 1), stack("gtceu:sulfur_dust", 2))
-                .outputFluids(fluidStack("gtceu:carbon_disulfide", 1_000))
+                .inputItems(dust(GTMaterials.Carbon, 1), dust(GTMaterials.Sulfur, 2))
+                .outputFluids(fluid(SFMineralProcessingMaterials.CARBON_DISULFIDE, 1_000))
                 .EUt(GTValues.VA[GTValues.MV])
                 .duration(350)
                 .blastFurnaceTemp(1_200)
                 .save(provider);
 
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(SuperFlatCore.id("chemical_reactor/sodium_ethylxanthate"))
-                .inputItems(stack("gtceu:sodium_ethylate_dust", 9))
-                .inputFluids(fluidStack("gtceu:ethanol", 1_000), fluidStack("gtceu:carbon_disulfide", 1_000))
-                .outputItems(stack("gtceu:sodium_ethylxanthate_dust", 12))
-                .outputFluids(fluidStack("minecraft:water", 1_000))
+                .inputItems(dust(SFMineralProcessingMaterials.SODIUM_ETHYLATE, 9))
+                .inputFluids(fluid(GTMaterials.Ethanol, 1_000), fluid(SFMineralProcessingMaterials.CARBON_DISULFIDE, 1_000))
+                .outputItems(dust(SFMineralProcessingMaterials.SODIUM_ETHYLXANTHATE, 12))
+                .outputFluids(new FluidStack(Fluids.WATER, 1_000))
                 .EUt(GTValues.VA[GTValues.HV])
                 .duration(40)
                 .save(provider);
 
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(SuperFlatCore.id("chemical_reactor/potassium_ethylxanthate"))
-                .inputItems(stack("gtceu:potassium_ethylate_dust", 3))
-                .inputFluids(fluidStack("gtceu:carbon_disulfide", 1_000))
-                .outputItems(stack("gtceu:potassium_ethylxanthate_dust", 12))
+                .inputItems(dust(SFMineralProcessingMaterials.POTASSIUM_ETHYLATE, 3))
+                .inputFluids(fluid(SFMineralProcessingMaterials.CARBON_DISULFIDE, 1_000))
+                .outputItems(dust(SFMineralProcessingMaterials.POTASSIUM_ETHYLXANTHATE, 12))
                 .EUt(GTValues.VA[GTValues.HV])
                 .duration(40)
                 .save(provider);
@@ -180,23 +185,23 @@ public final class SFMineralProcessingRecipes {
     private static void addTurpentineRecipes(Consumer<FinishedRecipe> provider) {
         GTRecipeTypes.CHEMICAL_BATH_RECIPES.recipeBuilder(SuperFlatCore.id("leached_turpentine"))
                 .inputItems(stack("embers:ember_grit", 2))
-                .inputFluids(fluidStack("gtceu:naphtha", 1_000))
-                .outputFluids(fluidStack("gtceu:leached_turpentine", 1_000))
+                .inputFluids(fluid(GTMaterials.Naphtha, 1_000))
+                .outputFluids(fluid(SFMineralProcessingMaterials.LEACHED_TURPENTINE, 1_000))
                 .EUt(GTValues.VA[GTValues.HV])
                 .duration(80)
                 .save(provider);
 
         GTRecipeTypes.CRACKING_RECIPES.recipeBuilder(SuperFlatCore.id("cracker/steam_cracked_turpentine"))
                 .circuitMeta(1)
-                .inputFluids(fluidStack("gtceu:leached_turpentine", 1_000), fluidStack("gtceu:steam", 1_000))
-                .outputFluids(fluidStack("gtceu:steam_cracked_turpentine", 1_000))
+                .inputFluids(fluid(SFMineralProcessingMaterials.LEACHED_TURPENTINE, 1_000), fluid(GTMaterials.Steam, 1_000))
+                .outputFluids(fluid(SFMineralProcessingMaterials.STEAM_CRACKED_TURPENTINE, 1_000))
                 .EUt(GTValues.VA[GTValues.HV])
                 .duration(200)
                 .save(provider);
 
         GTRecipeTypes.DISTILLATION_RECIPES.recipeBuilder(SuperFlatCore.id("distillation/turpentine"))
-                .inputFluids(fluidStack("gtceu:steam_cracked_turpentine", 1_000))
-                .outputFluids(fluidStack("gtceu:turpentine", 1_000), fluidStack("gtceu:naphtha", 900))
+                .inputFluids(fluid(SFMineralProcessingMaterials.STEAM_CRACKED_TURPENTINE, 1_000))
+                .outputFluids(fluid(SFMineralProcessingMaterials.TURPENTINE, 1_000), fluid(GTMaterials.Naphtha, 900))
                 .EUt(GTValues.VA[GTValues.EV])
                 .duration(400)
                 .save(provider);
@@ -208,7 +213,7 @@ public final class SFMineralProcessingRecipes {
             recipeType.recipeBuilder(SuperFlatCore.id("flotation_cell_regulator/" + recipe.ore + "_front"))
                     .inputItems(stack("gtceu:" + recipe.xanthate + "_dust", recipe.xanthateAmount))
                     .inputItems(stack("gtceu:milled_" + recipe.ore, 64))
-                    .inputFluids(fluidStack("gtceu:turpentine", recipe.turpentine))
+                    .inputFluids(fluid(SFMineralProcessingMaterials.TURPENTINE, recipe.turpentine))
                     .outputFluids(fluidStack("gtceu:" + recipe.ore + "_front", 1_000))
                     .EUt(GTValues.VA[recipe.tier])
                     .duration(duration)
@@ -227,7 +232,7 @@ public final class SFMineralProcessingRecipes {
                     .circuitMeta(index + 1)
                     .inputFluids(fluidStack("gtceu:" + recipe.ore + "_front", 4_000))
                     .outputItems(outputs)
-                    .outputFluids(fluidStack("gtceu:red_mud", 200))
+                    .outputFluids(fluid(SFMineralProcessingMaterials.RED_MUD, 200))
                     .EUt(GTValues.VA[recipe.tier])
                     .duration(2_400)
                     .save(provider);
@@ -259,9 +264,25 @@ public final class SFMineralProcessingRecipes {
         return new ItemStack(item(id), amount);
     }
 
+    private static ItemStack dust(Material material, int amount) {
+        ItemStack stack = ChemicalHelper.get(TagPrefix.dust, material, amount);
+        if (stack.isEmpty()) {
+            throw new IllegalStateException("Missing dust item for material " + material);
+        }
+        return stack;
+    }
+
+    private static FluidStack fluid(Material material, int amount) {
+        FluidStack stack = material.getFluid(amount);
+        if (stack.isEmpty()) {
+            throw new IllegalStateException("Missing fluid for material " + material);
+        }
+        return stack;
+    }
+
     private static FluidStack fluidStack(String id, int amount) {
         Fluid fluid = ForgeRegistries.FLUIDS.getValue(parseId(id));
-        if (fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY) {
+        if (fluid == null || fluid == Fluids.EMPTY) {
             throw new IllegalStateException("Missing fluid " + id);
         }
         return new FluidStack(fluid, amount);

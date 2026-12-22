@@ -46,7 +46,7 @@ public class EmployeeCompanionItem extends Item {
             autoPlayer.setCustomNameVisible(true);
             applyMode(autoPlayer, CompanionMode.NORMAL, random);
             serverLevel.addFreshEntity(autoPlayer);
-            sendSummonedMessage(player, autoPlayer);
+            sendSummonedMessage(player);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
@@ -62,7 +62,7 @@ public class EmployeeCompanionItem extends Item {
 
         CompanionMode nextMode = nextMode(getMode(autoPlayer));
         applyMode(autoPlayer, nextMode, player.getRandom());
-        sendModeMessage(player, autoPlayer, nextMode);
+        sendModeMessage(player, nextMode);
     }
 
     private static Vec3 getSpawnPos(Player player) {
@@ -156,13 +156,13 @@ public class EmployeeCompanionItem extends Item {
         }
     }
 
-    private static void sendSummonedMessage(Player player, EntityAutoPlayer autoPlayer) {
+    private static void sendSummonedMessage(Player player) {
         player.displayClientMessage(Component.translatable(
                 "message.superflatcore.employee_companion.summoned",
                 Component.translatable(CompanionMode.NORMAL.translationKey)), false);
     }
 
-    private static void sendModeMessage(Player player, EntityAutoPlayer autoPlayer, CompanionMode mode) {
+    private static void sendModeMessage(Player player, CompanionMode mode) {
         player.displayClientMessage(Component.translatable(
                 "message.superflatcore.employee_companion.mode",
                 Component.translatable(mode.translationKey)), false);

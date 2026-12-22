@@ -4,7 +4,7 @@
  */
 package com.oritong.superflatcore.integration.eaep.client.screen;
 
-import com.oritong.superflatcore.integration.eaep.init.ModNetwork;
+import com.oritong.superflatcore.network.SFNetwork;
 import com.oritong.superflatcore.integration.eaep.network.SetWirelessFrequencyC2SPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -79,7 +79,7 @@ public class FrequencyInputScreen extends Screen {
             }
 
             // 发送数据包到服务端
-            ModNetwork.CHANNEL.sendToServer(new SetWirelessFrequencyC2SPacket(pos, frequency));
+            SFNetwork.sendToServer(new SetWirelessFrequencyC2SPacket(pos, frequency));
             this.onClose();
         } catch (NumberFormatException e) {
             // 输入无效，不做处理

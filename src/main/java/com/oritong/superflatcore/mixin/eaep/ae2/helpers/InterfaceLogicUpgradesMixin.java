@@ -9,7 +9,7 @@ import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.UpgradeInventories;
 import appeng.helpers.InterfaceLogic;
 import appeng.helpers.InterfaceLogicHost;
-import net.minecraftforge.fml.ModList;
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,7 +47,7 @@ public class InterfaceLogicUpgradesMixin {
         int currentSlots = this.upgrades.size();
 
         // 默认 1 个，有 Applied Flux 时希望至少 3 个，否则至少 2 个
-        int desiredSlots = ModList.get().isLoaded("appflux") ? 3 : 2;
+        int desiredSlots = ChocoPlatform.services().isModLoaded("appflux") ? 3 : 2;
 
         // 仅当当前槽位小于期望值时才扩容；如果已 >= desiredSlots 则不改动（避免降级或叠加）
         if (currentSlots < desiredSlots) {

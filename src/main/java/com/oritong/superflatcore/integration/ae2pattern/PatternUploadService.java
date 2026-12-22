@@ -69,10 +69,12 @@ public final class PatternUploadService {
             return List.of();
         }
         var providers = providers(menu.getNetworkNode().getGrid());
+        Set<PatternContainer> providerSet = Collections.newSetFromMap(new IdentityHashMap<>());
+        providerSet.addAll(providers);
         var session = SESSIONS.computeIfAbsent(menu, ignored -> new Session());
         // Prune detached targets; IDs never get reassigned to another provider.
-        session.ids.keySet().retainAll(providers);
-        session.targets.values().retainAll(providers);
+        session.ids.keySet().retainAll(providerSet);
+        session.targets.values().retainAll(providerSet);
         var entries = new ArrayList<ProviderEntry>();
         for (var provider : providers) {
             int freeSlots = freeSlots(provider.getTerminalPatternInventory());

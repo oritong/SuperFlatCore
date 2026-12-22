@@ -123,50 +123,30 @@ public class WirelessEnergyHatchPartMachine extends EnergyHatchPartMachine
     }
 
     private void transferWirelessEnergy() {
-        UUID owner = getOwnerUUID();
-        if (owner == null) {
+        if (getOwnerUUID() == null) {
             unsubscribeWirelessEnergy();
             return;
         }
-        if (io == IO.IN) {
-            pullEnergy(owner);
-        } else {
-            pushEnergy(owner);
-        }
+        transferEnergy(io == IO.IN);
     }
 
-    private void pullEnergy(UUID owner) {
+    private void transferEnergy(boolean isInput) {
         long currentStored = energyContainer.getEnergyStored();
-        long space = energyContainer.getEnergyCapacity() - currentStored;
-        long transfer = Math.min(space, transferRate(energyContainer.getInputVoltage(),
-                energyContainer.getInputAmperage()));
-        if (transfer <= 0) {
+        long limit = isInput
+                ? Math.min(energyContainer.getEnergyCapacity() - currentStored,
+                transferRate(energyContainer.getInputVoltage(), energyContainer.getInputAmperage()))
+                : Math.min(currentStored,
+                transferRate(energyContainer.getOutputVoltage(), energyContainer.getOutputAmperage()));
+        if (limit <= 0) {
             return;
         }
         WirelessEnergyContainer container = getWirelessEnergyContainer();
         if (container == null) {
             return;
         }
-        long moved = container.removeEnergy(transfer, this);
+        long moved = isInput ? container.removeEnergy(limit, this) : container.addEnergy(limit, this);
         if (moved > 0) {
-            energyContainer.setEnergyStored(currentStored + moved);
-        }
-    }
-
-    private void pushEnergy(UUID owner) {
-        long currentStored = energyContainer.getEnergyStored();
-        long transfer = Math.min(currentStored, transferRate(energyContainer.getOutputVoltage(),
-                energyContainer.getOutputAmperage()));
-        if (transfer <= 0) {
-            return;
-        }
-        WirelessEnergyContainer container = getWirelessEnergyContainer();
-        if (container == null) {
-            return;
-        }
-        long moved = container.addEnergy(transfer, this);
-        if (moved > 0) {
-            energyContainer.setEnergyStored(currentStored - moved);
+            energyContainer.setEnergyStored(isInput ? currentStored + moved : currentStored - moved);
         }
     }
 

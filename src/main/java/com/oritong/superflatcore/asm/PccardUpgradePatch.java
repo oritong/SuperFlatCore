@@ -2,7 +2,6 @@ package com.oritong.superflatcore.asm;
 
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
-import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
@@ -36,7 +35,7 @@ public final class PccardUpgradePatch {
     public static boolean apply(ClassNode target, String pccardMixinName, int minSlots, boolean required) {
         boolean foundMixinMethod = false;
         for (MethodNode method : target.methods) {
-            if (!belongsToMixin(method, pccardMixinName)) {
+            if (!AsmMixinUtils.belongsToMixin(method, pccardMixinName)) {
                 continue;
             }
             foundMixinMethod = true;
@@ -68,24 +67,6 @@ public final class PccardUpgradePatch {
         }
         if (required || foundMixinMethod) {
             throw new IllegalStateException("Could not find UpgradeInventories.forMachine in " + pccardMixinName + " on " + target.name);
-        }
-        return false;
-    }
-
-    private static boolean belongsToMixin(MethodNode method, String mixinName) {
-        if (method.visibleAnnotations == null) {
-            return false;
-        }
-        for (AnnotationNode annotation : method.visibleAnnotations) {
-            if (!"Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;".equals(annotation.desc)
-                    || annotation.values == null) {
-                continue;
-            }
-            for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
-                if ("mixin".equals(annotation.values.get(i)) && mixinName.equals(annotation.values.get(i + 1))) {
-                    return true;
-                }
-            }
         }
         return false;
     }

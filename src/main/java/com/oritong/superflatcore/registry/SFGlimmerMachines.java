@@ -15,10 +15,7 @@ import com.oritong.superflatcore.recipe.SFGlimmerRecipeTypes;
 import com.oritong.superflatcore.recipe.SFRecipeModifiers;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 import vazkii.botania.common.block.BotaniaBlocks;
 
 /**
@@ -72,7 +69,7 @@ public final class SFGlimmerMachines {
                 .where('B', Predicates.blocks(BotaniaBlocks.manaGlass))
                 .where('C', Predicates.blocks(BotaniaBlocks.livingrockBrickWall))
                 .where('D', Predicates.blocks(BotaniaBlocks.manasteelBlock))
-                .where('E', Predicates.blocks(requireBlock(GLIMMER_BLOCK_ID)))
+                .where('E', Predicates.blocks(SFBlockLookup.requireBlock(GLIMMER_BLOCK_ID)))
                 .where('F', Predicates.blocks(BotaniaBlocks.livingrockSlate))
                 .where('G', Predicates.blocks(BotaniaBlocks.manaDiamondBlock))
                 .where('H', Predicates.blocks(BotaniaBlocks.livingrockBrickChiseled))
@@ -84,16 +81,5 @@ public final class SFGlimmerMachines {
                 .where('N', Predicates.blocks(BotaniaBlocks.openCrate))
                 .where(' ', Predicates.any())
                 .build();
-    }
-
-    private static Block requireBlock(ResourceLocation id) {
-        if (!ForgeRegistries.BLOCKS.containsKey(id)) {
-            throw new IllegalStateException("Required block not registered: " + id);
-        }
-        Block block = ForgeRegistries.BLOCKS.getValue(id);
-        if (block == null || block == Blocks.AIR) {
-            throw new IllegalStateException("Required block resolved to empty/air: " + id);
-        }
-        return block;
     }
 }

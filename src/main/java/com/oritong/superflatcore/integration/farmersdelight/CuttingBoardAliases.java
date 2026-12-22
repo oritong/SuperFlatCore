@@ -1,10 +1,10 @@
 package com.oritong.superflatcore.integration.farmersdelight;
 
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.ForgeRegistry;
@@ -17,7 +17,7 @@ public final class CuttingBoardAliases {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRegister(RegisterEvent event) {
-        if (ModList.get().isLoaded("farmersdelight")) return;
+        if (ChocoPlatform.services().isModLoaded("farmersdelight")) return;
         String path;
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.BLOCKS)
                 || event.getRegistryKey().equals(ForgeRegistries.Keys.ITEMS)

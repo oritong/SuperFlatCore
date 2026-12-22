@@ -6,14 +6,14 @@
 package com.oritong.superflatcore.mixin.eaep.extendedae.common;
 
 import com.glodblock.github.extendedae.common.parts.PartExPatternProvider;
+import com.glodblock.github.extendedae.common.tileentities.TileExPatternProvider;
 import com.oritong.superflatcore.integration.eaep.compat.UpgradeSlotCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(value = PartExPatternProvider.class, priority = 3000, remap = false)
-public abstract class PartExPatternProviderMixin {
-
+@Mixin(value = {PartExPatternProvider.class, TileExPatternProvider.class}, priority = 3000, remap = false)
+public abstract class ExPatternProviderCapacityMixin {
     @ModifyArg(
             method = "createLogic",
             at = @At(

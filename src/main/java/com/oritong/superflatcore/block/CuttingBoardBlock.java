@@ -44,6 +44,9 @@ public final class CuttingBoardBlock extends BaseEntityBlock implements SimpleWa
         if (level.isClientSide) return InteractionResult.SUCCESS;
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
+            if (board.getStoredItem().isEmpty()) {
+                return InteractionResult.PASS;
+            }
             ItemStack removed = board.removeItem();
             if (!player.getInventory().add(removed)) player.drop(removed, false);
             level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.25F, 0.5F);

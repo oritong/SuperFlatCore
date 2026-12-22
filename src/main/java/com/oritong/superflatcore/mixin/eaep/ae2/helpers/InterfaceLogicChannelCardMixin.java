@@ -9,7 +9,7 @@ import appeng.api.upgrades.IUpgradeInventory;
 import appeng.blockentity.AEBaseBlockEntity;
 import appeng.helpers.InterfaceLogic;
 import appeng.helpers.InterfaceLogicHost;
-import com.oritong.superflatcore.integration.eaep.ae.wireless.endpoint.InterfaceNodeEndpointImpl;
+import com.oritong.superflatcore.integration.eaep.ae.wireless.endpoint.GenericNodeEndpointImpl;
 import com.oritong.superflatcore.integration.eaep.api.bridge.IInterfaceWirelessLinkBridge;
 import com.oritong.superflatcore.integration.eaep.util.wireless.ChannelCardConnectionController;
 import net.minecraft.nbt.CompoundTag;
@@ -56,7 +56,7 @@ public abstract class InterfaceLogicChannelCardMixin implements IInterfaceWirele
             this.eap$channelController = new ChannelCardConnectionController(
                     this::getUpgrades,
                     this::eap$getFallbackOwner,
-                    () -> new InterfaceNodeEndpointImpl(this.host, this.mainNode::getNode),
+                    () -> new GenericNodeEndpointImpl(this.host::getBlockEntity, this.mainNode::getNode),
                     this::eap$notifyChanged,
                     this::eap$wakeNode,
                     this::eap$isClientSide);

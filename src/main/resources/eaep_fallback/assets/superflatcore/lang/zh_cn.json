@@ -53,6 +53,7 @@
   "item.superflatcore.channel_card.set": "已设置频率：%s",
   "item.superflatcore.mirror_pattern_binding_tool": "镜像样板绑定器",
   "item.superflatcore.mirror_pattern_binding_tool.dimension": "维度：%s",
+  "item.superflatcore.mirror_pattern_binding_tool.side": "方向：%s",
   "item.superflatcore.mirror_pattern_binding_tool.range_start": "当前范围起点：(%d, %d, %d)",
   "item.superflatcore.mirror_pattern_binding_tool.selected": "当前记录主供应器：(%d, %d, %d)",
   "item.superflatcore.mirror_pattern_binding_tool.tip.bind": "右键镜像样板供应器：绑定到当前记录的主供应器",
@@ -78,5 +79,6 @@
   "extendedae_plus.jade.channels_of": "频道: %s/%s",
   "extendedae_plus.message.mirror_binding_tool.bind_failed": "绑定失败：记录的位置不是可用的样板供应器",
   "extendedae_plus.jade.channels": "频道: %s",
-  "extendedae_plus.message.mirror_binding_tool.range_no_mirror": "所选范围内未找到镜像样板供应器。"
+  "extendedae_plus.message.mirror_binding_tool.range_no_mirror": "所选范围内未找到镜像样板供应器。",
+  "extendedae_plus.message.mirror_binding_tool.range_too_large": "所选范围过大（最大允许 %d 个方块）。"
 }

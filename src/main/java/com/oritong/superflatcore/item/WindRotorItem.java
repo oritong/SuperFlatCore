@@ -1,10 +1,12 @@
 package com.oritong.superflatcore.item;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.RotorProperty;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.item.component.IMaterialPartItem;
+import com.oritong.chocomocha_core.api.client.TooltipBuilder;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -18,13 +20,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class WindRotorItem extends TagPrefixItem implements IMaterialPartItem {
-    public WindRotorItem(Item.Properties properties, TagPrefix tagPrefix,
-                         com.gregtechceu.gtceu.api.data.chemical.material.Material material) {
+    public WindRotorItem(Item.Properties properties, TagPrefix tagPrefix, Material material) {
         super(properties, tagPrefix, material);
     }
 
     @Override
-    public com.gregtechceu.gtceu.api.data.chemical.material.Material getPartMaterial(ItemStack itemStack) {
+    public Material getPartMaterial(ItemStack itemStack) {
         return material;
     }
 
@@ -83,12 +84,11 @@ public class WindRotorItem extends TagPrefixItem implements IMaterialPartItem {
         super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
         int maxDurability = getPartMaxDurability(stack);
         int damage = getPartDamage(stack);
-        tooltipComponents.add(Component.translatable("metaitem.tool.tooltip.durability",
-                maxDurability - damage, maxDurability));
-        tooltipComponents.add(Component.translatable("metaitem.tool.tooltip.primary_material",
-                getPartMaterial(stack).getLocalizedName()));
-        tooltipComponents.add(Component.translatable("tooltip.superflatcore.wind_rotor.wind_output",
-                getRotorPower(stack)));
+        new TooltipBuilder()
+                .translatable("metaitem.tool.tooltip.durability", maxDurability - damage, maxDurability)
+                .translatable("metaitem.tool.tooltip.primary_material", getPartMaterial(stack).getLocalizedName())
+                .translatable("tooltip.superflatcore.wind_rotor.wind_output", getRotorPower(stack))
+                .appendTo(tooltipComponents);
     }
 
     private RotorProperty getRotorProperty() {

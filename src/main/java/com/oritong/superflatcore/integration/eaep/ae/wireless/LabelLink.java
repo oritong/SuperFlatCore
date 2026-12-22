@@ -11,6 +11,8 @@ import appeng.me.service.helpers.ConnectionWrapper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -19,6 +21,8 @@ import org.jetbrains.annotations.Nullable;
  * - 不负责注册/反注册标签，只负责维持物理连接。
  */
 public class LabelLink {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     private final IWirelessEndpoint host;
     private final ConnectionWrapper connection = new ConnectionWrapper(null);
 
@@ -42,32 +46,22 @@ public class LabelLink {
         return connection.getConnection() != null;
     }
 
-    /**
-     * 建议在 serverTick 或标签变化时调用。
-     */
     public void updateStatus() {
-        if (host.isEndpointRemoved()) {
+        if (host.isEndpointRemoved() || target == null) {
             destroyConnection();
             return;
         }
-        if (target == null) {
-            destroyConnection();
-            return;
-        }
-
-        final ServerLevel hostLevel = host.getServerLevel();
+        ServerLevel hostLevel = host.getServerLevel();
         if (hostLevel == null) {
             destroyConnection();
             return;
         }
-
         // 维度校验：未开启跨维且维度不匹配则断开
         ResourceKey<Level> targetDim = target.dim();
         if (targetDim != null && targetDim != hostLevel.dimension()) {
             destroyConnection();
             return;
         }
-
         IGridNode hostNode = host.getGridNode();
         IGridNode targetNode = target.node();
         if (hostNode == null || targetNode == null) {
@@ -76,20 +70,17 @@ public class LabelLink {
         }
 
         try {
-            var current = connection.getConnection();
+            IGridConnection current = connection.getConnection();
             if (current != null) {
-                var a = current.a();
-                var b = current.b();
-                if ((a == hostNode || b == hostNode) && (a == targetNode || b == targetNode)) {
-                    return; // 已经正确连接
+                if (connects(current, hostNode, targetNode)) {
+                    return;
                 }
-                try {
-                    current.destroy();
-                } catch (Throwable ignored) {}
+                safeDestroy(current);
                 connection.setConnection(null);
             }
             connection.setConnection(GridHelper.createConnection(hostNode, targetNode));
-        } catch (IllegalStateException ignore) {
+        } catch (IllegalStateException e) {
+            LOGGER.debug("Failed to update label wireless connection at {}: {}", host.getBlockPos(), e.toString());
             destroyConnection();
         }
     }
@@ -100,63 +91,75 @@ public class LabelLink {
     }
 
     private void destroyConnection() {
-        var current = connection.getConnection();
+        IGridConnection current = connection.getConnection();
         if (current != null) {
-            var a = current.a();
-            var b = current.b();
-            // AE2 EnergyService forbids removeProvider while energy is being extracted.
-            // Unload/shutdown can hit that race; swallow so chunk save can continue.
-            try {
-                current.destroy();
-            } catch (Throwable ignored) {}
-            try {
-                if (a != null && a.getGrid() != null) {
-                    a.getGrid().getTickManager().wakeDevice(a);
-                }
-            } catch (Throwable ignored) {}
-            try {
-                if (b != null && b.getGrid() != null) {
-                    b.getGrid().getTickManager().wakeDevice(b);
-                }
-            } catch (Throwable ignored) {}
+            IGridNode a = current.a();
+            IGridNode b = current.b();
+            safeDestroy(current);
+            wakeNode(a);
+            wakeNode(b);
             connection.setConnection(null);
-        } else {
-            try {
-                IGridNode hostNode = this.host.getGridNode();
-                IGridNode targetNode = this.target == null ? null : this.target.node();
-                if (hostNode != null && targetNode != null) {
-                    IGridConnection existing = this.findExistingConnection(hostNode, targetNode);
-                    if (existing != null) {
-                        try {
-                            existing.destroy();
-                        } catch (Throwable ignored) {}
-                        try {
-                            if (hostNode.getGrid() != null) {
-                                hostNode.getGrid().getTickManager().wakeDevice(hostNode);
-                            }
-                        } catch (Throwable ignored) {}
-                        try {
-                            if (targetNode.getGrid() != null) {
-                                targetNode.getGrid().getTickManager().wakeDevice(targetNode);
-                            }
-                        } catch (Throwable ignored) {}
-                    }
-                }
-            } catch (Throwable ignored) {}
+            return;
+        }
+
+        try {
+            IGridNode hostNode = this.host.getGridNode();
+            IGridNode targetNode = this.target == null ? null : this.target.node();
+            if (hostNode == null || targetNode == null) {
+                return;
+            }
+            IGridConnection existing = findExistingConnection(hostNode, targetNode);
+            if (existing != null) {
+                safeDestroy(existing);
+                wakeNode(hostNode);
+                wakeNode(targetNode);
+            }
+        } catch (RuntimeException e) {
+            LOGGER.debug("Failed to clean up residual label wireless connection: {}", e.toString());
+        }
+    }
+
+    private static boolean connects(IGridConnection connection, IGridNode a, IGridNode b) {
+        IGridNode ga = connection.a();
+        IGridNode gb = connection.b();
+        return (ga == a || gb == a) && (ga == b || gb == b);
+    }
+
+    private static void safeDestroy(IGridConnection connection) {
+        // AE2 EnergyService forbids removeProvider while energy is being extracted;
+        // unload/shutdown can hit that race, so log and continue chunk teardown.
+        try {
+            connection.destroy();
+        } catch (RuntimeException e) {
+            LOGGER.debug("Ignoring AE2 connection teardown error: {}", e.toString());
+        }
+    }
+
+    private static void wakeNode(@Nullable IGridNode node) {
+        if (node == null) {
+            return;
+        }
+        try {
+            var grid = node.getGrid();
+            if (grid != null) {
+                grid.getTickManager().wakeDevice(node);
+            }
+        } catch (RuntimeException e) {
+            LOGGER.debug("Ignoring AE2 wakeDevice error during teardown: {}", e.toString());
         }
     }
 
     @Nullable
-    private IGridConnection findExistingConnection(IGridNode a, IGridNode b) {
+    private static IGridConnection findExistingConnection(IGridNode a, IGridNode b) {
         try {
             for (IGridConnection gc : a.getConnections()) {
-                var ga = gc.a();
-                var gb = gc.b();
-                if ((ga == a || gb == a) && (ga == b || gb == b)) {
+                if (connects(gc, a, b)) {
                     return gc;
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (RuntimeException e) {
+            LOGGER.debug("Ignoring AE2 getConnections error during teardown: {}", e.toString());
+        }
         return null;
     }
 }

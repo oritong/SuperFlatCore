@@ -1,5 +1,6 @@
 package com.oritong.superflatcore.compat.diamondcore.emi;
 
+import com.oritong.chocomocha_core.api.client.ClientHelper;
 import dev.emi.emi.api.recipe.EmiPlayerInventory;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
@@ -13,6 +14,7 @@ import dev.emi.emi.registry.EmiRecipeFiller;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
@@ -20,7 +22,9 @@ import net.minecraftforge.common.crafting.IShapedRecipe;
 import slimeknights.tconstruct.tables.menu.CraftingStationContainerMenu;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHandler<CraftingStationContainerMenu> {
     INSTANCE;
@@ -30,7 +34,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
     private static final int PLAYER_INVENTORY_SIZE = 36;
 
     @SuppressWarnings("unchecked")
-    public static <T extends net.minecraft.world.inventory.AbstractContainerMenu> EmiRecipeHandler<T> cast() {
+    public static <T extends AbstractContainerMenu> EmiRecipeHandler<T> cast() {
         return (EmiRecipeHandler<T>) INSTANCE;
     }
 
@@ -44,7 +48,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
             slots.add(menu.getSlot(i));
         }
 
-        Player player = Minecraft.getInstance().player;
+        Player player = ClientHelper.player().orElse(null);
         for (int i = RESULT_SLOT_INDEX + 1; i < playerInventoryStart; i++) {
             Slot slot = menu.getSlot(i);
             if (slot.hasItem() && (player == null || slot.allowModification(player))) {
@@ -129,6 +133,16 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
         }
 
         List<Slot> inputSources = getInputSources(menu);
+        Map<EmiStack, List<ItemStack>> stacksByVariant = new HashMap<>();
+        List<ItemStack> nonEmptyStacks = new ArrayList<>(inputSources.size());
+        for (Slot slot : inputSources) {
+            ItemStack stack = slot.getItem();
+            if (!stack.isEmpty()) {
+                nonEmptyStacks.add(stack);
+                stacksByVariant.computeIfAbsent(EmiStack.of(stack), ignored -> new ArrayList<>()).add(stack);
+            }
+        }
+
         List<SelectedInput> selectedInputs = new ArrayList<>();
         for (EmiIngredient ingredient : inputs) {
             if (ingredient.isEmpty()) {
@@ -136,7 +150,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
                 continue;
             }
 
-            SelectedInput selectedInput = selectInput(ingredient, inputSources, selectedInputs);
+            SelectedInput selectedInput = selectInput(ingredient, nonEmptyStacks, stacksByVariant, selectedInputs);
             if (selectedInput == null) {
                 return null;
             }
@@ -145,7 +159,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
 
         int targetBatches = saturatedAdd(requestedAmount,
                 EmiRecipeFiller.batchesAlreadyPresent(recipe, this, screen));
-        int craftableBatches = getCraftableBatches(selectedInputs, inputSources, targetBatches);
+        int craftableBatches = getCraftableBatches(selectedInputs, nonEmptyStacks, targetBatches);
         if (craftableBatches <= 0) {
             return null;
         }
@@ -167,14 +181,18 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
         return stacks;
     }
 
-    private SelectedInput selectInput(EmiIngredient ingredient, List<Slot> inputSources,
+    private SelectedInput selectInput(EmiIngredient ingredient, List<ItemStack> inputStacks,
+                                      Map<EmiStack, List<ItemStack>> stacksByVariant,
                                       List<SelectedInput> selectedInputs) {
         int consumed = getIngredientAmount(ingredient);
         SelectedInput best = null;
         int bestBatches = -1;
 
         for (EmiStack variant : ingredient.getEmiStacks()) {
-            ItemStack matchingStack = findMatchingStack(variant, inputSources);
+            List<ItemStack> matches = stacksByVariant.get(variant);
+            ItemStack matchingStack = (matches != null && !matches.isEmpty())
+                    ? matches.get(0)
+                    : findMatchingStack(variant, inputStacks);
             if (matchingStack.isEmpty()) {
                 continue;
             }
@@ -184,7 +202,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
                 continue;
             }
             int existingRequired = getRequiredPerCraft(selectedInputs, matchingStack, reusableTool);
-            int available = countAvailable(inputSources, matchingStack);
+            int available = countAvailable(inputStacks, matchingStack);
             int totalRequired = existingRequired + consumed;
             if (totalRequired <= 0 || available < totalRequired) {
                 continue;
@@ -200,7 +218,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
         return best;
     }
 
-    private int getCraftableBatches(List<SelectedInput> selectedInputs, List<Slot> inputSources, int requestedAmount) {
+    private int getCraftableBatches(List<SelectedInput> selectedInputs, List<ItemStack> inputStacks, int requestedAmount) {
         int batches = Math.max(1, requestedAmount);
 
         for (SelectedInput selectedInput : selectedInputs) {
@@ -210,7 +228,7 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
 
             int requiredPerCraft = getRequiredPerCraft(selectedInputs, selectedInput.stack(),
                     selectedInput.reusableTool());
-            int available = countAvailable(inputSources, selectedInput.stack());
+            int available = countAvailable(inputStacks, selectedInput.stack());
             if (available < requiredPerCraft) {
                 return 0;
             }
@@ -238,20 +256,18 @@ public enum TConstructCraftingStationRecipeHandler implements StandardRecipeHand
         return required;
     }
 
-    private ItemStack findMatchingStack(EmiStack variant, List<Slot> inputSources) {
-        for (Slot slot : inputSources) {
-            ItemStack stack = slot.getItem();
-            if (!stack.isEmpty() && EmiStack.of(stack).isEqual(variant)) {
+    private ItemStack findMatchingStack(EmiStack variant, List<ItemStack> inputStacks) {
+        for (ItemStack stack : inputStacks) {
+            if (EmiStack.of(stack).isEqual(variant)) {
                 return stack;
             }
         }
         return ItemStack.EMPTY;
     }
 
-    private int countAvailable(List<Slot> inputSources, ItemStack targetStack) {
+    private int countAvailable(List<ItemStack> inputStacks, ItemStack targetStack) {
         int available = 0;
-        for (Slot slot : inputSources) {
-            ItemStack stack = slot.getItem();
+        for (ItemStack stack : inputStacks) {
             if (ItemStack.isSameItemSameTags(stack, targetStack)) {
                 available += stack.getCount();
             }

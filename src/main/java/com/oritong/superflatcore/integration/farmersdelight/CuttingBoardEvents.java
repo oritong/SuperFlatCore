@@ -1,5 +1,6 @@
 package com.oritong.superflatcore.integration.farmersdelight;
 
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.block.entity.CuttingBoardBlockEntity;
 import com.oritong.superflatcore.registry.SFBlockEntities;
@@ -10,7 +11,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.MissingMappingsEvent;
@@ -21,7 +21,7 @@ public final class CuttingBoardEvents {
 
     @SubscribeEvent
     public static void onMissingMappings(MissingMappingsEvent event) {
-        if (ModList.get().isLoaded("farmersdelight")) return;
+        if (ChocoPlatform.services().isModLoaded("farmersdelight")) return;
         event.getMappings(ForgeRegistries.Keys.BLOCKS, "farmersdelight").stream()
                 .filter(mapping -> mapping.getKey().getPath().equals("cutting_board"))
                 .forEach(mapping -> mapping.remap(SFBlocks.CUTTING_BOARD.get()));

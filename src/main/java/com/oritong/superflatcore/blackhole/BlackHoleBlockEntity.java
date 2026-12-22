@@ -1,11 +1,12 @@
 package com.oritong.superflatcore.blackhole;
 
-import com.oritong.superflatcore.registry.SFBlockEntities;
+import com.oritong.superflatcore.blackhole.client.BlackHoleClient;
 import com.oritong.superflatcore.registry.SFBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -18,7 +19,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 /** Server-side black-hole suction state ported from Oritech, without accelerator output logic. */
 public final class BlackHoleBlockEntity extends BlockEntity {
@@ -32,11 +34,32 @@ public final class BlackHoleBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, BlackHoleBlockEntity entity) {
-        if (level.isClientSide) {
-            return;
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && level.isClientSide) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BlackHoleClient.track(this));
         }
-        if (entity.waitTicks-- > 0) {
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level != null && level.isClientSide) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BlackHoleClient.untrack(this));
+        }
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (level != null && level.isClientSide) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BlackHoleClient.untrack(this));
+        }
+        super.onChunkUnloaded();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, BlackHoleBlockEntity entity) {
+        if (level.isClientSide || entity.waitTicks-- > 0) {
             return;
         }
         if (entity.currentlyPullingFrom != null
@@ -59,7 +82,8 @@ public final class BlackHoleBlockEntity extends BlockEntity {
 
         for (BlockPos candidate : BlockPos.withinManhattan(pos, 16, 16, 16)) {
             BlockState candidateState = level.getBlockState(candidate);
-            if (candidate.equals(pos) || candidateState.isAir()
+            if (candidate.equals(pos)
+                    || candidateState.isAir()
                     || candidateState.is(SFBlocks.BLACK_HOLE_BLACKLIST)
                     || !candidateState.getFluidState().isEmpty()
                     || candidateState.getBlock() == Blocks.MOVING_PISTON
@@ -170,7 +194,7 @@ public final class BlackHoleBlockEntity extends BlockEntity {
             pullingStartedAt = tag.getLong("PullingStartedAt");
             pullTime = tag.getLong("PullTime");
             currentlyPulling = tag.contains("PullingState")
-                    ? NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("PullingState"))
+                    ? NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("PullingState"))
                     : null;
         } else {
             currentlyPullingFrom = null;

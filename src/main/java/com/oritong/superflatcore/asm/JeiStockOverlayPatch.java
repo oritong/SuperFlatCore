@@ -13,10 +13,12 @@ public final class JeiStockOverlayPatch {
     public static final String HOOK = "superflatcore$renderStock";
     public static final String ORIGINAL = "superflatcore$renderWithoutStock";
 
-    private JeiStockOverlayPatch() {
-    }
+    private JeiStockOverlayPatch() {}
 
     public static void apply(ClassNode target) {
+        if (target.methods.stream().anyMatch(method -> method.name.equals(ORIGINAL) && method.desc.equals(DESCRIPTOR))) {
+            return;
+        }
         MethodNode original = target.methods.stream()
                 .filter(method -> method.name.equals("render") && method.desc.equals(DESCRIPTOR))
                 .findFirst().orElseThrow(() -> new IllegalStateException("Missing JEI ingredient renderer"));

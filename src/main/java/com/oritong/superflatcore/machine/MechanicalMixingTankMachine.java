@@ -1,20 +1,16 @@
 package com.oritong.superflatcore.machine;
 
-import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,21 +41,8 @@ public class MechanicalMixingTankMachine extends WorkableElectricMultiblockMachi
         if (!(machine instanceof MechanicalMixingTankMachine)) {
             return ModifierFunction.NULL;
         }
-        return original -> {
-            GTRecipe adjusted = original.copy();
-            var energyInputs = adjusted.tickInputs.get(EURecipeCapability.CAP);
-            if (energyInputs != null) {
-                var scaled = new ArrayList<Content>(energyInputs.size());
-                for (Content input : energyInputs) {
-                    var energy = EURecipeCapability.CAP.of(input.content);
-                    scaled.add(new Content(energy.withVoltage(
-                            MechanicalMixingTankRules.scaleBaseVoltage(energy.voltage())),
-                            input.chance, input.maxChance, input.tierChanceBoost));
-                }
-                adjusted.tickInputs.put(EURecipeCapability.CAP, scaled);
-            }
-            return adjusted;
-        };
+        return original -> RecipeVoltageScaling.scaleEnergyInputs(
+                original, MechanicalMixingTankRules::scaleBaseVoltage);
     }
 
     public static ModifierFunction parallelModifier(MetaMachine machine, GTRecipe recipe) {

@@ -1,9 +1,11 @@
 package com.oritong.superflatcore.event;
 
+import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.registry.SFBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -20,7 +22,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.List;
 
 /** Turns a high-drop anvil impact into the black-hole acquisition ritual. */
-@Mod.EventBusSubscriber(modid = "superflatcore", bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = SuperFlatCore.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BlackHoleAnvilRitualEvents {
     private static final int MIN_DROP_HEIGHT = 167;
     private static final ResourceLocation SHATTERED_CRYSTAL = new ResourceLocation("beyonddimensions", "shattered_space_time_crystallization");
@@ -33,7 +35,7 @@ public final class BlackHoleAnvilRitualEvents {
     @SubscribeEvent
     public static void onFallingEntityLeave(EntityLeaveLevelEvent event) {
         if (!(event.getEntity() instanceof FallingBlockEntity falling)
-                || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) {
+                || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         BlockState fallingState = falling.getBlockState();
@@ -51,7 +53,7 @@ public final class BlackHoleAnvilRitualEvents {
         tryCreate(level, landing);
     }
 
-    private static void tryCreate(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+    private static void tryCreate(ServerLevel level, BlockPos pos) {
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class,
                 new AABB(pos), entity -> !entity.isRemoved());
         int crystal = 0;
@@ -86,7 +88,7 @@ public final class BlackHoleAnvilRitualEvents {
         }
     }
 
-    private static void playRitualEffect(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+    private static void playRitualEffect(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.5;
         double z = pos.getZ() + 0.5;

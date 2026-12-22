@@ -74,8 +74,7 @@ public final class SFBlocks {
     public static final BlockEntry<BlackHoleBlock> BLACK_HOLE = SFRegistrate.REGISTRATE
             .block("black_hole", BlackHoleBlock::new)
             .initialProperties(() -> Blocks.END_PORTAL)
-            .properties(properties -> properties.noOcclusion().noLootTable().lightLevel(state -> 12)
-                    .forceSolidOn())
+            .properties(properties -> properties.noOcclusion().lightLevel(state -> 12).forceSolidOn())
             .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
                     provider.models().getExistingFile(SuperFlatCore.id("block/black_hole_block"))))
             .tag(BLACK_HOLE_BLACKLIST)
@@ -94,67 +93,32 @@ public final class SFBlocks {
                     .isViewBlocking((state, level, pos) -> false))
             .register();
 
-    public static final BlockEntry<Block> SUPERCRITICAL_TURBINE_CASING = SFRegistrate.REGISTRATE
-            .block("supercritical_turbine_casing", Block::new)
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(properties -> properties.isValidSpawn((state, level, pos, entityType) -> false))
-            .addLayer(() -> RenderType::cutoutMipped)
-            .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
-                    provider.models().cubeAll(context.getName(),
-                            SuperFlatCore.id("block/supercritical_turbine_casing"))))
-            .tag(MINEABLE_WITH_WRENCH, BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot()
-            .item(BlockItem::new)
-            .build()
-            .register();
+    public static final BlockEntry<Block> SUPERCRITICAL_TURBINE_CASING =
+            registerCasing("supercritical_turbine_casing", false);
+    public static final BlockEntry<Block> NAQUADAH_ALLOY_CASING =
+            registerCasing("naquadah_alloy_casing", true);
+    public static final BlockEntry<Block> TURBODYNE_CASING =
+            registerCasing("turbodyne_casing", true);
+    public static final BlockEntry<Block> INCONEL_REINFORCED_CASING =
+            registerCasing("inconel_reinforced_casing", true);
 
-    public static final BlockEntry<Block> NAQUADAH_ALLOY_CASING = SFRegistrate.REGISTRATE
-            .block("naquadah_alloy_casing", Block::new)
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(properties -> properties.isValidSpawn((state, level, pos, entityType) -> false))
-            .addLayer(() -> RenderType::cutoutMipped)
-            .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
-                    provider.models().cubeAll(context.getName(),
-                            SuperFlatCore.id("block/naquadah_alloy_casing"))))
-            .tag(MINEABLE_WITH_WRENCH, BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot()
-            .item(BlockItem::new)
-            .model((context, provider) -> provider.withExistingParent(context.getName(),
-                    SuperFlatCore.id("block/naquadah_alloy_casing")))
-            .build()
-            .register();
-
-    public static final BlockEntry<Block> TURBODYNE_CASING = SFRegistrate.REGISTRATE
-            .block("turbodyne_casing", Block::new)
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(properties -> properties.isValidSpawn((state, level, pos, entityType) -> false))
-            .addLayer(() -> RenderType::cutoutMipped)
-            .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
-                    provider.models().cubeAll(context.getName(),
-                            SuperFlatCore.id("block/turbodyne_casing"))))
-            .tag(MINEABLE_WITH_WRENCH, BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot()
-            .item(BlockItem::new)
-            .model((context, provider) -> provider.withExistingParent(context.getName(),
-                    SuperFlatCore.id("block/turbodyne_casing")))
-            .build()
-            .register();
-
-    public static final BlockEntry<Block> INCONEL_REINFORCED_CASING = SFRegistrate.REGISTRATE
-            .block("inconel_reinforced_casing", Block::new)
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(properties -> properties.isValidSpawn((state, level, pos, entityType) -> false))
-            .addLayer(() -> RenderType::cutoutMipped)
-            .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
-                    provider.models().cubeAll(context.getName(),
-                            SuperFlatCore.id("block/inconel_reinforced_casing"))))
-            .tag(MINEABLE_WITH_WRENCH, BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot()
-            .item(BlockItem::new)
-            .model((context, provider) -> provider.withExistingParent(context.getName(),
-                    SuperFlatCore.id("block/inconel_reinforced_casing")))
-            .build()
-            .register();
+    private static BlockEntry<Block> registerCasing(String name, boolean customItemModel) {
+        var itemBuilder = SFRegistrate.REGISTRATE
+                .block(name, Block::new)
+                .initialProperties(() -> Blocks.IRON_BLOCK)
+                .properties(properties -> properties.isValidSpawn((state, level, pos, entityType) -> false))
+                .addLayer(() -> RenderType::cutoutMipped)
+                .blockstate((context, provider) -> provider.simpleBlock(context.getEntry(),
+                        provider.models().cubeAll(context.getName(), SuperFlatCore.id("block/" + name))))
+                .tag(MINEABLE_WITH_WRENCH, BlockTags.MINEABLE_WITH_PICKAXE)
+                .defaultLoot()
+                .item(BlockItem::new);
+        if (customItemModel) {
+            itemBuilder.model((context, provider) -> provider.withExistingParent(context.getName(),
+                    SuperFlatCore.id("block/" + name)));
+        }
+        return itemBuilder.build().register();
+    }
 
     /** Coil block used by the GTNH compressed fusion reactor structure. */
     public static final BlockEntry<ActiveBlock> ADVANCED_COMPRESSED_FUSION_COIL = SFRegistrate.REGISTRATE
@@ -197,19 +161,6 @@ public final class SFBlocks {
                 .model((context, provider) -> provider.withExistingParent(context.getName(), model))
                 .build()
                 .register();
-    }
-
-    public static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
-        if (GTCEu.id("item").equals(event.getTabKey().location())) {
-            event.accept(CUTTING_BOARD.asStack());
-            event.accept(ANGEL_BLOCK.asStack());
-            event.accept(NAQUADAH_ALLOY_CASING.asStack());
-            event.accept(TURBODYNE_CASING.asStack());
-            event.accept(INCONEL_REINFORCED_CASING.asStack());
-            event.accept(ACCELERATION_RAIL_1.asStack());
-            event.accept(ACCELERATION_RAIL_2.asStack());
-            event.accept(ACCELERATION_RAIL_3.asStack());
-        }
     }
 
     public static final BlockEntry<RadioactiveFluidTankBlock> RADIOACTIVE_FLUID_TANK = SFRegistrate.REGISTRATE
@@ -283,4 +234,17 @@ public final class SFBlocks {
 
     /** Forces static block registration during mod construction. */
     public static void init() {}
+
+    public static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
+        if (GTCEu.id("item").equals(event.getTabKey().location())) {
+            event.accept(CUTTING_BOARD.asStack());
+            event.accept(ANGEL_BLOCK.asStack());
+            event.accept(NAQUADAH_ALLOY_CASING.asStack());
+            event.accept(TURBODYNE_CASING.asStack());
+            event.accept(INCONEL_REINFORCED_CASING.asStack());
+            event.accept(ACCELERATION_RAIL_1.asStack());
+            event.accept(ACCELERATION_RAIL_2.asStack());
+            event.accept(ACCELERATION_RAIL_3.asStack());
+        }
+    }
 }

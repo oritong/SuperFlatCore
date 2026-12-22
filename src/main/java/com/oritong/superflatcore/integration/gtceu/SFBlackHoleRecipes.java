@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.nbtpredicate.NBTPredicates;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.registry.SFBlocks;
+import mekanism.common.registries.MekanismBlocks;
 
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +36,7 @@ public final class SFBlackHoleRecipes {
     }
 
     private static ItemStack cardboardBoxContainingBlackHole() {
-        ItemStack stack = new ItemStack(SFMineralProcessingRecipes.item("mekanism:cardboard_box"));
+        ItemStack stack = new ItemStack(MekanismBlocks.CARDBOARD_BOX.getBlock().asItem());
         CompoundTag mekData = stack.getOrCreateTagElement("mekData");
         CompoundTag data = new CompoundTag();
         CompoundTag blockState = new CompoundTag();

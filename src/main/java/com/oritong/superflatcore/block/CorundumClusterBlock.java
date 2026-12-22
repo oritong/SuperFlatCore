@@ -25,7 +25,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public final class CorundumClusterBlock extends Block implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -58,18 +60,7 @@ public final class CorundumClusterBlock extends Block implements SimpleWaterlogg
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        Direction facing = state.getValue(FACING);
-        int min = size.inset;
-        int max = 16 - min;
-        int length = size.length;
-        return switch (facing) {
-            case DOWN -> box(min, 16 - length, min, max, 16, max);
-            case UP -> box(min, 0, min, max, length, max);
-            case NORTH -> box(min, min, 16 - length, max, max, 16);
-            case SOUTH -> box(min, min, 0, max, max, length);
-            case WEST -> box(16 - length, min, min, 16, max, max);
-            case EAST -> box(0, min, min, length, max, max);
-        };
+        return size.shape(state.getValue(FACING));
     }
 
     @Override
@@ -119,12 +110,22 @@ public final class CorundumClusterBlock extends Block implements SimpleWaterlogg
         LARGE(4, 7),
         CLUSTER(3, 7);
 
-        private final int inset;
-        private final int length;
+        private final Map<Direction, VoxelShape> shapes;
 
         Size(int inset, int length) {
-            this.inset = inset;
-            this.length = length;
+            int max = 16 - inset;
+            EnumMap<Direction, VoxelShape> map = new EnumMap<>(Direction.class);
+            map.put(Direction.DOWN, box(inset, 16 - length, inset, max, 16, max));
+            map.put(Direction.UP, box(inset, 0, inset, max, length, max));
+            map.put(Direction.NORTH, box(inset, inset, 16 - length, max, max, 16));
+            map.put(Direction.SOUTH, box(inset, inset, 0, max, max, length));
+            map.put(Direction.WEST, box(16 - length, inset, inset, 16, max, max));
+            map.put(Direction.EAST, box(0, inset, inset, length, max, max));
+            this.shapes = Map.copyOf(map);
+        }
+
+        private VoxelShape shape(Direction facing) {
+            return shapes.get(facing);
         }
     }
 }

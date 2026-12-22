@@ -4,6 +4,7 @@ import appeng.client.gui.Icon;
 import appeng.client.gui.me.items.PatternEncodingTermScreen;
 import appeng.client.gui.widgets.IconButton;
 import appeng.menu.me.items.PatternEncodingTermMenu;
+import com.oritong.chocomocha_core.api.client.ClientHelper;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.integration.ae2pattern.PatternProvidersPacket;
 import com.oritong.superflatcore.integration.ae2pattern.PatternUploadCompat;
@@ -15,7 +16,6 @@ import com.oritong.superflatcore.network.SFNetwork;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
@@ -48,8 +48,8 @@ public final class PatternUploadClient {
         var bounds = new Rect2i(screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize());
         var anchor = screen.getStyle().getWidget("encodePattern").resolve(bounds);
         var button = new IconButton(ignored -> {
-            if (Screen.hasShiftDown()) {
-                SFNetwork.CHANNEL.sendToServer(new PatternUploadRequest(
+            if (ClientHelper.isShiftDown()) {
+                SFNetwork.sendToServer(new PatternUploadRequest(
                         screen.getMenu().containerId, PatternUploadRequest.Action.RETURN_LAST, 0));
             } else {
                 var minecraft = Minecraft.getInstance();
@@ -66,7 +66,7 @@ public final class PatternUploadClient {
 
             @Override
             public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-                var label = Component.translatable(Screen.hasShiftDown()
+                var label = Component.translatable(ClientHelper.isShiftDown()
                         ? "superflatcore.pattern_upload.return_last" : "superflatcore.pattern_upload.title");
                 setMessage(label);
                 // AE2 reads IconButton's ITooltip. Do not also register a
@@ -96,7 +96,7 @@ public final class PatternUploadClient {
     }
 
     public static void receive(PatternProvidersPacket packet) {
-        var player = Minecraft.getInstance().player;
+        var player = ClientHelper.player().orElse(null);
         if (!PatternUploadCompat.useFallback() || player == null
                 || !(player.containerMenu instanceof PatternEncodingTermMenu menu)
                 || menu.containerId != packet.menuId()) return;
@@ -109,19 +109,20 @@ public final class PatternUploadClient {
     }
 
     public static void refresh(PatternEncodingTermMenu menu) {
-        SFNetwork.CHANNEL.sendToServer(new PatternUploadRequest(menu.containerId, PatternUploadRequest.Action.LIST, 0));
+        SFNetwork.sendToServer(new PatternUploadRequest(menu.containerId, PatternUploadRequest.Action.LIST, 0));
     }
 
     public static void encode(PatternEncodingTermMenu menu) {
         if (!PatternUploadCompat.useFallback()) return;
         var category = PatternRecipeContext.get(menu);
         ProviderEntry unique = null;
-        if (!Screen.hasShiftDown() && PatternUploadSettings.get().autoUpload()
+        boolean shift = ClientHelper.isShiftDown();
+        if (!shift && PatternUploadSettings.get().autoUpload()
                 && category != null && cachedMenu.get() == menu) {
             unique = PatternUploadRules.uniqueMatch(cachedProviders, category.search(),
                     entry -> entry.name().getString(), entry -> Component.Serializer.toJson(entry.name()));
         }
-        SFNetwork.CHANNEL.sendToServer(new EncodeAndUploadPacket(menu.containerId, Screen.hasShiftDown(),
+        SFNetwork.sendToServer(new EncodeAndUploadPacket(menu.containerId, shift,
                 unique == null ? "" : Component.Serializer.toJson(unique.name())));
         if (unique != null) PatternRecipeContext.consume(menu);
         refresh(menu);

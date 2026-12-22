@@ -1,20 +1,16 @@
 package com.oritong.superflatcore.integration.moreburners;
 
 import com.rekindled.embers.blockentity.MiniBoilerBlockEntity;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.dragonegg.moreburners.config.CommonConfig;
-
+import net.dragonegg.moreburners.content.block.BaseBurnerBlock;
+import net.dragonegg.moreburners.content.block.EmberBurnerBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
-
-import java.util.Locale;
 
 public final class MoreBurnersIntegration {
-    private static final ResourceLocation EMBER_BURNER_ID = new ResourceLocation("moreburners", "ember_burner");
     private MoreBurnersIntegration() {}
 
     public static double getConfiguredEmberCost() {
@@ -31,7 +27,7 @@ public final class MoreBurnersIntegration {
         }
         BlockPos burnerPos = pos.below();
         BlockState burnerState = level.getBlockState(burnerPos);
-        if (!EMBER_BURNER_ID.equals(BuiltInRegistries.BLOCK.getKey(burnerState.getBlock()))) {
+        if (!(burnerState.getBlock() instanceof EmberBurnerBlock)) {
             return;
         }
         BlockEntity burner = level.getBlockEntity(burnerPos);
@@ -39,24 +35,17 @@ public final class MoreBurnersIntegration {
                 || !access.superflatcore$isCycleWorking()) {
             return;
         }
-        double heat = getHeatLevel(burnerState);
+        double heat = getHeatLevel(burnerState.getValue(BaseBurnerBlock.HEAT_LEVEL));
         if (heat > 0.0) {
             boiler.boil(heat);
         }
     }
 
-    private static double getHeatLevel(BlockState state) {
-        for (Property<?> property : state.getProperties()) {
-            if (!"blaze".equals(property.getName())) {
-                continue;
-            }
-            String value = state.getValue(property).toString().toLowerCase(Locale.ROOT);
-            return switch (value) {
-                case "fading", "kindled" -> 1.0;
-                case "seething" -> 2.0;
-                default -> 0.0;
-            };
-        }
-        return 0.0;
+    private static double getHeatLevel(BlazeBurnerBlock.HeatLevel heatLevel) {
+        return switch (heatLevel) {
+            case FADING, KINDLED -> 1.0;
+            case SEETHING -> 2.0;
+            default -> 0.0;
+        };
     }
 }

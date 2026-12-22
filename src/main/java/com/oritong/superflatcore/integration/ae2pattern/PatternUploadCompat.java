@@ -1,12 +1,11 @@
 package com.oritong.superflatcore.integration.ae2pattern;
 
-import net.minecraftforge.fml.ModList;
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 
 public final class PatternUploadCompat {
-    private PatternUploadCompat() {
-    }
+    private PatternUploadCompat() {}
 
     public static boolean useFallback() {
-        return !ModList.get().isLoaded("extendedae_plus");
+        return !ChocoPlatform.services().isModLoaded("extendedae_plus");
     }
 }

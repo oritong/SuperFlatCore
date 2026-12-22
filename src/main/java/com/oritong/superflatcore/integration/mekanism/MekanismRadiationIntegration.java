@@ -3,31 +3,48 @@ package com.oritong.superflatcore.integration.mekanism;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.GenericStack;
 import appeng.helpers.externalstorage.GenericStackInv;
+import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.block.entity.RadioactiveFluidTankBlockEntity;
 import com.oritong.superflatcore.integration.radioactive.RadioactiveFluidPolicy;
 import com.shiory.atomicembers.feature.reactor.blockentity.ReactorInputBlockEntity;
 import com.shiory.atomicembers.feature.reactor.blockentity.ReactorPartBlockEntity;
-
 import mekanism.api.Coord4D;
 import mekanism.api.radiation.IRadiationManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /** Bridges SFC's tagged radioactive fluids and Atomic Embers to Mekanism radiation. */
+@Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
 public final class MekanismRadiationIntegration {
     /** Mekanism's nuclear waste gas uses Radiation(0.01), measured in Sv/h per mB. */
     private static final double NUCLEAR_WASTE_RADIOACTIVITY_PER_MB = 0.01D;
     private static final Map<ResourceKey<Level>, Map<BlockPos, Long>> LAST_REACTOR_RELEASE = new HashMap<>();
 
     private MekanismRadiationIntegration() {}
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            LAST_REACTOR_RELEASE.remove(serverLevel.dimension());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        LAST_REACTOR_RELEASE.clear();
+    }
 
     public static void radiate(ServerLevel level, BlockPos pos, double magnitude) {
         if (magnitude <= 0.0D || !IRadiationManager.INSTANCE.isRadiationEnabled()) return;
@@ -67,8 +84,7 @@ public final class MekanismRadiationIntegration {
 
     /** Emits the share of a tank's contents represented by the block being removed. */
     public static void onTankBroken(ServerLevel level, BlockPos pos, RadioactiveFluidTankBlockEntity broken) {
-        var controller = broken.getControllerBE();
-        if (!(controller instanceof RadioactiveFluidTankBlockEntity tank)) return;
+        if (!(broken.getControllerBE() instanceof RadioactiveFluidTankBlockEntity tank)) return;
         FluidStack stored = tank.getTankInventory().getFluid();
         if (stored.isEmpty()) return;
         int totalBlocks = Math.max(1, tank.getTotalTankSize());
@@ -96,32 +112,30 @@ public final class MekanismRadiationIntegration {
     }
 
     /** Emits radiation for an Atomic meltdown/accident exactly when the accident executes. */
-    public static void radiateReactor(ServerLevel level, BlockPos pos,
-                                      ReactorInputBlockEntity reactor) {
+    public static void radiateReactor(ServerLevel level, BlockPos pos, ReactorInputBlockEntity reactor) {
         if (!reactor.formed()) return;
-        int fluidAmount = reactor.inputTank().getFluidAmount()
-                + reactor.outputTank().getFluidAmount();
+        int fluidAmount = reactor.inputTank().getFluidAmount() + reactor.outputTank().getFluidAmount();
         double magnitude = fluidAmount * NUCLEAR_WASTE_RADIOACTIVITY_PER_MB;
         if (magnitude <= 0.0D) {
-            magnitude = Math.max(0.0D, reactor.reactorPower())
-                    * NUCLEAR_WASTE_RADIOACTIVITY_PER_MB;
+            magnitude = Math.max(0.0D, reactor.reactorPower()) * NUCLEAR_WASTE_RADIOACTIVITY_PER_MB;
         }
         radiate(level, pos, magnitude);
     }
 
     private static ReactorInputBlockEntity findReactor(ServerLevel level, BlockPos pos) {
+        ReactorInputBlockEntity direct = reactorAt(level, pos);
+        if (direct != null) {
+            return direct;
+        }
+        // The auxiliary tank is directly below the formed output port, not an Atomic member BE.
+        return reactorAt(level, pos.above());
+    }
+
+    private static ReactorInputBlockEntity reactorAt(ServerLevel level, BlockPos pos) {
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof ReactorInputBlockEntity input) return input;
         if (entity instanceof ReactorPartBlockEntity part && part.formed()) {
-            ReactorInputBlockEntity master = part.master();
-            if (master != null) return master;
-        }
-        // The auxiliary tank is directly below the formed output port, not an Atomic member BE.
-        entity = level.getBlockEntity(pos.above());
-        if (entity instanceof ReactorInputBlockEntity input) return input;
-        if (entity instanceof ReactorPartBlockEntity part && part.formed()) {
-            ReactorInputBlockEntity master = part.master();
-            if (master != null) return master;
+            return part.master();
         }
         return null;
     }

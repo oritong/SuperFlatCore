@@ -1,19 +1,14 @@
 package com.oritong.superflatcore.event;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
-import com.haoict.tiab.common.entities.TimeAcceleratorEntity;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.registry.SFMobEffects;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
-
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -53,7 +48,8 @@ public final class MachineSoulDispleasureEvents {
 
                 for (BlockPos pos : chunk.getBlockEntities().keySet()) {
                     MetaMachine machine = MetaMachine.getMachine(level, pos);
-                    if (!hasRecipeLogic(machine) || MachineSoulTimeEffects.hasTimeAcceleration(level, pos)) {
+                    if (!MachineSoulTimeEffects.hasRecipeLogic(machine)
+                            || MachineSoulTimeEffects.hasTimeAcceleration(level, pos)) {
                         continue;
                     }
                     if (MachineSoulTimeEffects.isGenerator(machine)) {
@@ -65,11 +61,5 @@ public final class MachineSoulDispleasureEvents {
                 }
             }
         }
-    }
-
-    private static boolean hasRecipeLogic(MetaMachine machine) {
-        return machine instanceof IRecipeLogicMachine recipeLogicMachine
-                && recipeLogicMachine.isRecipeLogicAvailable()
-                && recipeLogicMachine.getRecipeLogic() != null;
     }
 }

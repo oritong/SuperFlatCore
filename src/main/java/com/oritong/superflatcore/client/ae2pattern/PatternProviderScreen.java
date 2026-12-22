@@ -19,11 +19,13 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-/** A local sub-screen. The player's original pattern terminal remains open. */
+/** Local sub-screen for selecting pattern providers while keeping the pattern terminal open. */
 public final class PatternProviderScreen extends Screen {
+    private record DisplayProvider(ProviderEntry entry, String jsonName, String plainName) {}
+
     private final PatternEncodingTermScreen<?> parent;
-    private List<ProviderEntry> providers = List.of();
-    private List<ProviderEntry> filtered = List.of();
+    private List<DisplayProvider> providers = List.of();
+    private List<DisplayProvider> filtered = List.of();
     private final List<Button> rows = new ArrayList<>();
     private final List<Button> pins = new ArrayList<>();
     private EditBox search;
@@ -33,6 +35,7 @@ public final class PatternProviderScreen extends Screen {
     private Button next;
     private boolean loading = true;
     private boolean requested;
+    private String cachedQuery = "";
     private int page;
     private int left;
     private int top;
@@ -91,12 +94,12 @@ public final class PatternProviderScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("superflatcore.pattern_upload.auto_unique",
                         state(settings.autoUpload())), ignored -> {
                     saved(settings.toggleAutoUpload());
-                    init();
+                    rebuildWidgets();
                 }).bounds(left + 12, footerY - 25, (panelWidth - 28) / 2, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("superflatcore.pattern_upload.show_mappings",
                         state(settings.showMappings())), ignored -> {
                     saved(settings.toggleMappings());
-                    init();
+                    rebuildWidgets();
                 }).bounds(left + 16 + (panelWidth - 28) / 2, footerY - 25, (panelWidth - 28) / 2, 20).build());
         if (settings.showMappings()) {
             mappingKey = new EditBox(font, left + 12, footerY - 75, panelWidth - 24, 20,
@@ -120,6 +123,9 @@ public final class PatternProviderScreen extends Screen {
                 saved(settings.removeMapping(mappingKey.getValue()));
                 filter();
             }).bounds(left + panelWidth - 62, footerY - 50, 50, 20).build());
+        } else {
+            mappingKey = null;
+            mappingName = null;
         }
         addRenderableWidget(Button.builder(Component.translatable("superflatcore.pattern_upload.refresh"),
                 ignored -> requestProviders()).bounds(left + 12, footerY, 90, 20).build());
@@ -140,15 +146,19 @@ public final class PatternProviderScreen extends Screen {
     private void requestProviders() {
         loading = true;
         filter();
-        SFNetwork.CHANNEL.sendToServer(new PatternUploadRequest(menuId(), PatternUploadRequest.Action.LIST, 0));
+        SFNetwork.sendToServer(new PatternUploadRequest(menuId(), PatternUploadRequest.Action.LIST, 0));
     }
 
     public void updateProviders(List<ProviderEntry> entries) {
-        var groups = new LinkedHashMap<String, ProviderEntry>();
+        var groups = new LinkedHashMap<String, DisplayProvider>();
         for (var entry : entries) {
-            String key = Component.Serializer.toJson(entry.name());
-            groups.merge(key, entry, (first, other) -> new ProviderEntry(
-                    first.id(), first.name(), first.freeSlots() + other.freeSlots()));
+            String jsonName = Component.Serializer.toJson(entry.name());
+            groups.merge(jsonName, new DisplayProvider(entry, jsonName, entry.name().getString()),
+                    (first, other) -> new DisplayProvider(
+                            new ProviderEntry(first.entry().id(), first.entry().name(),
+                                    first.entry().freeSlots() + other.entry().freeSlots()),
+                            first.jsonName(),
+                            first.plainName()));
         }
         providers = List.copyOf(groups.values());
         loading = false;
@@ -156,13 +166,13 @@ public final class PatternProviderScreen extends Screen {
     }
 
     private void filter() {
-        String query = resolvedQuery();
+        cachedQuery = computeResolvedQuery();
         var settings = PatternUploadSettings.get();
         filtered = providers.stream()
-                .filter(entry -> PatternUploadRules.matches(entry.name().getString(), query))
-                .sorted(Comparator.<ProviderEntry, Boolean>comparing(entry ->
-                                !settings.isPinned(Component.Serializer.toJson(entry.name())))
-                        .thenComparing(entry -> entry.name().getString(), String.CASE_INSENSITIVE_ORDER)).toList();
+                .filter(item -> PatternUploadRules.matches(item.plainName(), cachedQuery))
+                .sorted(Comparator.<DisplayProvider, Boolean>comparing(item -> !settings.isPinned(item.jsonName()))
+                        .thenComparing(DisplayProvider::plainName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
         page = Math.max(0, Math.min(page, pages() - 1));
         for (int i = 0; i < rows.size(); i++) {
             var button = rows.get(i);
@@ -170,21 +180,20 @@ public final class PatternProviderScreen extends Screen {
             button.visible = !loading && index < filtered.size();
             pins.get(i).visible = button.visible;
             if (button.visible) {
-                var entry = filtered.get(index);
-                String count = "  [" + entry.freeSlots() + "]";
-                String label = font.plainSubstrByWidth(entry.name().getString(), button.getWidth() - 12 - font.width(count));
+                var item = filtered.get(index);
+                String count = "  [" + item.entry().freeSlots() + "]";
+                String label = font.plainSubstrByWidth(item.plainName(), button.getWidth() - 12 - font.width(count));
                 button.setMessage(Component.literal(label + count));
                 button.setTooltip(Tooltip.create(Component.translatable(
-                        "superflatcore.pattern_upload.provider", entry.name(), entry.freeSlots())));
-                pins.get(i).setMessage(Component.literal(settings.isPinned(Component.Serializer.toJson(entry.name()))
-                        ? "★" : "☆"));
+                        "superflatcore.pattern_upload.provider", item.entry().name(), item.entry().freeSlots())));
+                pins.get(i).setMessage(Component.literal(settings.isPinned(item.jsonName()) ? "★" : "☆"));
             }
         }
         previous.active = !loading && page > 0;
         next.active = !loading && page + 1 < pages();
     }
 
-    private String resolvedQuery() {
+    private String computeResolvedQuery() {
         String raw = search.getValue().strip();
         var context = PatternRecipeContext.get(parent.getMenu());
         return PatternUploadSettings.get().resolve(raw,
@@ -194,7 +203,7 @@ public final class PatternProviderScreen extends Screen {
     private void pin(int row) {
         int index = page * rows.size() + row;
         if (!loading && index < filtered.size()) {
-            saved(PatternUploadSettings.get().togglePinned(Component.Serializer.toJson(filtered.get(index).name())));
+            saved(PatternUploadSettings.get().togglePinned(filtered.get(index).jsonName()));
             filter();
         }
     }
@@ -203,10 +212,17 @@ public final class PatternProviderScreen extends Screen {
         return Component.translatable(value ? "options.on" : "options.off");
     }
 
-    private void saved(boolean success) { if (!success) status("settings_failed"); }
+    private void saved(boolean success) {
+        if (!success) {
+            status("settings_failed");
+        }
+    }
+
     private void status(String key) {
-        if (minecraft.player != null) minecraft.player.displayClientMessage(
-                Component.translatable("superflatcore.pattern_upload." + key), true);
+        if (minecraft.player != null) {
+            minecraft.player.displayClientMessage(
+                    Component.translatable("superflatcore.pattern_upload." + key), true);
+        }
     }
 
     private int pages() {
@@ -221,8 +237,8 @@ public final class PatternProviderScreen extends Screen {
     private void upload(int row) {
         int index = page * rows.size() + row;
         if (!loading && index < filtered.size()) {
-            SFNetwork.CHANNEL.sendToServer(new PatternUploadRequest(
-                    menuId(), PatternUploadRequest.Action.UPLOAD, filtered.get(index).id()));
+            SFNetwork.sendToServer(new PatternUploadRequest(
+                    menuId(), PatternUploadRequest.Action.UPLOAD, filtered.get(index).entry().id()));
             PatternRecipeContext.consume(parent.getMenu());
             onClose();
         }
@@ -254,11 +270,11 @@ public final class PatternProviderScreen extends Screen {
         renderBackground(graphics);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFF20252D);
         graphics.drawCenteredString(font, title, width / 2, top + 12, 0xFFFFFF);
-        graphics.drawString(font, font.plainSubstrByWidth(resolvedQuery(), panelWidth - 24),
+        graphics.drawString(font, font.plainSubstrByWidth(cachedQuery, panelWidth - 24),
                 left + 12, top + 54, 0xBBBBBB, false);
         if (loading || filtered.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable(loading
-                    ? "superflatcore.pattern_upload.loading" : "superflatcore.pattern_upload.no_providers"),
+                            ? "superflatcore.pattern_upload.loading" : "superflatcore.pattern_upload.no_providers"),
                     width / 2, top + 78, 0xBBBBBB);
         }
         graphics.drawCenteredString(font, Component.translatable("superflatcore.pattern_upload.page", page + 1, pages()),

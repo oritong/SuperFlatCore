@@ -38,6 +38,9 @@ import java.util.List;
 import com.oritong.superflatcore.SuperFlatCore;
 
 public final class SFRecipeTypes {
+    private static final String MANA_DATA_KEY = "superflatcore:mana";
+    private static final String MANA_BASE_DATA_KEY = "superflatcore:mana_infusion_base";
+
     public static final GTRecipeType RARE_EARTH_CENTRIFUGAL_RECIPES = register(
                     "rare_earth_centrifugal", GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
@@ -63,8 +66,8 @@ public final class SFRecipeTypes {
     public static final GTRecipeType MANA_INFUSION_RECIPES = registerManaInfusionType()
             .setMaxIOSize(1, 1, 1, 0)
             .setProgressBar(GuiTextures.PROGRESS_BAR_MIXER, ProgressTexture.FillDirection.LEFT_TO_RIGHT)
-            .addDataInfo(data -> net.minecraft.network.chat.Component.translatable(
-                    "recipe.superflatcore.mana_required", data.getLong("superflatcore:mana")).getString())
+            .addDataInfo(data -> Component.translatable(
+                    "recipe.superflatcore.mana_required", data.getLong(MANA_DATA_KEY)).getString())
             .addDataInfo(data -> Component.translatable("recipe.superflatcore.mana_infusion_base").getString())
             .setUiBuilder(SFRecipeTypes::addManaInfusionBaseWidget);
 
@@ -72,8 +75,8 @@ public final class SFRecipeTypes {
                     "mana_oppression", GTRecipeTypes.MULTIBLOCK)
             .setMaxIOSize(6, 4, 3, 2)
             .setProgressBar(GuiTextures.PROGRESS_BAR_MIXER, ProgressTexture.FillDirection.LEFT_TO_RIGHT)
-            .addDataInfo(data -> net.minecraft.network.chat.Component.translatable(
-                    "recipe.superflatcore.mana_required", data.getLong("superflatcore:mana")).getString());
+            .addDataInfo(data -> Component.translatable(
+                    "recipe.superflatcore.mana_required", data.getLong(MANA_DATA_KEY)).getString());
 
     public static final GTRecipeType ELECTRIC_IMPLOSION_COMPRESSOR_RECIPES = register(
                     "electric_implosion_compressor", GTRecipeTypes.MULTIBLOCK)
@@ -101,7 +104,7 @@ public final class SFRecipeTypes {
             public GTRecipe toGTrecipe(ResourceLocation id, Recipe<?> recipe) {
                 GTRecipe converted = super.toGTrecipe(id, recipe);
                 if (recipe instanceof ManaInfusionRecipe infusionRecipe) {
-                    converted.data.putLong("superflatcore:mana", infusionRecipe.getManaToConsume());
+                    converted.data.putLong(MANA_DATA_KEY, infusionRecipe.getManaToConsume());
                     List<ItemStack> bases = infusionRecipe.getRecipeCatalyst() == null
                             ? List.of(new ItemStack(BotaniaBlocks.manaDiamondBlock))
                             : infusionRecipe.getRecipeCatalyst().getDisplayedStacks();
@@ -111,7 +114,7 @@ public final class SFRecipeTypes {
                             baseStacks.add(base.save(new CompoundTag()));
                         }
                     }
-                    converted.data.put("superflatcore:mana_infusion_base", baseStacks);
+                    converted.data.put(MANA_BASE_DATA_KEY, baseStacks);
                 }
                 return converted;
             }
@@ -120,7 +123,7 @@ public final class SFRecipeTypes {
     }
 
     private static void addManaInfusionBaseWidget(GTRecipe recipe, WidgetGroup group) {
-        ListTag serializedBases = recipe.data.getList("superflatcore:mana_infusion_base", Tag.TAG_COMPOUND);
+        ListTag serializedBases = recipe.data.getList(MANA_BASE_DATA_KEY, Tag.TAG_COMPOUND);
         List<ItemStack> bases = new ArrayList<>(serializedBases.size());
         for (int i = 0; i < serializedBases.size(); i++) {
             ItemStack base = ItemStack.of(serializedBases.getCompound(i));
@@ -148,8 +151,11 @@ public final class SFRecipeTypes {
     }
 
     public static GTRecipeType register(String name, String group, RecipeType<?>... proxyRecipes) {
-        GTRecipeType recipeType = new GTRecipeType(SuperFlatCore.id(name), group, proxyRecipes);
-        return registerInstance(recipeType);
+        return register(SuperFlatCore.id(name), group, proxyRecipes);
+    }
+
+    public static GTRecipeType register(ResourceLocation id, String group, RecipeType<?>... proxyRecipes) {
+        return registerInstance(new GTRecipeType(id, group, proxyRecipes));
     }
 
     private static GTRecipeType registerInstance(GTRecipeType recipeType) {

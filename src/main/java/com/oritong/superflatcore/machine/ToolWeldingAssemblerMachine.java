@@ -16,10 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ToolWeldingAssemblerMachine extends SimpleTieredMachine {
     private static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
             ToolWeldingAssemblerMachine.class, SimpleTieredMachine.MANAGED_FIELD_HOLDER);
+    private static final Map<String, Ingredient> INGREDIENT_CACHE = new ConcurrentHashMap<>();
 
     public ToolWeldingAssemblerMachine(IMachineBlockEntity holder, int tier) {
         super(holder, tier, GTMachineUtils.defaultTankSizeFunction);
@@ -40,7 +43,9 @@ public class ToolWeldingAssemblerMachine extends SimpleTieredMachine {
         if (transfer.isEmpty() && upgrade.isEmpty()) {
             return true;
         }
-        Ingredient input = Ingredient.fromJson(JsonParser.parseString(upgrade.isEmpty() ? transfer : upgrade));
+        Ingredient input = INGREDIENT_CACHE.computeIfAbsent(
+                upgrade.isEmpty() ? transfer : upgrade,
+                json -> Ingredient.fromJson(JsonParser.parseString(json)));
         ItemStack source = ItemStack.EMPTY;
         for (int slot = 0; slot < importItems.getSlots(); slot++) {
             ItemStack stack = importItems.getStackInSlot(slot);
@@ -63,7 +68,6 @@ public class ToolWeldingAssemblerMachine extends SimpleTieredMachine {
         }
         ItemStack result = stacks[0].copy();
         if (!upgrade.isEmpty()) {
-            // Match vanilla smithing: keep damage, names, enchantments and the tool's NBT.
             result.setTag(source.hasTag() ? source.getTag().copy() : null);
         } else {
             IElectricItem electric = GTCapabilityHelper.getElectricItem(source);

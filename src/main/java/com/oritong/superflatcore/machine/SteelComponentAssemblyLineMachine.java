@@ -1,13 +1,11 @@
 package com.oritong.superflatcore.machine;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -18,7 +16,6 @@ import com.oritong.superflatcore.recipe.ComponentAssemblyRecipes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class SteelComponentAssemblyLineMachine extends WorkableElectricMultiblockMachine {
@@ -59,23 +56,10 @@ public class SteelComponentAssemblyLineMachine extends WorkableElectricMultibloc
         if (!(machine instanceof SteelComponentAssemblyLineMachine)) {
             return ModifierFunction.NULL;
         }
-        return original -> {
-            // Discount only the runtime copy, before overclocking and parallel power checks.
-            // The registered recipe retains the assembler's full EU/t for recipe viewers and sync.
-            GTRecipe adjusted = original.copy();
-            var energyInputs = adjusted.tickInputs.get(EURecipeCapability.CAP);
-            if (energyInputs != null) {
-                var scaled = new ArrayList<Content>(energyInputs.size());
-                for (Content input : energyInputs) {
-                    var energy = EURecipeCapability.CAP.of(input.content);
-                    scaled.add(new Content(energy.withVoltage(
-                            ComponentAssemblyRecipeRules.scaleMachineVoltage(energy.voltage())),
-                            input.chance, input.maxChance, input.tierChanceBoost));
-                }
-                adjusted.tickInputs.put(EURecipeCapability.CAP, scaled);
-            }
-            return adjusted;
-        };
+        // Discount only the runtime copy, before overclocking and parallel power checks.
+        // The registered recipe retains the assembler's full EU/t for recipe viewers and sync.
+        return original -> RecipeVoltageScaling.scaleEnergyInputs(
+                original, ComponentAssemblyRecipeRules::scaleMachineVoltage);
     }
 
     public static ModifierFunction parallelModifier(MetaMachine machine, GTRecipe recipe) {
@@ -89,7 +73,7 @@ public class SteelComponentAssemblyLineMachine extends WorkableElectricMultibloc
         long recipeEUt = recipe.getInputEUt().getTotalEU();
         if (recipeEUt > 0) {
             // The component-tier gate is independent of the combined power drawn by parallel operations.
-            long availableEUt = line.getParallelSupplyVoltage();
+            long availableEUt = line.getOverclockVoltage();
             if (availableEUt < recipeEUt) {
                 return ModifierFunction.cancel(
                         Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
@@ -112,31 +96,26 @@ public class SteelComponentAssemblyLineMachine extends WorkableElectricMultibloc
                 .build();
     }
 
-    private long getParallelSupplyVoltage() {
-        return super.getOverclockVoltage();
-    }
-
-    private Component getMufflerFailure() {
+    private Component getMufflerFailure(GTRecipe recipe) {
         MufflerPartMachine muffler = getMuffler();
         if (muffler == null || !muffler.isFrontFaceFree()) {
             return Component.translatable("gtceu.multiblock.universal.muffler_obstructed");
         }
         var inventory = muffler.getInventory();
+        boolean hasSpace = false;
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack.isEmpty() || stack.getCount() < Math.min(stack.getMaxStackSize(), inventory.getSlotLimit(slot))) {
-                return null;
+                hasSpace = true;
+                break;
             }
         }
-        return Component.translatable("superflatcore.multiblock.muffler_full");
-    }
-
-    private Component getMufflerFailure(GTRecipe recipe) {
-        Component failure = getMufflerFailure();
-        if (failure != null || recipe == null) {
-            return failure;
+        if (!hasSpace) {
+            return Component.translatable("superflatcore.multiblock.muffler_full");
         }
-        MufflerPartMachine muffler = getMuffler();
+        if (recipe == null) {
+            return null;
+        }
         int requiredTier = ComponentAssemblyRecipes.getRequiredComponentTier(recipe);
         if (!ComponentAssemblyRecipeRules.isMufflerTierSufficient(muffler.getTier(), requiredTier)) {
             return Component.translatable("superflatcore.multiblock.insufficient_component_muffler_tier",

@@ -52,8 +52,6 @@ public class WindGeneratorMachine extends TieredEnergyMachine implements IContro
     @DescSynced
     private boolean rotorMoving;
 
-    @Persisted
-    @DescSynced
     private double rotorAngle;
 
     private double productionRemainder;
@@ -112,6 +110,14 @@ public class WindGeneratorMachine extends TieredEnergyMachine implements IContro
     }
 
     @Override
+    public void clientTick() {
+        super.clientTick();
+        if (rotorMoving) {
+            rotorAngle = (rotorAngle + (getHolder().pos().getY() + 4.0) / TileEntityWindGenerator.SPEED_SCALED) % 360.0;
+        }
+    }
+
+    @Override
     public void onUnload() {
         if (windGeneratorSubscription != null) {
             windGeneratorSubscription.unsubscribe();
@@ -145,9 +151,6 @@ public class WindGeneratorMachine extends TieredEnergyMachine implements IContro
 
         int wearMode = canGenerate ? 1 : validOperatingConditions && full ? 2 : 0;
         tickRotorWear(wearMode, rotorBehaviour, rotor);
-        if (validOperatingConditions) {
-            rotorAngle = (rotorAngle + (position.getY() + 4.0) / TileEntityWindGenerator.SPEED_SCALED) % 360.0;
-        }
 
         if (!canGenerate) {
             productionRemainder = 0;
@@ -190,7 +193,6 @@ public class WindGeneratorMachine extends TieredEnergyMachine implements IContro
     private void setWindAvailable(boolean available) {
         if (windAvailable != available) {
             windAvailable = available;
-            markDirty();
         }
     }
 
@@ -206,7 +208,6 @@ public class WindGeneratorMachine extends TieredEnergyMachine implements IContro
     private void setRotorMoving(boolean active) {
         if (rotorMoving != active) {
             rotorMoving = active;
-            markDirty();
         }
     }
 

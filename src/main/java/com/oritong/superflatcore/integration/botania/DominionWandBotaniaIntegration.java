@@ -1,7 +1,7 @@
 package com.oritong.superflatcore.integration.botania;
 
+import com.oritong.chocomocha_core.api.client.TooltipBuilder;
 import com.oritong.superflatcore.SuperFlatCore;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,9 +19,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
-
 import vazkii.botania.api.BotaniaForgeCapabilities;
 import vazkii.botania.api.item.CoordBoundItem;
 import vazkii.botania.common.block.dispenser.WandBehavior;
@@ -33,23 +36,33 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
 public final class DominionWandBotaniaIntegration {
     private static final ResourceLocation DOMINION_WAND_ID = new ResourceLocation("ars_nouveau", "dominion_wand");
     private static final ResourceLocation BOTANIA_TWIG_WAND_ID = new ResourceLocation("botania", "twig_wand");
     private static final String DOMINION_WAND_LANG = "item.ars_nouveau.dominion_wand";
     private static final String ARS_DOMINION_TAG = "an_dominion_wand";
     private static final String ARS_STRICT_MODE_TAG = "mode";
-    private static final Map<UUID, Long> LAST_USE_ON_TICK = new ConcurrentHashMap<>();
+    private static final Map<TickKey, Long> LAST_USE_ON_TICK = new ConcurrentHashMap<>();
 
-    private DominionWandBotaniaIntegration() {
-    }
+    private static volatile Item cachedDominionWand;
+    private static volatile Item cachedTwigWand;
+
+    private DominionWandBotaniaIntegration() {}
 
     public static boolean isDominionWand(ItemStack stack) {
         return !stack.isEmpty() && isDominionWandItem(stack.getItem());
     }
 
     public static boolean isDominionWandItem(Item item) {
-        return DOMINION_WAND_ID.equals(ForgeRegistries.ITEMS.getKey(item));
+        Item dominion = cachedDominionWand;
+        if (dominion == null) {
+            dominion = ForgeRegistries.ITEMS.getValue(DOMINION_WAND_ID);
+            if (dominion != null) {
+                cachedDominionWand = dominion;
+            }
+        }
+        return dominion != null && item == dominion;
     }
 
     public static InteractionResult useOn(UseOnContext context) {
@@ -57,7 +70,7 @@ public final class DominionWandBotaniaIntegration {
             return InteractionResult.PASS;
         }
         markUseOn(context);
-        return botaniaWandDelegate().m_6225_(context);
+        return botaniaWandDelegate().useOn(context);
     }
 
     public static InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -69,7 +82,7 @@ public final class DominionWandBotaniaIntegration {
         if (level.isClientSide) {
             WandOfTheForestItem.setBindMode(stack, !WandOfTheForestItem.getBindMode(stack));
         }
-        return botaniaWandDelegate().m_7203_(level, player, hand);
+        return botaniaWandDelegate().use(level, player, hand);
     }
 
     public static void clearDominionStrictMode(ItemStack stack) {
@@ -112,24 +125,29 @@ public final class DominionWandBotaniaIntegration {
     public static void markUseOn(UseOnContext context) {
         Player player = context.getPlayer();
         if (player != null && isDominionWand(context.getItemInHand())) {
-            LAST_USE_ON_TICK.put(player.getUUID(), context.getLevel().getGameTime());
+            Level level = context.getLevel();
+            LAST_USE_ON_TICK.put(new TickKey(level.isClientSide, player.getUUID()), level.getGameTime());
         }
     }
 
     public static boolean wasUsedOnBlockThisTick(Player player) {
-        Long tick = LAST_USE_ON_TICK.get(player.getUUID());
-        return tick != null && tick == player.level().getGameTime();
+        Level level = player.level();
+        Long tick = LAST_USE_ON_TICK.get(new TickKey(level.isClientSide, player.getUUID()));
+        return tick != null && tick == level.getGameTime();
     }
 
     public static void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (isDominionWand(stack)) {
-            botaniaWandDelegate().m_6883_(stack, level, entity, slot, selected);
+            botaniaWandDelegate().inventoryTick(stack, level, entity, slot, selected);
         }
     }
 
     public static void appendBotaniaTooltip(ItemStack stack, List<Component> tooltip) {
         if (isDominionWand(stack)) {
-            tooltip.add(Component.translatable(WandOfTheForestItem.getModeString(stack)).withStyle(ChatFormatting.DARK_GREEN));
+            new TooltipBuilder()
+                    .line(Component.translatable(WandOfTheForestItem.getModeString(stack))
+                            .withStyle(ChatFormatting.DARK_GREEN))
+                    .appendTo(tooltip);
         }
     }
 
@@ -137,7 +155,12 @@ public final class DominionWandBotaniaIntegration {
         event.enqueueWork(() -> {
             Item dominionWand = ForgeRegistries.ITEMS.getValue(DOMINION_WAND_ID);
             if (dominionWand != null) {
+                cachedDominionWand = dominionWand;
                 DispenserBlock.registerBehavior(dominionWand, new WandBehavior());
+            }
+            Item twigWand = ForgeRegistries.ITEMS.getValue(BOTANIA_TWIG_WAND_ID);
+            if (twigWand instanceof WandOfTheForestItem) {
+                cachedTwigWand = twigWand;
             }
         });
     }
@@ -151,11 +174,30 @@ public final class DominionWandBotaniaIntegration {
         }
     }
 
-    private static WandOfTheForestItem botaniaWandDelegate() {
-        Item item = ForgeRegistries.ITEMS.getValue(BOTANIA_TWIG_WAND_ID);
-        if (item instanceof WandOfTheForestItem wand) {
-            return wand;
-        }
-        throw new IllegalStateException("Botania twig wand is not registered");
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        LAST_USE_ON_TICK.remove(new TickKey(true, id));
+        LAST_USE_ON_TICK.remove(new TickKey(false, id));
     }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        LAST_USE_ON_TICK.keySet().removeIf(key -> !key.clientSide());
+    }
+
+    private static Item botaniaWandDelegate() {
+        Item item = cachedTwigWand;
+        if (item == null) {
+            item = ForgeRegistries.ITEMS.getValue(BOTANIA_TWIG_WAND_ID);
+            if (item instanceof WandOfTheForestItem) {
+                cachedTwigWand = item;
+            } else {
+                throw new IllegalStateException("Botania twig wand is not registered");
+            }
+        }
+        return item;
+    }
+
+    private record TickKey(boolean clientSide, UUID playerId) {}
 }

@@ -5,23 +5,23 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 import appeng.items.tools.powered.WirelessTerminalItem;
+import com.mojang.logging.LogUtils;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.network.SFNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import org.slf4j.Logger;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -30,12 +30,12 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
 public final class NetworkStockSyncEvents {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SYNC_INTERVAL = 20;
     private static final int MAX_ENTRIES_PER_PACKET = 4096;
     private static final Map<UUID, PlayerState> PLAYERS = new HashMap<>();
 
-    private NetworkStockSyncEvents() {
-    }
+    private NetworkStockSyncEvents() {}
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -81,7 +81,7 @@ public final class NetworkStockSyncEvents {
                 state.serials.put(entry.getKey(), serial);
                 state.previous.put(entry.getKey(), entry.getValue());
                 changes.add(new SyncNetworkInventoryPacket.Entry(serial, entry.getKey(),
-                        entry.getValue().amount, entry.getValue().craftable));
+                        entry.getValue().amount(), entry.getValue().craftable()));
             }
         } else {
             for (var entry : current.entrySet()) {
@@ -92,13 +92,10 @@ public final class NetworkStockSyncEvents {
                     serial = state.nextSerial++;
                     state.serials.put(key, serial);
                     state.previous.put(key, stock);
-                    changes.add(new SyncNetworkInventoryPacket.Entry(serial, key, stock.amount, stock.craftable));
-                } else {
-                    Stock previous = state.previous.get(key);
-                    if (!stock.equals(previous)) {
-                        state.previous.put(key, stock);
-                        changes.add(new SyncNetworkInventoryPacket.Entry(serial, null, stock.amount, stock.craftable));
-                    }
+                    changes.add(new SyncNetworkInventoryPacket.Entry(serial, key, stock.amount(), stock.craftable()));
+                } else if (!stock.equals(state.previous.get(key))) {
+                    state.previous.put(key, stock);
+                    changes.add(new SyncNetworkInventoryPacket.Entry(serial, null, stock.amount(), stock.craftable()));
                 }
             }
 
@@ -124,6 +121,11 @@ public final class NetworkStockSyncEvents {
         PLAYERS.remove(event.getEntity().getUUID());
     }
 
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        PLAYERS.clear();
+    }
+
     private static IGrid findConnectedGrid(ServerPlayer player) {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             IGrid grid = getGrid(player, player.getInventory().getItem(slot));
@@ -135,23 +137,21 @@ public final class NetworkStockSyncEvents {
         if (offhandGrid != null) {
             return offhandGrid;
         }
-        if (ModList.get().isLoaded("curios")) {
-            try {
-                var optionalHandler = CuriosApi.getCuriosInventory(player).resolve();
-                if (optionalHandler.isPresent()) {
-                    for (ICurioStacksHandler slotHandler : optionalHandler.get().getCurios().values()) {
-                        IDynamicStackHandler stacks = slotHandler.getStacks();
-                        for (int slot = 0; slot < stacks.getSlots(); slot++) {
-                            IGrid grid = getGrid(player, stacks.getStackInSlot(slot));
-                            if (grid != null) {
-                                return grid;
-                            }
+        try {
+            var optionalHandler = CuriosApi.getCuriosInventory(player).resolve();
+            if (optionalHandler.isPresent()) {
+                for (ICurioStacksHandler slotHandler : optionalHandler.get().getCurios().values()) {
+                    IDynamicStackHandler stacks = slotHandler.getStacks();
+                    for (int slot = 0; slot < stacks.getSlots(); slot++) {
+                        IGrid grid = getGrid(player, stacks.getStackInSlot(slot));
+                        if (grid != null) {
+                            return grid;
                         }
                     }
                 }
-            } catch (Throwable ignored) {
-                return null;
             }
+        } catch (RuntimeException ex) {
+            LOGGER.debug("Failed to inspect Curios inventory for AE2 stock sync", ex);
         }
         return null;
     }
@@ -165,7 +165,8 @@ public final class NetworkStockSyncEvents {
                 return null;
             }
             return terminal.getLinkedGrid(stack, player.level(), player);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ex) {
+            LOGGER.debug("Failed to resolve linked AE2 grid from wireless terminal", ex);
             return null;
         }
     }
@@ -173,15 +174,13 @@ public final class NetworkStockSyncEvents {
     private static void send(ServerPlayer player, boolean connected, boolean fullUpdate,
                              List<SyncNetworkInventoryPacket.Entry> entries) {
         if (entries.isEmpty()) {
-            SFNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new SyncNetworkInventoryPacket(connected, fullUpdate, List.of()));
+            SFNetwork.sendToPlayer(player, new SyncNetworkInventoryPacket(connected, fullUpdate, List.of()));
             return;
         }
         for (int offset = 0; offset < entries.size(); offset += MAX_ENTRIES_PER_PACKET) {
             int end = Math.min(offset + MAX_ENTRIES_PER_PACKET, entries.size());
-            SFNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new SyncNetworkInventoryPacket(connected, fullUpdate && offset == 0,
-                            List.copyOf(entries.subList(offset, end))));
+            SFNetwork.sendToPlayer(player, new SyncNetworkInventoryPacket(
+                    connected, fullUpdate && offset == 0, List.copyOf(entries.subList(offset, end))));
         }
     }
 
@@ -200,23 +199,5 @@ public final class NetworkStockSyncEvents {
         }
     }
 
-    private static final class Stock {
-        private final long amount;
-        private final boolean craftable;
-
-        private Stock(long amount, boolean craftable) {
-            this.amount = amount;
-            this.craftable = craftable;
-        }
-
-        @Override
-        public boolean equals(Object other) {
-            return other instanceof Stock stock && amount == stock.amount && craftable == stock.craftable;
-        }
-
-        @Override
-        public int hashCode() {
-            return Long.hashCode(amount) * 31 + Boolean.hashCode(craftable);
-        }
-    }
+    private record Stock(long amount, boolean craftable) {}
 }

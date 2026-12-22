@@ -2,14 +2,14 @@ package com.oritong.superflatcore.blackhole;
 
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.registry.SFBlockEntities;
-import com.oritong.superflatcore.registry.SFBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Oritech-compatible black-hole block; its visible body is supplied by the skill renderer. */
+/** Oritech-compatible black-hole block; its visible body is supplied by the world compositor. */
 public final class BlackHoleBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(3, 3, 3, 13, 13, 13);
     private static final ResourceKey<DamageType> BLACK_HOLE_DAMAGE = ResourceKey.create(
@@ -78,12 +78,13 @@ public final class BlackHoleBlock extends Block implements EntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        // The skill renderer owns the visible effect. Keep a small vanilla fallback particle for
-        // resource reloads and shader compilation frames.
+        // The compositor owns the visible effect. Keep a small fallback particle for shader reloads.
         if (level.isClientSide && random.nextInt(4) == 0) {
-            level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
-                    pos.getX() + random.nextDouble(), pos.getY() + .8,
-                    pos.getZ() + random.nextDouble(), 0, 0, 0);
+            level.addParticle(ParticleTypes.SMOKE,
+                    pos.getX() + random.nextDouble(),
+                    pos.getY() + 0.8,
+                    pos.getZ() + random.nextDouble(),
+                    0, 0, 0);
         }
     }
 }

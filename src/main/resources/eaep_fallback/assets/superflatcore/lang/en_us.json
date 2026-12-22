@@ -54,6 +54,7 @@
   "item.superflatcore.labeled_wireless_transceiver": "Labeled Wireless Transceiver",
   "item.superflatcore.mirror_pattern_binding_tool": "Mirror Pattern Binder",
   "item.superflatcore.mirror_pattern_binding_tool.dimension": "Dimension: %s",
+  "item.superflatcore.mirror_pattern_binding_tool.side": "Side: %s",
   "item.superflatcore.mirror_pattern_binding_tool.range_start": "Selected range start: (%d, %d, %d)",
   "item.superflatcore.mirror_pattern_binding_tool.selected": "Recorded master provider: (%d, %d, %d)",
   "item.superflatcore.mirror_pattern_binding_tool.tip.bind": "Right-click a mirror pattern provider to bind it to the recorded master",
@@ -79,5 +80,6 @@
   "extendedae_plus.jade.channels_of": "Channels: %s/%s",
   "extendedae_plus.message.mirror_binding_tool.bind_failed": "Binding failed: the recorded position is not a valid pattern provider.",
   "extendedae_plus.jade.channels": "Channels: %s",
-  "extendedae_plus.message.mirror_binding_tool.range_no_mirror": "No mirror pattern providers were found in the selected range."
+  "extendedae_plus.message.mirror_binding_tool.range_no_mirror": "No mirror pattern providers were found in the selected range.",
+  "extendedae_plus.message.mirror_binding_tool.range_too_large": "Selected range is too large (maximum %d blocks)."
 }

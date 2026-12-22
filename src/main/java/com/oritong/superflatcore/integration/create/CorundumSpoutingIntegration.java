@@ -23,6 +23,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class CorundumSpoutingIntegration {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -92,7 +93,7 @@ public final class CorundumSpoutingIntegration {
         for (CorundumClusterBlock.Size size : CorundumClusterBlock.Size.values()) {
             String name = size == CorundumClusterBlock.Size.CLUSTER
                     ? definition.element() + "_corundum_cluster"
-                    : size.name().toLowerCase() + "_" + definition.element() + "_corundum_cluster";
+                    : size.name().toLowerCase(Locale.ROOT) + "_" + definition.element() + "_corundum_cluster";
             stages[size.ordinal()] = block("superflatcore:" + name);
         }
         boolean missingStage = false;
@@ -109,15 +110,6 @@ public final class CorundumSpoutingIntegration {
 
     private static Block block(String id) {
         return ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
-    }
-
-    private static String blockId(Block block) {
-        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
-        return id == null ? "unknown" : id.toString();
-    }
-
-    private static String blockId(BlockState state) {
-        return blockId(state.getBlock());
     }
 
     private record ElementDefinition(String element, String substrateId, String baseId) {}

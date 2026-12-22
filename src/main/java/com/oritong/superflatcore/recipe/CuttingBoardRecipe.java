@@ -2,34 +2,47 @@ package com.oritong.superflatcore.recipe;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.oritong.chocomocha_core.api.registry.ChocoRegistries;
+import com.oritong.chocomocha_core.api.registry.ModRegistry;
+import com.oritong.chocomocha_core.api.registry.RegistryEntry;
 import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Standalone cutting recipes using Farmer's Delight's JSON layout. */
 public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
-    private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(
-            ForgeRegistries.RECIPE_TYPES, SuperFlatCore.MODID);
-    private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(
-            ForgeRegistries.RECIPE_SERIALIZERS, SuperFlatCore.MODID);
-    public static final RegistryObject<RecipeType<CuttingBoardRecipe>> TYPE = TYPES.register("cutting",
-            () -> new RecipeType<>() { public String toString() { return "superflatcore:cutting"; } });
-    public static final RegistryObject<RecipeSerializer<CuttingBoardRecipe>> SERIALIZER = SERIALIZERS.register(
+    private static final ModRegistry<RecipeType<?>> TYPES =
+            ChocoRegistries.of(Registries.RECIPE_TYPE, SuperFlatCore.MODID);
+    private static final ModRegistry<RecipeSerializer<?>> SERIALIZERS =
+            ChocoRegistries.of(Registries.RECIPE_SERIALIZER, SuperFlatCore.MODID);
+
+    public static final RegistryEntry<RecipeType<CuttingBoardRecipe>> TYPE = TYPES.register("cutting",
+            () -> new RecipeType<>() {
+                @Override
+                public String toString() {
+                    return "superflatcore:cutting";
+                }
+            });
+    public static final RegistryEntry<RecipeSerializer<CuttingBoardRecipe>> SERIALIZER = SERIALIZERS.register(
             "cutting", Serializer::new);
 
     private final ResourceLocation id;
@@ -50,12 +63,12 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
     }
 
     public static void register(IEventBus bus) {
-        TYPES.register(bus);
-        SERIALIZERS.register(bus);
-        bus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
-                net.minecraftforge.common.crafting.CraftingHelper.register(
-                        SuperFlatCore.id("tool_action"), ToolActionIngredient.SERIALIZER)));
+        TYPES.register();
+        SERIALIZERS.register();
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() ->
+                CraftingHelper.register(SuperFlatCore.id("tool_action"), ToolActionIngredient.SERIALIZER)));
     }
+
     public Ingredient getTool() { return tool; }
     public List<Output> getOutputs() { return outputs; }
     public String getSound() { return sound; }
@@ -76,9 +89,13 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
             int count = 0;
             for (int i = 0; i < output.stack().getCount(); i++) {
                 // Farmer's Delight's default bonus is ten percentage points per Fortune level.
-                if (random.nextFloat() < output.chance() + 0.1F * fortune) count++;
+                if (random.nextFloat() < output.chance() + 0.1F * fortune) {
+                    count++;
+                }
             }
-            if (count > 0) results.add(output.stack().copyWithCount(count));
+            if (count > 0) {
+                results.add(output.stack().copyWithCount(count));
+            }
         }
         return results;
     }
@@ -89,12 +106,18 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
         @Override
         public CuttingBoardRecipe fromJson(ResourceLocation id, JsonObject json) {
             var inputs = GsonHelper.getAsJsonArray(json, "ingredients");
-            if (inputs.size() != 1) throw new JsonParseException("Cutting requires exactly one ingredient");
+            if (inputs.size() != 1) {
+                throw new JsonParseException("Cutting requires exactly one ingredient");
+            }
             Ingredient input = Ingredient.fromJson(inputs.get(0));
             Ingredient tool = Ingredient.fromJson(json.get("tool"));
-            if (input.isEmpty() || tool.isEmpty()) throw new JsonParseException("Missing cutting ingredient/tool");
+            if (input.isEmpty() || tool.isEmpty()) {
+                throw new JsonParseException("Missing cutting ingredient/tool");
+            }
             var results = GsonHelper.getAsJsonArray(json, "result");
-            if (results.isEmpty() || results.size() > 4) throw new JsonParseException("Cutting requires 1-4 results");
+            if (results.isEmpty() || results.size() > 4) {
+                throw new JsonParseException("Cutting requires 1-4 results");
+            }
             List<Output> outputs = new ArrayList<>();
             for (var element : results) {
                 JsonObject result = element.getAsJsonObject();
@@ -115,9 +138,13 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
             Ingredient input = Ingredient.fromNetwork(buffer);
             Ingredient tool = Ingredient.fromNetwork(buffer);
             int size = buffer.readVarInt();
-            if (size < 1 || size > 4) throw new IllegalArgumentException("Invalid cutting result count");
+            if (size < 1 || size > 4) {
+                throw new IllegalArgumentException("Invalid cutting result count");
+            }
             List<Output> outputs = new ArrayList<>();
-            for (int i = 0; i < size; i++) outputs.add(new Output(buffer.readItem(), buffer.readFloat()));
+            for (int i = 0; i < size; i++) {
+                outputs.add(new Output(buffer.readItem(), buffer.readFloat()));
+            }
             return new CuttingBoardRecipe(id, group, input, tool, outputs, buffer.readUtf());
         }
 
@@ -127,7 +154,10 @@ public final class CuttingBoardRecipe implements Recipe<SimpleContainer> {
             recipe.input.toNetwork(buffer);
             recipe.tool.toNetwork(buffer);
             buffer.writeVarInt(recipe.outputs.size());
-            recipe.outputs.forEach(output -> { buffer.writeItem(output.stack()); buffer.writeFloat(output.chance()); });
+            recipe.outputs.forEach(output -> {
+                buffer.writeItem(output.stack());
+                buffer.writeFloat(output.chance());
+            });
             buffer.writeUtf(recipe.sound);
         }
     }

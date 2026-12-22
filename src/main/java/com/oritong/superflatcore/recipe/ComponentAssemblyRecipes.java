@@ -3,8 +3,6 @@ package com.oritong.superflatcore.recipe;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.api.recipe.lookup.MapIngredientPool;
-import com.gregtechceu.gtceu.api.recipe.lookup.RecipeManagerHandler;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.oritong.superflatcore.SuperFlatCore;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,13 +36,8 @@ public final class ComponentAssemblyRecipes {
             copies.put(id, copy);
             byName.put(id, copy);
         }
+        // PackRecipeManagerMixin rebuilds all GTCEu recipe lookups right after populate().
         recipes.put(type, Collections.unmodifiableMap(copies));
-
-        // KubeJS may have built GT's lookup before RecipeManager.replaceRecipes. Refresh this type from the final map.
-        type.beginStagingRecipes();
-        RecipeManagerHandler.addRecipesToLookup(copies, type);
-        type.getAdditionHandler().completeStaging();
-        MapIngredientPool.clear();
     }
 
     private static boolean isGenerated(ResourceLocation id) {

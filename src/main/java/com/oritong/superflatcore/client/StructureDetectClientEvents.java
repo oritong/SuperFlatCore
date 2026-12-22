@@ -1,18 +1,20 @@
 package com.oritong.superflatcore.client;
 
+import com.oritong.chocomocha_core.api.client.ClientHelper;
 import com.lowdragmc.lowdraglib.client.utils.RenderBufferUtils;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.item.StructureDetectBehavior;
-
+import com.portingdeadmods.cable_facades.events.GameClientEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,7 +23,6 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import com.portingdeadmods.cable_facades.events.GameClientEvents;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -52,9 +53,8 @@ public final class StructureDetectClientEvents {
             return;
         }
 
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        LocalPlayer player = minecraft.player;
+        ClientLevel level = Minecraft.getInstance().level;
+        var player = ClientHelper.player().orElse(null);
         if (level == null || player == null) {
             return;
         }
@@ -79,7 +79,7 @@ public final class StructureDetectClientEvents {
             return;
         }
 
-        LocalPlayer player = Minecraft.getInstance().player;
+        var player = ClientHelper.player().orElse(null);
         if (player == null) {
             return;
         }
@@ -95,7 +95,7 @@ public final class StructureDetectClientEvents {
         player.level().playSound(player, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.4F, enabled ? 0.01F : 0.09F);
         event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     private static void renderHighlights(Camera camera, PoseStack poseStack, BlockPos[] positions) {
@@ -113,7 +113,7 @@ public final class StructureDetectClientEvents {
         BufferBuilder buffer = tesselator.getBuilder();
         try {
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             for (BlockPos position : positions) {
                 RenderBufferUtils.renderCubeFace(poseStack, buffer,
                         position.getX(), position.getY(), position.getZ(),
@@ -123,7 +123,7 @@ public final class StructureDetectClientEvents {
             tesselator.end();
 
             buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-            RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getRendertypeLinesShader);
+            RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
             RenderSystem.lineWidth(FRAME_WIDTH);
             for (BlockPos position : positions) {
                 RenderBufferUtils.drawCubeFrame(poseStack, buffer,

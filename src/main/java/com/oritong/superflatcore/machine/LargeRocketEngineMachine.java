@@ -27,18 +27,16 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
-
 import com.oritong.superflatcore.event.MachineSoulDispleasureManager;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -60,6 +58,7 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
 
     private static final ResourceLocation MEKANISM_LIQUID_HYDROGEN_ID =
             new ResourceLocation("mekanism", "hydrogen");
+    private static volatile Fluid cachedMekanismHydrogen;
 
     private static final int SHUTDOWN_NONE = 0;
     private static final int SHUTDOWN_NO_AIR = 1;
@@ -206,157 +205,183 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             workingLastTick = false;
             return;
         }
-        if (!rotorHatches.isEmpty() && (getOffsetTimer() % 20L == 0L || !hasAllValidRotors())) {
+        if (!rotorHatches.isEmpty() && !hasAllValidRotors()) {
             refillRotorsFromHatch();
         }
+        int problems = checkStructureReadiness(logic);
+        if (problems < 0) {
+            return;
+        }
+        if (!consumeAir(logic)) {
+            return;
+        }
+        if (freeFuelTicks != 0 && !workingLastTick && efficiency == 0L) {
+            freeFuelTicks = 0;
+        }
+
+        List<IRecipeHandler<?>> fluidHandlers = getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP);
+        boolean needsCo2 = runtimeTicks % LargeRocketEngineRules.CO2_INTERVAL_TICKS == 0;
+        Fluid co2Fluid = GTMaterials.CarbonDioxide.hasFluid() ? GTMaterials.CarbonDioxide.getFluid() : null;
+        int co2Amount = LargeRocketEngineRules.calculateCo2Amount(boostEu);
+
+        if (freeFuelTicks > 0) {
+            tickFreeFuelBatch(logic, fluidHandlers, needsCo2, co2Fluid, co2Amount, problems);
+            return;
+        }
+        if (startNextFuelBatch(level, logic, fluidHandlers, needsCo2, co2Fluid, co2Amount, problems)) {
+            return;
+        }
+
+        resetRuntimeState(true);
+        logic.setWaiting(null);
+        logic.setStatus(RecipeLogic.Status.IDLE);
+        markDirty();
+    }
+
+    private int checkStructureReadiness(EngineRecipeLogic logic) {
         if (logic.isSuspend()) {
             currentOutputEUt = 0L;
             workingLastTick = false;
-            return;
+            return -1;
         }
         if (freeFuelTicks == 0 && logic.isSuspendAfterFinish()) {
             logic.setSuspendAfterFinish(false);
             logic.setStatus(RecipeLogic.Status.SUSPEND);
             currentOutputEUt = 0L;
             workingLastTick = false;
-            return;
+            return -1;
         }
         if (airIntakeHatches.isEmpty()) {
             enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_air"));
-            return;
+            return -1;
         }
-
-        // Check muffler face clearance without emitting any pollution or environmental hazard.
         for (IMufflerMachine muffler : mufflerMachines) {
             if (!muffler.isFrontFaceFree()) {
                 enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.muffler_obstructed"));
-                return;
+                return -1;
             }
         }
-
         if (rotorHolders.isEmpty() || !hasAllValidRotors()) {
             enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_rotor"));
-            return;
+            return -1;
         }
-
         for (IRotorHolderMachine rotorHolder : rotorHolders) {
             if (!rotorHolder.isFrontFaceFree()) {
                 enterWaiting(logic, Component.translatable("gtceu.multiblock.universal.rotor_obstructed"));
-                return;
+                return -1;
             }
         }
-
         int problems = getActiveMaintenanceProblems();
         if (problems >= LargeRocketEngineRules.MAX_MAINTENANCE_PROBLEMS) {
             shutDown(logic, SHUTDOWN_NO_REPAIR);
-            return;
+            return -1;
         }
+        return problems;
+    }
 
-        // 1. Air check & per-hatch drain (total check uses long to avoid int overflow on UHV hatches).
-        long totalAir = getTotalAir();
+    private boolean consumeAir(EngineRecipeLogic logic) {
         int airToConsume = LargeRocketEngineRules.calculateAirPerTick(euProduction);
         lastAirPerTick = airToConsume;
-        if (totalAir < airToConsume) {
+        if (getTotalAir() < airToConsume) {
             shutDown(logic, SHUTDOWN_NO_AIR);
-            return;
+            return false;
         }
-
         int splitAmount = LargeRocketEngineRules.calculateAirPerHatch(airToConsume, airIntakeHatches.size());
-        if (splitAmount > 0) {
-            for (AirIntakeHatchPartMachine airHatch : airIntakeHatches) {
-                if (airHatch.drainAir(splitAmount, true) <= 0) {
-                    freeFuelTicks = 0;
-                    enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_air"));
-                    return;
-                }
-            }
+        if (splitAmount <= 0) {
+            return true;
         }
-
-        // Reset leftover free ticks if the engine had completely stopped at 0 efficiency.
-        if (freeFuelTicks != 0 && !workingLastTick && efficiency == 0L) {
-            freeFuelTicks = 0;
-        }
-
-        // 2. Continue already-paid free ticks from the active fuel batch.
-        List<IRecipeHandler<FluidIngredient>> fluidHandlers = getInputFluidHandlers();
-        boolean needsCo2 = runtimeTicks % LargeRocketEngineRules.CO2_INTERVAL_TICKS == 0;
-        Fluid co2Fluid = GTMaterials.CarbonDioxide.hasFluid() ? GTMaterials.CarbonDioxide.getFluid() : null;
-        int co2Amount = LargeRocketEngineRules.calculateCo2Amount(boostEu);
-
-        if (freeFuelTicks > 0) {
-            if (needsCo2 && (co2Fluid == null
-                    || !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, false))) {
+        // Atomic check across all hatches before draining any hatch.
+        for (AirIntakeHatchPartMachine airHatch : airIntakeHatches) {
+            if (airHatch.getAirAmount() < splitAmount) {
                 freeFuelTicks = 0;
-                enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_co2"));
-                return;
+                enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_air"));
+                return false;
             }
-            freeFuelTicks--;
-            finishGeneratingTick(logic, problems, true);
+        }
+        for (AirIntakeHatchPartMachine airHatch : airIntakeHatches) {
+            airHatch.drainAir(splitAmount, true);
+        }
+        return true;
+    }
+
+    private void tickFreeFuelBatch(EngineRecipeLogic logic, List<IRecipeHandler<?>> fluidHandlers,
+                                   boolean needsCo2, Fluid co2Fluid, int co2Amount, int problems) {
+        if (needsCo2 && (co2Fluid == null
+                || !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, false))) {
+            freeFuelTicks = 0;
+            enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_co2"));
             return;
         }
+        freeFuelTicks--;
+        finishGeneratingTick(logic, problems, true);
+    }
 
-        // 3. Find a rocket fuel batch before committing CO2 or Liquid Hydrogen (prevents idle waste).
+    private boolean startNextFuelBatch(Level level, EngineRecipeLogic logic, List<IRecipeHandler<?>> fluidHandlers,
+                                       boolean needsCo2, Fluid co2Fluid, int co2Amount, int problems) {
         List<FluidStack> storedFluids = collectStoredFluids(fluidHandlers);
-        if (!storedFluids.isEmpty()) {
-            List<GTRecipe> recipes = level.getRecipeManager().getAllRecipesFor(getRecipeType());
-            if (hasAnyMatchingFuel(storedFluids, recipes)) {
-                if (needsCo2 && (co2Fluid == null
-                        || !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, true))) {
+        if (storedFluids.isEmpty()) {
+            return false;
+        }
+        List<GTRecipe> recipes = level.getRecipeManager().getAllRecipesFor(getRecipeType());
+        Fluid airFluid = GTMaterials.Air.hasFluid() ? GTMaterials.Air.getFluid() : null;
+        int lohAmount = LargeRocketEngineRules.calculateLohAmount(euProduction);
+        Boolean cachedBoost = null;
+        boolean co2Checked = false;
+
+        for (FluidStack hatchFluid : storedFluids) {
+            if (hatchFluid.isEmpty() || (airFluid != null && hatchFluid.getFluid() == airFluid)) {
+                continue;
+            }
+            for (GTRecipe recipe : recipes) {
+                if (!matchesFuelRecipe(hatchFluid, recipe)) {
+                    continue;
+                }
+                if (needsCo2 && !co2Checked) {
+                    co2Checked = true;
+                    if (co2Fluid == null
+                            || !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, true)) {
+                        freeFuelTicks = 0;
+                        enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_co2"));
+                        return true;
+                    }
+                }
+                if (cachedBoost == null) {
+                    cachedBoost = lohAmount > 0
+                            && depleteFluid(fluidHandlers, LargeRocketEngineMachine::isLiquidHydrogen, lohAmount, true);
+                }
+                boolean canBoost = cachedBoost;
+                LargeRocketEngineRules.FuelConsumption consumption =
+                        planFuelBatch(fluidHandlers, hatchFluid, recipe, canBoost);
+                if (!consumption.isValid()) {
+                    continue;
+                }
+                if (needsCo2 && !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, false)) {
                     freeFuelTicks = 0;
                     enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_co2"));
-                    return;
+                    return true;
                 }
-
-                int lohAmount = LargeRocketEngineRules.calculateLohAmount(euProduction);
-                boolean canBoost = lohAmount > 0
-                        && depleteFluid(fluidHandlers, LargeRocketEngineMachine::isLiquidHydrogen, lohAmount, true);
-
-                Fluid airFluid = GTMaterials.Air.hasFluid() ? GTMaterials.Air.getFluid() : null;
-                for (FluidStack hatchFluid : storedFluids) {
-                    if (hatchFluid.isEmpty() || (airFluid != null && hatchFluid.getFluid() == airFluid)) {
+                boolean boostedNow = canBoost && depleteFluid(
+                        fluidHandlers, LargeRocketEngineMachine::isLiquidHydrogen, lohAmount, false);
+                if (boostedNow != canBoost) {
+                    consumption = planFuelBatch(fluidHandlers, hatchFluid, recipe, boostedNow);
+                    if (!consumption.isValid()) {
                         continue;
                     }
-                    for (GTRecipe recipe : recipes) {
-                        LargeRocketEngineRules.FuelConsumption consumption =
-                                planFuelBatch(fluidHandlers, hatchFluid, recipe, canBoost);
-                        if (!consumption.isValid()) {
-                            continue;
-                        }
-                        if (needsCo2 && !depleteFluid(fluidHandlers, stack -> stack.getFluid() == co2Fluid, co2Amount, false)) {
-                            freeFuelTicks = 0;
-                            enterWaiting(logic, Component.translatable("superflatcore.multiblock.large_rocket_engine.no_co2"));
-                            return;
-                        }
-                        boolean boostedNow = canBoost && depleteFluid(
-                                fluidHandlers, LargeRocketEngineMachine::isLiquidHydrogen, lohAmount, false);
-                        if (boostedNow != canBoost) {
-                            consumption = planFuelBatch(fluidHandlers, hatchFluid, recipe, boostedNow);
-                            if (!consumption.isValid()) {
-                                continue;
-                            }
-                        }
-                        FluidStack target = hatchFluid.copy();
-                        if (!depleteFluid(fluidHandlers, stack -> stack.isFluidEqual(target),
-                                consumption.consumedMb(), false)) {
-                            continue;
-                        }
-                        boostEu = boostedNow;
-                        euProduction = consumption.euProduction();
-                        freeFuelTicks = LargeRocketEngineRules.FREE_FUEL_TICKS_PER_BATCH;
-                        lastAirPerTick = LargeRocketEngineRules.calculateAirPerTick(euProduction);
-                        finishGeneratingTick(logic, problems, false);
-                        return;
-                    }
                 }
+                FluidStack target = hatchFluid.copy();
+                if (!depleteFluid(fluidHandlers, stack -> stack.isFluidEqual(target),
+                        consumption.consumedMb(), false)) {
+                    continue;
+                }
+                boostEu = boostedNow;
+                euProduction = consumption.euProduction();
+                freeFuelTicks = LargeRocketEngineRules.FREE_FUEL_TICKS_PER_BATCH;
+                lastAirPerTick = LargeRocketEngineRules.calculateAirPerTick(euProduction);
+                finishGeneratingTick(logic, problems, false);
+                return true;
             }
         }
-
-        // No fuel found: reset runtime state like GT5u MTELargeRocketEngine lines 316-318,
-        // and clear euProduction so the idle engine does not keep draining air.
-        resetRuntimeState(true);
-        logic.setWaiting(null);
-        logic.setStatus(RecipeLogic.Status.IDLE);
-        markDirty();
+        return false;
     }
 
     private void finishGeneratingTick(EngineRecipeLogic logic, int problems, boolean isFreeTick) {
@@ -369,17 +394,14 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
 
         logic.setWaiting(null);
         logic.setStatus(RecipeLogic.Status.WORKING);
-
         runtimeTicks = (runtimeTicks + 1) % LargeRocketEngineRules.CO2_INTERVAL_TICKS;
 
         if (currentOutputEUt > 0L && energyContainer != null) {
             energyContainer.changeEnergy(currentOutputEUt);
         }
-
         if (maintenanceMachine != null && ConfigHolder.INSTANCE.machines.enableMaintenance) {
             maintenanceMachine.onWorking(this);
         }
-
         for (IRotorHolderMachine rotorHolder : rotorHolders) {
             rotorHolder.onWorking(this);
             // GTCEu shrinks broken rotor stacks to count 0 without replacing the ItemStack instance.
@@ -440,28 +462,17 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         return total;
     }
 
-    private static boolean hasAnyMatchingFuel(List<FluidStack> storedFluids, List<GTRecipe> recipes) {
-        Fluid airFluid = GTMaterials.Air.hasFluid() ? GTMaterials.Air.getFluid() : null;
-        for (FluidStack hatchFluid : storedFluids) {
-            if (hatchFluid.isEmpty() || (airFluid != null && hatchFluid.getFluid() == airFluid)) {
-                continue;
-            }
-            for (GTRecipe recipe : recipes) {
-                List<Content> fluidInputs = recipe.getInputContents(FluidRecipeCapability.CAP);
-                if (fluidInputs.isEmpty()) {
-                    continue;
-                }
-                FluidIngredient ingredient = FluidRecipeCapability.CAP.of(fluidInputs.get(0).content);
-                if (ingredient != null && ingredient.getAmount() > 0 && ingredient.test(hatchFluid)) {
-                    return true;
-                }
-            }
+    private static boolean matchesFuelRecipe(FluidStack hatchFluid, GTRecipe recipe) {
+        List<Content> fluidInputs = recipe.getInputContents(FluidRecipeCapability.CAP);
+        if (fluidInputs.isEmpty()) {
+            return false;
         }
-        return false;
+        FluidIngredient ingredient = FluidRecipeCapability.CAP.of(fluidInputs.get(0).content);
+        return ingredient != null && ingredient.getAmount() > 0 && ingredient.test(hatchFluid);
     }
 
     private static LargeRocketEngineRules.FuelConsumption planFuelBatch(
-            List<IRecipeHandler<FluidIngredient>> handlers,
+            List<IRecipeHandler<?>> handlers,
             FluidStack hatchFluid, GTRecipe recipe, boolean boosted) {
         List<Content> fluidInputs = recipe.getInputContents(FluidRecipeCapability.CAP);
         if (fluidInputs.isEmpty()) {
@@ -482,28 +493,14 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
             return LargeRocketEngineRules.FuelConsumption.EMPTY;
         }
         FluidStack target = hatchFluid.copy();
-        if (!depleteFluid(handlers, stack -> stack.isFluidEqual(target), consumption.consumedMb(), true)) {
-            return LargeRocketEngineRules.FuelConsumption.EMPTY;
-        }
-        return consumption;
+        return depleteFluid(handlers, stack -> stack.isFluidEqual(target), consumption.consumedMb(), true)
+                ? consumption
+                : LargeRocketEngineRules.FuelConsumption.EMPTY;
     }
 
-    @SuppressWarnings("unchecked")
-    private List<IRecipeHandler<FluidIngredient>> getInputFluidHandlers() {
-        List<IRecipeHandler<?>> raw = getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP);
-        if (raw.isEmpty()) {
-            return List.of();
-        }
-        List<IRecipeHandler<FluidIngredient>> result = new ArrayList<>(raw.size());
-        for (IRecipeHandler<?> handler : raw) {
-            result.add((IRecipeHandler<FluidIngredient>) handler);
-        }
-        return result;
-    }
-
-    private static List<FluidStack> collectStoredFluids(List<IRecipeHandler<FluidIngredient>> handlers) {
+    private static List<FluidStack> collectStoredFluids(List<IRecipeHandler<?>> handlers) {
         List<FluidStack> stacks = new ArrayList<>();
-        for (IRecipeHandler<FluidIngredient> handler : handlers) {
+        for (IRecipeHandler<?> handler : handlers) {
             for (Object content : handler.getContents()) {
                 if (content instanceof FluidStack stack && !stack.isEmpty()) {
                     stacks.add(stack);
@@ -513,12 +510,8 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         return stacks;
     }
 
-    /**
-     * Atomically checks or drains {@code amount} mB matching {@code matcher} across all input fluid
-     * hatches, probing each distinct fluid type at most once per handler so duplicate stocking slots
-     * cannot be double-counted.
-     */
-    private static boolean depleteFluid(List<IRecipeHandler<FluidIngredient>> handlers,
+    @SuppressWarnings("unchecked")
+    private static boolean depleteFluid(List<IRecipeHandler<?>> handlers,
                                         Predicate<FluidStack> matcher, int amount, boolean simulateOnly) {
         if (amount <= 0) {
             return false;
@@ -526,10 +519,11 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
         List<FluidDrainStep> plan = new ArrayList<>();
         int remaining = amount;
 
-        for (IRecipeHandler<FluidIngredient> handler : handlers) {
+        for (IRecipeHandler<?> rawHandler : handlers) {
             if (remaining <= 0) {
                 break;
             }
+            var handler = (IRecipeHandler<FluidIngredient>) rawHandler;
             List<FluidStack> probedFluids = new ArrayList<>();
             for (Object content : handler.getContents()) {
                 if (remaining <= 0) {
@@ -576,9 +570,7 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
 
     private static int invokeDrain(IRecipeHandler<FluidIngredient> handler, FluidStack stack, boolean simulate) {
         int requested = stack.getAmount();
-        List<FluidIngredient> list = new ArrayList<>(1);
-        list.add(FluidIngredient.of(stack));
-        List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, list, simulate);
+        List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, List.of(FluidIngredient.of(stack)), simulate);
         if (leftover == null || leftover.isEmpty()) {
             return requested;
         }
@@ -600,8 +592,14 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
                 return true;
             }
         }
-        ResourceLocation key = ForgeRegistries.FLUIDS.getKey(fluid);
-        return MEKANISM_LIQUID_HYDROGEN_ID.equals(key);
+        Fluid mekHydrogen = cachedMekanismHydrogen;
+        if (mekHydrogen == null) {
+            mekHydrogen = ForgeRegistries.FLUIDS.getValue(MEKANISM_LIQUID_HYDROGEN_ID);
+            if (mekHydrogen != null && mekHydrogen != Fluids.EMPTY) {
+                cachedMekanismHydrogen = mekHydrogen;
+            }
+        }
+        return fluid == mekHydrogen;
     }
 
     @Override

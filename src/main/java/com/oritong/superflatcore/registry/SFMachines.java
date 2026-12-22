@@ -3,34 +3,39 @@ package com.oritong.superflatcore.registry;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.IParallelHatch;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
+import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
-import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.generator.LargeTurbineMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.LaserHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
-import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.oritong.superflatcore.SuperFlatCore;
+import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.machine.ConfigurableAutoMaintenanceHatchPartMachine;
 import com.oritong.superflatcore.machine.HeatExchangerMachine;
 import com.oritong.superflatcore.machine.LargeCokeOvenMachine;
@@ -39,20 +44,20 @@ import com.oritong.superflatcore.machine.ManaOppressorMachine;
 import com.oritong.superflatcore.machine.RadioactiveFluidHatchPartMachine;
 import com.oritong.superflatcore.machine.RotorHatchPartMachine;
 import com.oritong.superflatcore.machine.WindGeneratorMachine;
-import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.machine.WirelessEnergyHatchPartMachine;
-import com.oritong.superflatcore.recipe.SFRecipeTypes;
 import com.oritong.superflatcore.recipe.SFRecipeModifiers;
-
+import com.oritong.superflatcore.recipe.SFRecipeTypes;
 import mekanism.generators.common.content.blocktype.BlockShapes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import vazkii.botania.common.block.BotaniaBlocks;
 
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import static com.gregtechceu.gtceu.api.GTValues.HV;
 import static com.gregtechceu.gtceu.api.GTValues.IV;
@@ -66,7 +71,6 @@ import static com.gregtechceu.gtceu.api.pattern.Predicates.blocks;
 import static com.gregtechceu.gtceu.api.pattern.Predicates.controller;
 
 public final class SFMachines {
-    private static final ResourceLocation GTCEU_ITEM_TAB = new ResourceLocation("gtceu", "item");
     private static final int ENERGY_64A = 64;
 
     // Force the void miner definition to initialize with the other machine definitions,
@@ -76,45 +80,21 @@ public final class SFMachines {
     /** Registered after KubeJS has made the shared recipe type available. */
     public static MachineDefinition TWIST_SPACE_TECHNOLOGY;
 
-    public static final MachineDefinition CONFIGURABLE_AUTO_MAINTENANCE_HATCH = SFRegistrate.REGISTRATE
-            .machine("configurable_auto_maintenance_hatch", ConfigurableAutoMaintenanceHatchPartMachine::new)
-            .rotationState(RotationState.ALL)
-            .abilities(PartAbility.MAINTENANCE)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .overlayTieredHullModel(GTCEu.id("block/machine/part/auto_maintenance_hatch"))
-            .tier(IV)
-            .register();
-
-    public static final MachineDefinition CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH = SFRegistrate.REGISTRATE
-            .machine("cleaning_configurable_auto_maintenance_hatch",
-                    holder -> new ConfigurableAutoMaintenanceHatchPartMachine(holder, CleanroomType.CLEANROOM))
-            .rotationState(RotationState.ALL)
-            .abilities(PartAbility.MAINTENANCE)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
-            .tier(IV)
-            .register();
-
-    public static final MachineDefinition STERILE_CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH = SFRegistrate.REGISTRATE
-            .machine("sterile_cleaning_configurable_auto_maintenance_hatch",
-                    holder -> new ConfigurableAutoMaintenanceHatchPartMachine(holder, CleanroomType.STERILE_CLEANROOM))
-            .rotationState(RotationState.ALL)
-            .abilities(PartAbility.MAINTENANCE)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
-            .tier(ZPM)
-            .register();
-
+    public static final MachineDefinition CONFIGURABLE_AUTO_MAINTENANCE_HATCH = registerMaintenanceHatch(
+            "configurable_auto_maintenance_hatch", ConfigurableAutoMaintenanceHatchPartMachine::new,
+            "auto_maintenance_hatch", IV);
+    public static final MachineDefinition CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH = registerMaintenanceHatch(
+            "cleaning_configurable_auto_maintenance_hatch",
+            holder -> new ConfigurableAutoMaintenanceHatchPartMachine(holder, CleanroomType.CLEANROOM),
+            "cleaning_maintenance_hatch", IV);
+    public static final MachineDefinition STERILE_CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH = registerMaintenanceHatch(
+            "sterile_cleaning_configurable_auto_maintenance_hatch",
+            holder -> new ConfigurableAutoMaintenanceHatchPartMachine(holder, CleanroomType.STERILE_CLEANROOM),
+            "cleaning_maintenance_hatch", ZPM);
     public static final MachineDefinition CREATIVE_STERILE_CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH =
-            SFRegistrate.REGISTRATE
-                    .machine("creative_sterile_cleaning_configurable_auto_maintenance_hatch",
-                            ConfigurableAutoMaintenanceHatchPartMachine::creativeSterile)
-                    .rotationState(RotationState.ALL)
-                    .abilities(PartAbility.MAINTENANCE)
-                    .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-                    .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
-                    .tier(MAX)
-                    .register();
+            registerMaintenanceHatch("creative_sterile_cleaning_configurable_auto_maintenance_hatch",
+                    ConfigurableAutoMaintenanceHatchPartMachine::creativeSterile,
+                    "cleaning_maintenance_hatch", MAX);
 
     public static final MachineDefinition[] LASER_INPUT_HATCH_262144 = registerLaserHatch(IO.IN, 262144,
             PartAbility.INPUT_LASER);
@@ -147,7 +127,7 @@ public final class SFMachines {
 
     public static final MachineDefinition EV_PARALLEL_HATCH = registerParallelHatch(
             "ev_parallel_hatch", GTValues.EV, "block/machines/parallel_hatch_mk1",
-            "§5EV§r Parallel Control Hatch", 16, false);
+            GTValues.VNF[GTValues.EV] + " Parallel Control Hatch", 16, false);
     public static final MachineDefinition TRANSDIMENSIONAL_PARALLEL_HATCH = registerParallelHatch(
             "transdimensional_parallel_hatch", MAX, "block/machines/parallel_hatch_mk4",
             "Transdimensional Parallel Control Hatch", Integer.MAX_VALUE, true);
@@ -174,53 +154,18 @@ public final class SFMachines {
     public static final MachineDefinition[] WIRELESS_LASER_OUTPUT_HATCH_4194304 = registerWirelessLaserHatch(IO.OUT,
             4194304, PartAbility.OUTPUT_LASER);
 
-    public static final MachineDefinition RADIOACTIVE_FLUID_INPUT_HATCH = SFRegistrate.REGISTRATE
-            .machine("radioactive_fluid_input_hatch", holder -> new RadioactiveFluidHatchPartMachine(holder, IO.IN))
-            .langValue("Radioactive Material Input Hatch")
-            .rotationState(RotationState.ALL)
-            .tier(IV)
-            .abilities(PartAbility.IMPORT_FLUIDS)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                    FormattingUtil.formatNumbers(RadioactiveFluidHatchPartMachine.CAPACITY)))
-            .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/radioactive_fluid_input_hatch"))
-            .register();
-
-    public static final MachineDefinition RADIOACTIVE_FLUID_OUTPUT_HATCH = SFRegistrate.REGISTRATE
-            .machine("radioactive_fluid_output_hatch", holder -> new RadioactiveFluidHatchPartMachine(holder, IO.OUT))
-            .langValue("Radioactive Material Output Hatch")
-            .rotationState(RotationState.ALL)
-            .tier(IV)
-            .abilities(PartAbility.EXPORT_FLUIDS)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                    FormattingUtil.formatNumbers(RadioactiveFluidHatchPartMachine.CAPACITY)))
-            .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/radioactive_fluid_output_hatch"))
-            .register();
-
-    public static final MachineDefinition MANA_FLUID_INPUT_HATCH = SFRegistrate.REGISTRATE
-            .machine("mana_fluid_input_hatch", holder -> new ManaFluidHatchPartMachine(holder, IO.IN))
-            .langValue("Mana Fluid Input Hatch")
-            .rotationState(RotationState.ALL)
-            .tier(IV)
-            .abilities(PartAbility.IMPORT_FLUIDS)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                    FormattingUtil.formatNumbers(ManaFluidHatchPartMachine.CAPACITY)))
-            .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/mana_fluid_input_hatch"))
-            .register();
-
-    public static final MachineDefinition MANA_FLUID_OUTPUT_HATCH = SFRegistrate.REGISTRATE
-            .machine("mana_fluid_output_hatch", holder -> new ManaFluidHatchPartMachine(holder, IO.OUT))
-            .langValue("Mana Fluid Output Hatch")
-            .rotationState(RotationState.ALL)
-            .tier(IV)
-            .abilities(PartAbility.EXPORT_FLUIDS)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                    FormattingUtil.formatNumbers(ManaFluidHatchPartMachine.CAPACITY)))
-            .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/mana_fluid_output_hatch"))
-            .register();
+    public static final MachineDefinition RADIOACTIVE_FLUID_INPUT_HATCH = registerFluidHatch(
+            "radioactive_fluid_input_hatch", "Radioactive Material Input Hatch",
+            RadioactiveFluidHatchPartMachine::new, IO.IN, RadioactiveFluidHatchPartMachine.CAPACITY);
+    public static final MachineDefinition RADIOACTIVE_FLUID_OUTPUT_HATCH = registerFluidHatch(
+            "radioactive_fluid_output_hatch", "Radioactive Material Output Hatch",
+            RadioactiveFluidHatchPartMachine::new, IO.OUT, RadioactiveFluidHatchPartMachine.CAPACITY);
+    public static final MachineDefinition MANA_FLUID_INPUT_HATCH = registerFluidHatch(
+            "mana_fluid_input_hatch", "Mana Fluid Input Hatch",
+            ManaFluidHatchPartMachine::new, IO.IN, ManaFluidHatchPartMachine.CAPACITY);
+    public static final MachineDefinition MANA_FLUID_OUTPUT_HATCH = registerFluidHatch(
+            "mana_fluid_output_hatch", "Mana Fluid Output Hatch",
+            ManaFluidHatchPartMachine::new, IO.OUT, ManaFluidHatchPartMachine.CAPACITY);
 
     public static final MachineDefinition LARGE_COKE_OVEN = SFRegistrate.REGISTRATE
             .multiblock("large_coke_oven", LargeCokeOvenMachine::new)
@@ -305,10 +250,9 @@ public final class SFMachines {
                         true, true, true, true).or(autoAbilities(true, false, false))
                         .or(Predicates.custom(
                                 state -> ManaOppressorMachine.isOppressionMode(state)
-                                        && com.gregtechceu.gtceu.api.machine.MetaMachine.getMachine(
-                                                state.getWorld(), state.getPos())
-                                                instanceof com.gregtechceu.gtceu.api.capability.IParallelHatch,
-                                () -> new com.lowdragmc.lowdraglib.utils.BlockInfo[0])
+                                        && MetaMachine.getMachine(state.getWorld(), state.getPos())
+                                                instanceof IParallelHatch,
+                                () -> new BlockInfo[0])
                                 .setMaxGlobalLimited(1));
                 var specialBase = Predicates.custom(
                         state -> ManaOppressorMachine.isValidBaseBlock(
@@ -317,25 +261,25 @@ public final class SFMachines {
                             Block otherstone = ForgeRegistries.BLOCKS.getValue(
                                     new ResourceLocation("occultism", "otherstone"));
                             if (otherstone == null) {
-                                return new com.lowdragmc.lowdraglib.utils.BlockInfo[] {
-                                        new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.alchemyCatalyst),
-                                        new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.conjurationCatalyst),
-                                        new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.manaDiamondBlock),
-                                        new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.manaVoid) };
+                                return new BlockInfo[] {
+                                        new BlockInfo(BotaniaBlocks.alchemyCatalyst),
+                                        new BlockInfo(BotaniaBlocks.conjurationCatalyst),
+                                        new BlockInfo(BotaniaBlocks.manaDiamondBlock),
+                                        new BlockInfo(BotaniaBlocks.manaVoid) };
                             }
-                            return new com.lowdragmc.lowdraglib.utils.BlockInfo[] {
-                                    new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.alchemyCatalyst),
-                                    new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.conjurationCatalyst),
-                                    new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.manaDiamondBlock),
-                                    new com.lowdragmc.lowdraglib.utils.BlockInfo(BotaniaBlocks.manaVoid),
-                                    new com.lowdragmc.lowdraglib.utils.BlockInfo(otherstone) };
+                            return new BlockInfo[] {
+                                    new BlockInfo(BotaniaBlocks.alchemyCatalyst),
+                                    new BlockInfo(BotaniaBlocks.conjurationCatalyst),
+                                    new BlockInfo(BotaniaBlocks.manaDiamondBlock),
+                                    new BlockInfo(BotaniaBlocks.manaVoid),
+                                    new BlockInfo(otherstone) };
                         });
                 return FactoryBlockPattern.start()
-                        .aisle("AI HA", "ADADA", "ADDDA", "ADADA", "AK JA", "     ")
-                        .aisle("CAAAB", "DAAAD", "D   D", "D   D", "GAAAF", " JAK ")
-                        .aisle(" ALA ", "AAMAA", "D M D", "A M A", " AMA ", " ANA ")
-                        .aisle("HAAAI", "DAAAD", "D   D", "D   D", "JAAAK", " GAF ")
-                        .aisle("AB CA", "ADEDA", "ADDDA", "ADADA", "AF GA", "     ")
+                        .aisle("AB BA", "ADADA", "ADDDA", "ADADA", "AB BA", "     ")
+                        .aisle("BAAAB", "DAAAD", "D   D", "D   D", "BAAAB", " BAB ")
+                        .aisle(" ALA ", "AAMAA", "D M D", "A M A", " AMA ", " AMA ")
+                        .aisle("BAAAB", "DAAAD", "D   D", "D   D", "BAAAB", " BAB ")
+                        .aisle("AB BA", "ADEDA", "ADDDA", "ADADA", "AB BA", "     ")
                         .where('E', controller(blocks(definition.get())))
                         .where('A', blocks(BotaniaBlocks.livingrockBrick)
                                 .or(blocks(MANA_FLUID_INPUT_HATCH.get()).setMinGlobalLimited(1))
@@ -343,15 +287,7 @@ public final class SFMachines {
                         .where('D', blocks(BotaniaBlocks.manaGlass))
                         .where('L', specialBase)
                         .where('M', blocks(moltenDawnstone))
-                        .where('N', blocks(moltenDawnstone))
                         .where('B', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('C', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('F', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('G', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('H', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('I', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('J', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
-                        .where('K', blocks(BotaniaBlocks.livingrockBrickWall).or(hatchAbilities))
                         .where(' ', Predicates.any())
                         .build();
             })
@@ -368,12 +304,14 @@ public final class SFMachines {
             .modelProperty(RecipeLogic.STATUS_PROPERTY, RecipeLogic.Status.IDLE)
             .model(GTMachineModels.createBasicMachineModel(
                     new ResourceLocation("mekanismgenerators", "block/wind_generator")))
-            .tooltips(Component.translatable("gtceu.universal.tooltip.base_production_eut",
-                    SFConfig.WIND_GENERATOR_BASE_PRODUCTION.get()))
-            .tooltips(Component.translatable("tooltip.superflatcore.wind_generator.height_output"))
-            .tooltips(Component.translatable("tooltip.superflatcore.wind_generator.rotor_wear",
-                    SFConfig.WIND_GENERATOR_ACTIVE_ROTOR_WEAR.get(),
-                    SFConfig.WIND_GENERATOR_FULL_ROTOR_WEAR.get()))
+            .tooltipBuilder((stack, tooltip) -> {
+                tooltip.add(Component.translatable("gtceu.universal.tooltip.base_production_eut",
+                        SFConfig.WIND_GENERATOR_BASE_PRODUCTION.get()));
+                tooltip.add(Component.translatable("tooltip.superflatcore.wind_generator.height_output"));
+                tooltip.add(Component.translatable("tooltip.superflatcore.wind_generator.rotor_wear",
+                        SFConfig.WIND_GENERATOR_ACTIVE_ROTOR_WEAR.get(),
+                        SFConfig.WIND_GENERATOR_FULL_ROTOR_WEAR.get()));
+            })
             .hasBER(true)
             .register();
 
@@ -433,16 +371,16 @@ public final class SFMachines {
                                 .aisle(" ACCCCCCCA ", "     D     ", "           ", "       C   ", "   C       ", "           ", "           ", "           ", "       C   ", "   C       ", "           ", "           ", "           ", "       C   ", "   C       ", "           ", "           ", "           ", "       C   ", "   C       ", "           ", "           ", "           ", "       C   ", "   C       ", "           ", "     D     ", " ACCCCCCCA ")
                                 .aisle("  ACCCCCA  ", "     C     ", "      C    ", "           ", "           ", "    C      ", "     C     ", "      C    ", "           ", "           ", "    C      ", "     C     ", "      C    ", "           ", "           ", "    C      ", "     C     ", "      C    ", "           ", "           ", "    C      ", "     C     ", "      C    ", "           ", "           ", "    C      ", "     C     ", "  ACCCCCA  ")
                                 .aisle("   AABAA   ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "   AAAAA   ")
-                        .where("B", controller(blocks(definition.get())))
-                        .where("A", blocks(GTBlocks.CASING_PTFE_INERT.get())
+                        .where('B', controller(blocks(definition.get())))
+                        .where('A', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                 .or(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
                                 .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1)))
-                        .where("C", blocks(GTBlocks.CASING_PTFE_INERT.get()))
-                        .where("D", blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
-                        .where("E", blocks(GTBlocks.CASING_PTFE_INERT.get())
+                        .where('C', blocks(GTBlocks.CASING_PTFE_INERT.get()))
+                        .where('D', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
+                        .where('E', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                 .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(2)))
-                        .where("F", Predicates.heatingCoils())
-                        .where(" ", Predicates.any())
+                        .where('F', Predicates.heatingCoils())
+                        .where(' ', Predicates.any())
                         .build())
                 .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),
                         GTCEu.id("block/multiblock/large_chemical_reactor"))
@@ -450,8 +388,6 @@ public final class SFMachines {
     }
 
     private SFMachines() {}
-
-    public static void init() {}
 
     public static void registerMachines(GTCEuAPI.RegisterEvent<ResourceLocation, MachineDefinition> event) {
         GTRecipeType twistSpaceTechnology = GTRegistries.RECIPE_TYPES
@@ -462,11 +398,10 @@ public final class SFMachines {
         if (TWIST_SPACE_TECHNOLOGY == null) {
             TWIST_SPACE_TECHNOLOGY = registerTwistSpaceTechnology(twistSpaceTechnology);
         }
-        init();
     }
 
     public static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
-        if (GTCEU_ITEM_TAB.equals(event.getTabKey().location())) {
+        if (GTCEu.id("item").equals(event.getTabKey().location())) {
             event.accept(CONFIGURABLE_AUTO_MAINTENANCE_HATCH.asStack());
             event.accept(CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH.asStack());
             event.accept(STERILE_CLEANING_CONFIGURABLE_AUTO_MAINTENANCE_HATCH.asStack());
@@ -511,6 +446,36 @@ public final class SFMachines {
             addTieredMachines(event, WIRELESS_LASER_INPUT_HATCH_4194304);
             addTieredMachines(event, WIRELESS_LASER_OUTPUT_HATCH_4194304);
         }
+    }
+
+    private static MachineDefinition registerMaintenanceHatch(String name,
+                                                              Function<IMachineBlockEntity, MetaMachine> factory,
+                                                              String overlay,
+                                                              int tier) {
+        return SFRegistrate.REGISTRATE.machine(name, factory)
+                .rotationState(RotationState.ALL)
+                .abilities(PartAbility.MAINTENANCE)
+                .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+                .overlayTieredHullModel(GTCEu.id("block/machine/part/" + overlay))
+                .tier(tier)
+                .register();
+    }
+
+    private static MachineDefinition registerFluidHatch(String name,
+                                                        String langValue,
+                                                        BiFunction<IMachineBlockEntity, IO, MetaMachine> factory,
+                                                        IO io,
+                                                        int capacity) {
+        return SFRegistrate.REGISTRATE.machine(name, holder -> factory.apply(holder, io))
+                .langValue(langValue)
+                .rotationState(RotationState.ALL)
+                .tier(IV)
+                .abilities(io == IO.IN ? PartAbility.IMPORT_FLUIDS : PartAbility.EXPORT_FLUIDS)
+                .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+                .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
+                        FormattingUtil.formatNumbers(capacity)))
+                .overlayTieredHullModel(SuperFlatCore.id("block/machine/part/" + name))
+                .register();
     }
 
     private static MachineDefinition[] registerWirelessEnergyHatch64(IO io) {

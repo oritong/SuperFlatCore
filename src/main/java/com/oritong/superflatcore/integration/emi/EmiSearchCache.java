@@ -1,5 +1,6 @@
 package com.oritong.superflatcore.integration.emi;
 
+import com.oritong.chocomocha_core.api.platform.ChocoPlatform;
 import dev.emi.emi.EmiPort;
 import dev.emi.emi.EmiUtil;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -14,18 +15,17 @@ import dev.emi.emi.search.SearchStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.searchtree.SuffixArray;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,10 +36,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 
 /**
  * Persists only EMI's text search index inputs. Runtime recipe and ingredient
@@ -49,13 +50,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class EmiSearchCache {
     private static final String MAGIC = "superflatcore-emi-search-cache";
     private static final int FORMAT = 1;
-    private static final Path CACHE_FILE = FMLPaths.CONFIGDIR.get()
+    private static final Path CACHE_FILE = ChocoPlatform.services().configDir()
             .resolve("superflatcore")
             .resolve("emi-search-cache.bin");
     private static final AtomicBoolean WRITING = new AtomicBoolean();
 
-    private EmiSearchCache() {
-    }
+    private EmiSearchCache() {}
 
     public static synchronized boolean load() {
         List<EmiStack> current = List.copyOf(EmiStackList.stacks);
@@ -107,7 +107,7 @@ public final class EmiSearchCache {
             EmiSearch.bakedStacks = bakedStacks;
             EmiLog.info("Loaded SuperFlatCore EMI search cache for " + current.size() + " stacks");
             return true;
-        } catch (Throwable ignored) {
+        } catch (IOException | RuntimeException e) {
             return false;
         }
     }
@@ -160,7 +160,7 @@ public final class EmiSearchCache {
                 Files.move(temporary, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING);
             }
             EmiLog.info("Saved SuperFlatCore EMI search cache for " + stacks.size() + " stacks");
-        } catch (Throwable ignored) {
+        } catch (IOException | RuntimeException ignored) {
             // A stale or unwritable cache must never prevent EMI from loading.
         }
     }
@@ -168,40 +168,35 @@ public final class EmiSearchCache {
     private static Entry capture(EmiStack stack) {
         List<String> names = new ArrayList<>(1);
         if (stack.getName() != null) {
-            names.add(stack.getName().getString().toLowerCase());
+            names.add(stack.getName().getString().toLowerCase(Locale.ROOT));
         }
         List<String> tooltips = new ArrayList<>();
         try {
-            List<net.minecraft.network.chat.Component> tooltip = stack.getTooltipText();
+            List<Component> tooltip = stack.getTooltipText();
             for (int i = 1; i < tooltip.size(); i++) {
-                var line = tooltip.get(i);
+                Component line = tooltip.get(i);
                 if (line != null) {
-                    tooltips.add(line.getString().toLowerCase());
+                    tooltips.add(line.getString().toLowerCase(Locale.ROOT));
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
         List<String> mods = new ArrayList<>(3);
         if (stack.getId() != null) {
-            String namespace = stack.getId().getNamespace().toLowerCase();
-            mods.add(EmiUtil.getModName(namespace).toLowerCase());
+            String namespace = stack.getId().getNamespace().toLowerCase(Locale.ROOT);
+            mods.add(EmiUtil.getModName(namespace).toLowerCase(Locale.ROOT));
             mods.add(namespace);
-            mods.add(stack.getId().getPath().toLowerCase());
+            mods.add(stack.getId().getPath().toLowerCase(Locale.ROOT));
             if (stack.getItemStack().getItem() == Items.ENCHANTED_BOOK) {
                 for (Enchantment enchantment : EnchantmentHelper.getEnchantments(stack.getItemStack()).keySet()) {
                     var enchantmentId = EmiPort.getEnchantmentRegistry().getKey(enchantment);
                     if (enchantmentId != null && !"minecraft".equals(enchantmentId.getNamespace())) {
-                        mods.add(EmiUtil.getModName(enchantmentId.getNamespace()).toLowerCase());
+                        mods.add(EmiUtil.getModName(enchantmentId.getNamespace()).toLowerCase(Locale.ROOT));
                     }
                 }
             }
         }
         return new Entry(List.copyOf(names), List.copyOf(tooltips), List.copyOf(mods));
-    }
-
-    private static EmiStack stackCopy(EmiIngredient ingredient) {
-        List<EmiStack> stacks = ingredient.getEmiStacks();
-        return stacks.isEmpty() ? EmiStack.EMPTY : stacks.get(0);
     }
 
     private static SuffixArray<EmiStack> buildAliases() {
@@ -212,7 +207,7 @@ public final class EmiSearchCache {
                 if (!I18n.exists(key)) {
                     EmiReloadLog.warn("Untranslated alias " + key);
                 }
-                String text = I18n.get(key).toLowerCase();
+                String text = I18n.get(key).toLowerCase(Locale.ROOT);
                 for (EmiIngredient ingredient : alias.stacks()) {
                     for (EmiStack stack : ingredient.getEmiStacks()) {
                         aliases.add(stack.copy().comparison(EmiPort.compareStrict()), text);
@@ -222,9 +217,10 @@ public final class EmiSearchCache {
         }
         for (EmiAlias.Baked alias : EmiStackList.registryAliases) {
             for (var text : alias.text()) {
+                String lower = text.getString().toLowerCase(Locale.ROOT);
                 for (EmiIngredient ingredient : alias.stacks()) {
                     for (EmiStack stack : ingredient.getEmiStacks()) {
-                        aliases.add(stack.copy().comparison(EmiPort.compareStrict()), text.getString().toLowerCase());
+                        aliases.add(stack.copy().comparison(EmiPort.compareStrict()), lower);
                     }
                 }
             }
@@ -261,64 +257,28 @@ public final class EmiSearchCache {
     }
 
     private static String stackKey(EmiStack stack) {
-        return String.valueOf(stack.getId()) + "|" + String.valueOf(stack.getNbt());
+        return stack.getId() + "|" + stack.getNbt();
     }
 
     private static String cacheScope() {
         List<String> mods = new ArrayList<>();
-        try {
-            for (var mod : ModList.get().getMods()) {
+        ModList modList = ModList.get();
+        if (modList != null) {
+            for (var mod : modList.getMods()) {
                 mods.add(mod.getModId() + "=" + mod.getVersion());
             }
-        } catch (Throwable ignored) {
         }
         mods.sort(Comparator.naturalOrder());
+
+        String lang = "unknown";
         String packs = "";
-        try {
-            Object minecraft = Minecraft.getInstance();
-            Field optionsField = findField(minecraft.getClass(), "options");
-            if (optionsField != null) {
-                optionsField.setAccessible(true);
-                Object options = optionsField.get(minecraft);
-                Field packsField = findField(options.getClass(), "resourcePacks");
-                if (packsField != null) {
-                    packsField.setAccessible(true);
-                    packs = String.valueOf(packsField.get(options));
-                }
-            }
-        } catch (Throwable ignored) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.options != null) {
+            lang = String.valueOf(mc.options.languageCode);
+            packs = String.valueOf(mc.options.resourcePacks);
         }
-        return MAGIC + "|" + String.join(",", mods) + "|lang=" + languageCode() + "|packs=" + packs;
+        return MAGIC + "|" + String.join(",", mods) + "|lang=" + lang + "|packs=" + packs;
     }
 
-    private static String languageCode() {
-        try {
-            Object minecraft = Minecraft.getInstance();
-            Field optionsField = findField(minecraft.getClass(), "options");
-            if (optionsField != null) {
-                optionsField.setAccessible(true);
-                Object options = optionsField.get(minecraft);
-                Field languageField = findField(options.getClass(), "languageCode");
-                if (languageField != null) {
-                    languageField.setAccessible(true);
-                    return String.valueOf(languageField.get(options));
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return "unknown";
-    }
-
-    private static Field findField(Class<?> type, String name) {
-        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            try {
-                return current.getDeclaredField(name);
-            } catch (NoSuchFieldException ignored) {
-            }
-        }
-        return null;
-    }
-
-    private record Entry(List<String> names, List<String> tooltips, List<String> mods) {
-    }
+    private record Entry(List<String> names, List<String> tooltips, List<String> mods) {}
 }

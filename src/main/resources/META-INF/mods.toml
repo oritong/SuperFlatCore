@@ -5,13 +5,20 @@ issueTrackerURL=""
 
 [[mods]]
 modId="superflatcore"
-version="1.5.36-hotfix1"
+version="1.5.36-hotfix2"
 displayName="SuperFlatCore"
 logoFile="superflatcore.png"
 authors="oritong"
 description='''
 Core mod for the pack "Diamond Continent - Plus & Plus Edition".
 '''
+
+[[dependencies.superflatcore]]
+    modId="chocomocha_core"
+    mandatory=true
+    versionRange="[1.0.2,)"
+    ordering="AFTER"
+    side="BOTH"
 
 [[dependencies.superflatcore]]
     modId="ae2"

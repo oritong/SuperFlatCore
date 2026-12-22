@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -14,14 +15,12 @@ import dev.arbor.gtnn.data.GTNNRecipeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import static com.gregtechceu.gtceu.api.pattern.Predicates.*;
 
 public final class SFPreciseAssemblyMachines {
     public static final MultiblockMachineDefinition AUTOMATIC_PRECISION_ASSEMBLER = SFRegistrate.REGISTRATE
-            .multiblock("automatic_precision_assembler",
-                    com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine::new)
+            .multiblock("automatic_precision_assembler", WorkableElectricMultiblockMachine::new)
             .langValue("Automatic Precision Assembler")
             .rotationState(RotationState.ALL)
             .recipeType(GTNNRecipeTypes.INSTANCE.getPRECISION_ASSEMBLY_RECIPES())
@@ -55,7 +54,7 @@ public final class SFPreciseAssemblyMachines {
     private SFPreciseAssemblyMachines() {}
 
     private static Block iridiumCasing() {
-        return ForgeRegistries.BLOCKS.getValue(new ResourceLocation("gtnn", "iridium_casing"));
+        return SFBlockLookup.requireBlock(new ResourceLocation("gtnn", "iridium_casing"));
     }
 
     public static void registerMachines(GTCEuAPI.RegisterEvent<ResourceLocation, MachineDefinition> event) {}

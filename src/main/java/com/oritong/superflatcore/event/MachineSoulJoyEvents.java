@@ -1,16 +1,12 @@
 package com.oritong.superflatcore.event;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.registry.SFMobEffects;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,20 +22,15 @@ public final class MachineSoulJoyEvents {
 
     @SubscribeEvent
     public static void onLivingJump(LivingEvent.LivingJumpEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-        Level level = player.level();
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (!player.hasEffect(SFMobEffects.MACHINE_SOUL_JOY.get())) {
+        if (!(event.getEntity() instanceof Player player)
+                || !(player.level() instanceof ServerLevel serverLevel)
+                || !player.hasEffect(SFMobEffects.MACHINE_SOUL_JOY.get())) {
             return;
         }
 
         BlockPos machinePos = player.getOnPos();
-        MetaMachine machine = MetaMachine.getMachine(level, machinePos);
-        if (!hasRecipeLogic(machine)) {
+        MetaMachine machine = MetaMachine.getMachine(serverLevel, machinePos);
+        if (!MachineSoulTimeEffects.hasRecipeLogic(machine)) {
             return;
         }
         boolean generator = MachineSoulTimeEffects.isGenerator(machine);
@@ -63,11 +54,5 @@ public final class MachineSoulJoyEvents {
         } else {
             MachineSoulTimeEffects.applyTimeAcceleration(serverLevel, machinePos, random, durationTicks);
         }
-    }
-
-    private static boolean hasRecipeLogic(MetaMachine machine) {
-        return machine instanceof IRecipeLogicMachine recipeLogicMachine
-                && recipeLogicMachine.isRecipeLogicAvailable()
-                && recipeLogicMachine.getRecipeLogic() != null;
     }
 }

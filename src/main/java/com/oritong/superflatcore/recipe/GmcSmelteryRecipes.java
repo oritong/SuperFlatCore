@@ -13,6 +13,7 @@ import com.oritong.superflatcore.config.SFConfig;
 import com.oritong.superflatcore.mixin.GmcMaterialMeltingRecipeAccessor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -34,6 +35,7 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,6 +46,7 @@ public final class GmcSmelteryRecipes {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final String GENERATED = "gmc_smeltery/";
     private static Map<Fluid, Material> materialsByFluid;
+    private static Map<String, Material> materialsByFluidTag;
     private static final List<Form> FORMS = List.of(
             new Form("ingot", TagPrefix.ingot, "ingots", true),
             new Form("nugget", TagPrefix.nugget, "nuggets", true),
@@ -58,16 +61,31 @@ public final class GmcSmelteryRecipes {
 
     private static Map<Fluid, Material> materials() {
         if (materialsByFluid == null) {
-            Map<Fluid, Material> result = new IdentityHashMap<>();
-            for (Material material : GTCEuAPI.materialManager.getRegisteredMaterials()) {
-                if (material.hasProperty(PropertyKey.INGOT) && material.hasProperty(PropertyKey.FLUID)) {
-                    Fluid fluid = material.getFluid();
-                    if (fluid != Fluids.EMPTY) result.putIfAbsent(fluid, material);
-                }
-            }
-            materialsByFluid = Collections.unmodifiableMap(result);
+            ensureMaterialIndexes();
         }
         return materialsByFluid;
+    }
+
+    private static Map<String, Material> materialsByTag() {
+        if (materialsByFluidTag == null) {
+            ensureMaterialIndexes();
+        }
+        return materialsByFluidTag;
+    }
+
+    private static void ensureMaterialIndexes() {
+        Map<Fluid, Material> byFluid = new IdentityHashMap<>();
+        Map<String, Material> byTag = new HashMap<>();
+        for (Material material : GTCEuAPI.materialManager.getRegisteredMaterials()) {
+            if (material.hasProperty(PropertyKey.INGOT) && material.hasProperty(PropertyKey.FLUID)) {
+                Fluid fluid = material.getFluid();
+                if (fluid != Fluids.EMPTY && byFluid.putIfAbsent(fluid, material) == null) {
+                    byTag.putIfAbsent(material.getFluidTag().location().toString(), material);
+                }
+            }
+        }
+        materialsByFluid = Collections.unmodifiableMap(byFluid);
+        materialsByFluidTag = Collections.unmodifiableMap(byTag);
     }
 
     public static void adjustTemperature(JsonObject json) {
@@ -90,9 +108,8 @@ public final class GmcSmelteryRecipes {
         if (!tag.isEmpty()) {
             int specified = GmcSmelteryRules.specifiedTemperature(tag);
             if (specified >= 0) return specified;
-            for (Material material : materials().values()) {
-                if (material.getFluidTag().location().toString().equals(tag)) return temperatureOverride(material);
-            }
+            Material material = materialsByTag().get(tag);
+            return material == null ? -1 : temperatureOverride(material);
         }
         return -1;
     }
@@ -161,8 +178,9 @@ public final class GmcSmelteryRecipes {
         ResourceLocation id = ResourceLocation.tryParse(fluid);
         if (!fluid.isEmpty() && id != null) return isBlockedFluid(BuiltInRegistries.FLUID.get(id));
         String tag = GmcSmelteryRules.string(object, "tag");
-        return !tag.isEmpty() && materials().values().stream().anyMatch(material ->
-                !canMelt(material) && material.getFluidTag().location().toString().equals(tag));
+        if (tag.isEmpty()) return false;
+        Material material = materialsByTag().get(tag);
+        return material != null && !canMelt(material);
     }
 
     private static boolean isBlockedMelting(Recipe<?> recipe) {
@@ -199,10 +217,11 @@ public final class GmcSmelteryRecipes {
             return true;
         });
         blocked -= melting.size();
-        Map<Fluid, List<MeltingRecipe>> meltingIndex = new IdentityHashMap<>();
+        Map<Fluid, List<JsonElement>> meltingIndex = new IdentityHashMap<>();
         for (Recipe<?> recipe : melting.values()) {
             if (recipe instanceof MeltingRecipe source) {
-                meltingIndex.computeIfAbsent(source.getOutput().getFluid(), unused -> new ArrayList<>()).add(source);
+                meltingIndex.computeIfAbsent(source.getOutput().getFluid(), unused -> new ArrayList<>())
+                        .add(source.getInput().toJson());
             }
         }
 
@@ -212,6 +231,7 @@ public final class GmcSmelteryRecipes {
         for (Map.Entry<Fluid, Material> entry : materials().entrySet()) {
             Material material = entry.getValue();
             if (!canMelt(material)) continue;
+            int temp = temperature(material);
             for (Form form : FORMS) {
                 if (!GmcSmelteryRules.canMeltForm(material.hasProperty(PropertyKey.BLAST), form.name(), mercifulMode)) continue;
                 ItemStack output = ChemicalHelper.get(form.prefix(), material);
@@ -219,11 +239,12 @@ public final class GmcSmelteryRecipes {
                 int amount = form.amount(material);
                 if (amount <= 0) continue;
                 ResourceLocation id = id(material, "melting/" + form.name());
-                MeltingRecipe recipe = new MeltingRecipe(id, "", Ingredient.of(output),
-                        FluidOutput.fromFluid(entry.getKey(), amount), temperature(material),
-                        IMeltingRecipe.calcTimeForAmount(temperature(material), amount), List.of());
+                Ingredient input = Ingredient.of(output);
+                MeltingRecipe recipe = new MeltingRecipe(id, "", input,
+                        FluidOutput.fromFluid(entry.getKey(), amount), temp,
+                        IMeltingRecipe.calcTimeForAmount(temp, amount), List.of());
                 melting.put(id, recipe);
-                meltingIndex.computeIfAbsent(entry.getKey(), unused -> new ArrayList<>()).add(recipe);
+                meltingIndex.computeIfAbsent(entry.getKey(), unused -> new ArrayList<>()).add(input.toJson());
                 byName.put(id, recipe);
                 melted++;
             }
@@ -237,7 +258,7 @@ public final class GmcSmelteryRecipes {
             }
         }
         int cast = 0;
-        Map<Fluid, List<ItemCastingRecipe>> castingIndex = new IdentityHashMap<>();
+        Map<Fluid, List<IndexedCasting>> castingIndex = new IdentityHashMap<>();
         indexCasting(table.values(), castingIndex);
         indexCasting(basin.values(), castingIndex);
         for (Map.Entry<Fluid, Integer> entry : meltable.entrySet()) {
@@ -247,14 +268,15 @@ public final class GmcSmelteryRecipes {
                 ItemStack output = ChemicalHelper.get(form.prefix(), material);
                 int amount = form.amount(material);
                 if (output.isEmpty() || amount <= 0) continue;
-                Map<ResourceLocation, Recipe<?>> target = form.name().equals("block") ? basin : table;
-                for (boolean singleUse : form.name().equals("block") ? new boolean[]{false} : new boolean[]{false, true}) {
+                boolean isBlock = form.name().equals("block");
+                Map<ResourceLocation, Recipe<?>> target = isBlock ? basin : table;
+                for (boolean singleUse : isBlock ? new boolean[]{false} : new boolean[]{false, true}) {
                     String castTag = "tconstruct:casts/" + (singleUse ? "single_use/" : "multi_use/") + form.name();
-                    Ingredient mold = form.name().equals("block") ? Ingredient.EMPTY
-                            : Ingredient.of(net.minecraft.tags.ItemTags.create(new ResourceLocation(castTag)));
+                    Ingredient mold = isBlock ? Ingredient.EMPTY
+                            : Ingredient.of(ItemTags.create(new ResourceLocation(castTag)));
                     if (hasCasting(castingIndex.getOrDefault(entry.getKey(), List.of()), material, form, output, castTag, singleUse)) continue;
                     ResourceLocation id = id(material, "casting/" + form.name() + (singleUse ? "_sand_cast" : "_gold_cast"));
-                    ItemCastingRecipe recipe = new ItemCastingRecipe(form.name().equals("block")
+                    ItemCastingRecipe recipe = new ItemCastingRecipe(isBlock
                             ? TinkerSmeltery.basinRecipeSerializer.get() : TinkerSmeltery.tableRecipeSerializer.get(),
                             id, "", mold, FluidIngredient.of(entry.getKey(), amount), ItemOutput.fromStack(output),
                             ICastingRecipe.calcCoolingTime(entry.getValue(), amount), singleUse, false);
@@ -271,33 +293,46 @@ public final class GmcSmelteryRecipes {
                 melted, cast, blocked);
     }
 
-    private static boolean hasMelting(Iterable<MeltingRecipe> recipes, Material material, Form form, ItemStack output) {
-        for (MeltingRecipe source : recipes) {
-            if (GmcSmelteryRules.containsIngredient(source.getInput().toJson(), form.tag(material), itemId(output))) return true;
+    private static boolean hasMelting(Iterable<JsonElement> inputs, Material material, Form form, ItemStack output) {
+        String tag = form.tag(material);
+        String id = itemId(output);
+        for (JsonElement inputJson : inputs) {
+            if (GmcSmelteryRules.containsIngredient(inputJson, tag, id)) return true;
         }
         return false;
     }
 
-    private static boolean hasCasting(Iterable<ItemCastingRecipe> recipes, Material material, Form form,
-                                       ItemStack output, String castTag, boolean consumed) {
-        for (ItemCastingRecipe source : recipes) {
-            boolean basin = source.getType() == TinkerRecipeTypes.CASTING_BASIN.get();
-            if (basin != form.name().equals("block") || source.isConsumed() != consumed || source.switchSlots()) continue;
-            if (!GmcSmelteryRules.containsIngredient(source.getResult().serialize(false), form.tag(material), itemId(output))) continue;
-            if (form.name().equals("block") ? !source.hasCast()
-                    : GmcSmelteryRules.containsIngredient(source.getCast().toJson(), castTag,
-                    "tconstruct:" + form.name() + (consumed ? "_sand_cast" : "_cast"))) return true;
+    private static boolean hasCasting(Iterable<IndexedCasting> recipes, Material material, Form form,
+                                      ItemStack output, String castTag, boolean consumed) {
+        boolean isBlock = form.name().equals("block");
+        String tag = form.tag(material);
+        String id = itemId(output);
+        String castId = "tconstruct:" + form.name() + (consumed ? "_sand_cast" : "_cast");
+        for (IndexedCasting source : recipes) {
+            if (source.basin() != isBlock || source.consumed() != consumed || source.switchSlots()) continue;
+            if (!GmcSmelteryRules.containsIngredient(source.resultJson(), tag, id)) continue;
+            if (isBlock ? !source.hasCast()
+                    : GmcSmelteryRules.containsIngredient(source.castJson(), castTag, castId)) return true;
         }
         return false;
     }
 
-    private static void indexCasting(Iterable<Recipe<?>> recipes, Map<Fluid, List<ItemCastingRecipe>> index) {
+    private static void indexCasting(Iterable<Recipe<?>> recipes, Map<Fluid, List<IndexedCasting>> index) {
         for (Recipe<?> recipe : recipes) {
-            if (recipe instanceof ItemCastingRecipe casting) indexCastingFluid(casting.getFluid().serialize(), casting, index);
+            if (recipe instanceof ItemCastingRecipe casting) {
+                IndexedCasting indexed = new IndexedCasting(
+                        casting.getType() == TinkerRecipeTypes.CASTING_BASIN.get(),
+                        casting.isConsumed(),
+                        casting.switchSlots(),
+                        casting.hasCast(),
+                        casting.getResult().serialize(false),
+                        casting.getCast().toJson());
+                indexCastingFluid(casting.getFluid().serialize(), indexed, index);
+            }
         }
     }
 
-    private static void indexCastingFluid(JsonElement json, ItemCastingRecipe recipe, Map<Fluid, List<ItemCastingRecipe>> index) {
+    private static void indexCastingFluid(JsonElement json, IndexedCasting recipe, Map<Fluid, List<IndexedCasting>> index) {
         if (json.isJsonArray()) {
             for (JsonElement child : json.getAsJsonArray()) indexCastingFluid(child, recipe, index);
         } else if (json.isJsonObject()) {
@@ -308,11 +343,10 @@ public final class GmcSmelteryRecipes {
                 Fluid value = BuiltInRegistries.FLUID.get(fluidId);
                 if (materials().containsKey(value)) index.computeIfAbsent(value, unused -> new ArrayList<>()).add(recipe);
             } else {
-                String tag = GmcSmelteryRules.string(object, "tag");
-                for (Map.Entry<Fluid, Material> entry : materials().entrySet()) {
-                    if (entry.getValue().getFluidTag().location().toString().equals(tag)) {
-                        index.computeIfAbsent(entry.getKey(), unused -> new ArrayList<>()).add(recipe);
-                    }
+                Material material = materialsByTag().get(GmcSmelteryRules.string(object, "tag"));
+                if (material != null) {
+                    Fluid value = material.getFluid();
+                    if (materials().containsKey(value)) index.computeIfAbsent(value, unused -> new ArrayList<>()).add(recipe);
                 }
             }
         }
@@ -337,6 +371,9 @@ public final class GmcSmelteryRecipes {
     private static boolean isGenerated(ResourceLocation id) {
         return id.getNamespace().equals(SuperFlatCore.MODID) && id.getPath().startsWith(GENERATED);
     }
+
+    private record IndexedCasting(boolean basin, boolean consumed, boolean switchSlots, boolean hasCast,
+                                  JsonElement resultJson, JsonElement castJson) {}
 
     private record Form(String name, TagPrefix prefix, String tagPrefix, boolean castable) {
         int amount(Material material) {

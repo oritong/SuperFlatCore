@@ -42,7 +42,7 @@ public final class SFGiantFusionReactorMachines {
                     .appearanceBlock(GTBlocks.FUSION_CASING_MK3)
                     .pattern(definition -> {
                         var casing = blocks(GTBlocks.FUSION_CASING_MK3.get());
-                        return SFCompressedFusionReactorStructure.SLAUGHTERHOUSE_3
+                        return SFCompressedFusionReactorStructure.createPattern()
                                 .where('S', controller(blocks(definition.get())))
                                 .where('B', blocks(GTBlocks.FUSION_GLASS.get()))
                                 .where('C', casing)

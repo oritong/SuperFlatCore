@@ -3,7 +3,6 @@ package com.oritong.superflatcore.event;
 import com.magorage.tiab.api.ITimeInABottleAPI;
 import com.magorage.tiab.api.TiabProvider;
 import com.oritong.superflatcore.SuperFlatCore;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,15 +10,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.registries.ForgeRegistries;
-
 import top.theillusivec4.curios.api.CuriosApi;
 
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID)
@@ -29,12 +26,12 @@ public final class TimeCrystalTiabEvents {
     private static final int TICKS_PER_SECOND = 20;
     private static final int ADDED_SECONDS = 15 * 60;
     private static final int ADDED_TICKS = ADDED_SECONDS * TICKS_PER_SECOND;
-    private static TiabProvider tiabProvider;
-    private static ITimeInABottleAPI tiabApi;
+    private static volatile TiabProvider tiabProvider;
+    private static volatile ITimeInABottleAPI tiabApi;
 
     private TimeCrystalTiabEvents() {}
 
-    public static void requestTiabApi() {
+    public static void onInterModEnqueue(InterModEnqueueEvent event) {
         if (tiabProvider != null) {
             return;
         }
@@ -58,33 +55,30 @@ public final class TimeCrystalTiabEvents {
                 || !isTimeCrystal(event.getItemStack())) {
             return;
         }
-
-        Level level = player.level();
-        if (level.isClientSide) {
+        if (player.level().isClientSide) {
             return;
         }
-
         InteractionResult result = addTime((ServerPlayer) player, event.getItemStack());
         event.setCancellationResult(result);
         event.setCanceled(true);
     }
 
     private static InteractionResult addTime(ServerPlayer player, ItemStack crystalStack) {
-        if (tiabApi == null || !tiabApi.canUse()) {
+        ITimeInABottleAPI api = tiabApi;
+        if (api == null || !api.canUse()) {
             sendStatus(player, "message.superflatcore.time_crystal.api_unavailable");
             return InteractionResult.SUCCESS;
         }
 
-        ItemStack bottle = findTimeInABottle(player);
+        ItemStack bottle = findTimeInABottle(player, api);
         if (bottle.isEmpty()) {
             sendStatus(player, "message.superflatcore.time_crystal.no_bottle");
             return InteractionResult.SUCCESS;
         }
 
-        int before = tiabApi.getStoredTime(bottle);
-        tiabApi.setStoredTime(bottle, safeAdd(before, ADDED_TICKS));
-        int after = tiabApi.getStoredTime(bottle);
-        if (after <= before) {
+        int before = api.getStoredTime(bottle);
+        api.setStoredTime(bottle, safeAdd(before, ADDED_TICKS));
+        if (api.getStoredTime(bottle) <= before) {
             sendStatus(player, "message.superflatcore.time_crystal.full");
             return InteractionResult.SUCCESS;
         }
@@ -97,17 +91,17 @@ public final class TimeCrystalTiabEvents {
         return InteractionResult.CONSUME;
     }
 
-    private static ItemStack findTimeInABottle(Player player) {
-        var tiabItem = tiabApi.getRegistryObject().get();
+    private static ItemStack findTimeInABottle(Player player, ITimeInABottleAPI api) {
+        var tiabItem = api.getRegistryObject().get();
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.is(tiabItem)) {
                 return stack;
             }
         }
-
-        return CuriosApi.getCuriosHelper()
-                .findFirstCurio(player, tiabItem)
+        return CuriosApi.getCuriosInventory(player)
+                .resolve()
+                .flatMap(inventory -> inventory.findFirstCurio(tiabItem))
                 .map(slotResult -> slotResult.stack().is(tiabItem) ? slotResult.stack() : ItemStack.EMPTY)
                 .orElse(ItemStack.EMPTY);
     }
@@ -117,10 +111,7 @@ public final class TimeCrystalTiabEvents {
     }
 
     private static int safeAdd(int value, int addition) {
-        if (value > Integer.MAX_VALUE - addition) {
-            return Integer.MAX_VALUE;
-        }
-        return value + addition;
+        return value > Integer.MAX_VALUE - addition ? Integer.MAX_VALUE : value + addition;
     }
 
     private static void sendStatus(ServerPlayer player, String key) {

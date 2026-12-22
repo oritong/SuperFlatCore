@@ -1,28 +1,33 @@
 package com.oritong.superflatcore.network;
 
+import com.oritong.chocomocha_core.api.network.NetworkPacket;
+import com.oritong.chocomocha_core.api.network.PacketContext;
+import com.oritong.superflatcore.SuperFlatCore;
 import com.oritong.superflatcore.client.DontTouchMeClientEffects;
-
 import net.minecraft.network.FriendlyByteBuf;
-
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
+public record DontTouchMeStagePacket(int stage) implements NetworkPacket {
+    public static final ResourceLocation TYPE_ID = SuperFlatCore.id("dont_touch_me_stage");
 
-public record DontTouchMeStagePacket(int stage) {
-    public static void encode(DontTouchMeStagePacket packet, FriendlyByteBuf buffer) {
-        buffer.writeVarInt(packet.stage);
+    @Override
+    public ResourceLocation typeId() {
+        return TYPE_ID;
+    }
+
+    @Override
+    public void encode(FriendlyByteBuf buffer) {
+        buffer.writeVarInt(stage);
     }
 
     public static DontTouchMeStagePacket decode(FriendlyByteBuf buffer) {
         return new DontTouchMeStagePacket(buffer.readVarInt());
     }
 
-    public static void handle(DontTouchMeStagePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(DontTouchMeStagePacket packet, PacketContext context) {
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> DontTouchMeClientEffects.applyStage(packet.stage)));
-        context.setPacketHandled(true);
     }
 }
