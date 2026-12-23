@@ -20,7 +20,7 @@ public final class PatternPreviewAbilityHelper {
 
     public static boolean panScene(SceneWidget sceneWidget, double mouseX, double mouseY,
                                    double dragX, double dragY) {
-        if (!sceneWidget.isMouseOverElement(mouseX, mouseY)) {
+        if (!sceneWidget.isIntractable() || !sceneWidget.isDragging()) {
             return false;
         }
         double viewSize = Math.max(1.0D, Math.min(sceneWidget.getSizeWidth(), sceneWidget.getSizeHeight()));
