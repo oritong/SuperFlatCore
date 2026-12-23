@@ -36,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -51,49 +50,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECI
 
 @GTAddon
 public class SFGTAddon implements IGTAddon {
-    private static final List<Supplier<ItemStack>> WIRELESS_RECEIVE_COVERS = List.of(
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV::asStack);
-
-    private static final List<Supplier<ItemStack>> WIRELESS_RECEIVE_COVERS_4A = List.of(
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV_4A::asStack,
-            CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV_4A::asStack);
-
-    private static final HatchTierSpec[] HATCH_TIER_SPECS = {
-            new HatchTierSpec(ULV, RedAlloy, Lead, null, 0, null, VOLTAGE_COIL_ULV::asStack, 1, 0, 0, false, 0, 0),
-            new HatchTierSpec(LV, Tin, Tin, null, 0, null, VOLTAGE_COIL_LV::asStack, 1, 0, 0, false, 0, 0),
-            new HatchTierSpec(MV, Copper, Copper, ULTRA_LOW_POWER_INTEGRATED_CIRCUIT::asStack, 1, null, VOLTAGE_COIL_MV::asStack, 1, 0, 0, false, 0, 0),
-            new HatchTierSpec(HV, Gold, Gold, LOW_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_HV::asStack, 1, 1000, 0, true, 0, 0),
-            new HatchTierSpec(EV, Aluminium, Aluminium, POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_EV::asStack, 1, 2000, 0, false, 0, 0),
-            new HatchTierSpec(IV, Tungsten, Tungsten, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_IV::asStack, 1, 3000, 0, false, 0, 0),
-            new HatchTierSpec(LuV, NiobiumTitanium, NiobiumTitanium, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.LuV_CIRCUITS, VOLTAGE_COIL_LuV::asStack, 2, 6000, 5 * L, false, 0, 0),
-            new HatchTierSpec(ZPM, VanadiumGallium, VanadiumGallium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.ZPM_CIRCUITS, VOLTAGE_COIL_ZPM::asStack, 2, 8000, 10 * L, false, 8, 0),
-            new HatchTierSpec(UV, YttriumBariumCuprate, YttriumBariumCuprate, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UV_CIRCUITS, VOLTAGE_COIL_UV::asStack, 2, 10000, 20 * L, false, 64, VA[ZPM]),
-            new HatchTierSpec(UHV, Europium, Europium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UHV_CIRCUITS, null, 2, 12000, 40 * L, false, 128, VA[UV])
-    };
-
     private static final String[] AMP_HATCH_PREFIXES = {
             "energy_hatch_4a", "dynamo_hatch_4a",
             "energy_hatch_16a", "dynamo_hatch_16a",
@@ -200,9 +156,25 @@ public class SFGTAddon implements IGTAddon {
      * Two ceramic plates are selected by the recipe tier. LuV uses naquadah
      * oxide ceramic; higher tiers retain the tungsten tetraboride fallback.
      */
+    private static HatchTierSpec[] hatchTierSpecs() {
+        // Constructed lazily inside addRecipes so GTAddon discovery (<clinit>) does not trigger GTItems/GTMaterials/CustomTags initialization.
+        return new HatchTierSpec[]{
+                new HatchTierSpec(ULV, RedAlloy, Lead, null, 0, null, VOLTAGE_COIL_ULV::asStack, 1, 0, 0, false, 0, 0),
+                new HatchTierSpec(LV, Tin, Tin, null, 0, null, VOLTAGE_COIL_LV::asStack, 1, 0, 0, false, 0, 0),
+                new HatchTierSpec(MV, Copper, Copper, ULTRA_LOW_POWER_INTEGRATED_CIRCUIT::asStack, 1, null, VOLTAGE_COIL_MV::asStack, 1, 0, 0, false, 0, 0),
+                new HatchTierSpec(HV, Gold, Gold, LOW_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_HV::asStack, 1, 1000, 0, true, 0, 0),
+                new HatchTierSpec(EV, Aluminium, Aluminium, POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_EV::asStack, 1, 2000, 0, false, 0, 0),
+                new HatchTierSpec(IV, Tungsten, Tungsten, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, null, VOLTAGE_COIL_IV::asStack, 1, 3000, 0, false, 0, 0),
+                new HatchTierSpec(LuV, NiobiumTitanium, NiobiumTitanium, HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.LuV_CIRCUITS, VOLTAGE_COIL_LuV::asStack, 2, 6000, 5 * L, false, 0, 0),
+                new HatchTierSpec(ZPM, VanadiumGallium, VanadiumGallium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.ZPM_CIRCUITS, VOLTAGE_COIL_ZPM::asStack, 2, 8000, 10 * L, false, 8, 0),
+                new HatchTierSpec(UV, YttriumBariumCuprate, YttriumBariumCuprate, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UV_CIRCUITS, VOLTAGE_COIL_UV::asStack, 2, 10000, 20 * L, false, 64, VA[ZPM]),
+                new HatchTierSpec(UHV, Europium, Europium, ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT::asStack, 2, CustomTags.UHV_CIRCUITS, null, 2, 12000, 40 * L, false, 128, VA[UV])
+        };
+    }
+
     private static void addEnergyHatchRecipes(Consumer<FinishedRecipe> provider) {
         int baseTiers = Math.min(VN.length, Math.min(ENERGY_INPUT_HATCH.length, ENERGY_OUTPUT_HATCH.length));
-        for (HatchTierSpec spec : HATCH_TIER_SPECS) {
+        for (HatchTierSpec spec : hatchTierSpecs()) {
             if (spec.tier >= baseTiers) {
                 continue;
             }
@@ -497,17 +469,43 @@ public class SFGTAddon implements IGTAddon {
     }
 
     private static ItemStack wirelessReceiveCover(int tier) {
-        int index = tier - LV;
-        return index >= 0 && index < WIRELESS_RECEIVE_COVERS.size()
-                ? WIRELESS_RECEIVE_COVERS.get(index).get()
-                : ItemStack.EMPTY;
+        // Resolve CustomItems lazily so SFGTAddon.<clinit> never initializes GTMThings/GTItems prematurely.
+        return switch (tier) {
+            case LV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV.asStack();
+            case MV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV.asStack();
+            case HV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV.asStack();
+            case EV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV.asStack();
+            case IV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV.asStack();
+            case LuV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV.asStack();
+            case ZPM -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM.asStack();
+            case UV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV.asStack();
+            case UHV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV.asStack();
+            case UEV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV.asStack();
+            case UIV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV.asStack();
+            case UXV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV.asStack();
+            case OpV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV.asStack();
+            default -> ItemStack.EMPTY;
+        };
     }
 
     private static ItemStack wirelessReceiveCover4A(int tier) {
-        int index = tier - LV;
-        return index >= 0 && index < WIRELESS_RECEIVE_COVERS_4A.size()
-                ? WIRELESS_RECEIVE_COVERS_4A.get(index).get()
-                : ItemStack.EMPTY;
+        // Resolve CustomItems lazily so SFGTAddon.<clinit> never initializes GTMThings/GTItems prematurely.
+        return switch (tier) {
+            case LV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LV_4A.asStack();
+            case MV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_MV_4A.asStack();
+            case HV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_HV_4A.asStack();
+            case EV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_EV_4A.asStack();
+            case IV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_IV_4A.asStack();
+            case LuV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_LUV_4A.asStack();
+            case ZPM -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_ZPM_4A.asStack();
+            case UV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UV_4A.asStack();
+            case UHV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UHV_4A.asStack();
+            case UEV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UEV_4A.asStack();
+            case UIV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UIV_4A.asStack();
+            case UXV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_UXV_4A.asStack();
+            case OpV -> CustomItems.WIRELESS_ENERGY_RECEIVE_COVER_OPV_4A.asStack();
+            default -> ItemStack.EMPTY;
+        };
     }
 
     private static ItemStack ceramicPlate(int tier) {
