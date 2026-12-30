@@ -9,6 +9,7 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,6 +26,9 @@ public abstract class AtomicReactorInputBlockEntityMixin {
     @Unique
     private static final Logger SUPER_FLAT_CORE_LOGGER =
             LogManager.getLogger("SuperFlatCore/AtomicReactorInput");
+
+    @Unique
+    private static final float SUPER_FLAT_CORE_ACCIDENT_EXPLOSION_RADIUS = 16.0F;
 
     @Unique
     private static final ThreadLocal<Set<BlockPos>> SUPER_FLAT_CORE_EXECUTING_ACCIDENTS =
@@ -69,6 +73,14 @@ public abstract class AtomicReactorInputBlockEntityMixin {
             MekanismRadiationIntegration.radiateReactor(server, center,
                     (ReactorInputBlockEntity) (Object) reactor);
             reactor.superflatcore$triggerAccident(server, center, destroyPump);
+            // Use standard ServerLevel#explode so FTB Chunks' ExplosionEvent.DETONATE hook can block terrain damage.
+            server.explode(null,
+                    center.getX() + 0.5D,
+                    center.getY() + 0.5D,
+                    center.getZ() + 0.5D,
+                    SUPER_FLAT_CORE_ACCIDENT_EXPLOSION_RADIUS,
+                    true,
+                    Level.ExplosionInteraction.BLOCK);
         } finally {
             executingAccidents.remove(center);
             if (executingAccidents.isEmpty()) SUPER_FLAT_CORE_EXECUTING_ACCIDENTS.remove();

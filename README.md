@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.6.1`
+Current version: `1.6.2`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -51,7 +51,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - **LuV ceramic:** Adds black-green naquadah oxide ceramic (NqO) and its powder, raw block, sintered block and plate forms. Powder production, raw block production and sintering recipes are supplied by pack scripts. Cutting a sintered block yields nine plates. LuV recipes that select ceramic by tier now use these plates. Raw ceramic names append only the blank suffix, avoiding duplicate ceramic words in Chinese.
 - **Black hole rendering:** Copies and validates world camera matrices before later render passes can alter them. Invalid camera frames are skipped, and compositor errors retry after a short delay; one failed frame no longer disables the effect until the world is reloaded.
 - **IV Supercritical Steam Turbine:** Includes a turbine casing and a built-in recipe that consumes 1,280 mB of supercritical steam per 30 ticks, generates 128 EU/t, and returns 8 mB of distilled water.
-- **Radioactive fluid handling:** Adds Create-connected radioactive tanks (16,000 mB per block) and GT radioactive fluid input/output hatches (256,000 mB). Radiation is released when stored radioactive fluid is spilled or relevant storage is dismantled; AE2 storage and AtomicEmbersDecayed reactor integrations are also supported.
+- **Radioactive fluid handling:** Adds Create-connected radioactive tanks (16,000 mB per block) and GT radioactive fluid input/output hatches (256,000 mB). Radiation is released when stored radioactive fluid is spilled or relevant storage is dismantled; AE2 storage and AtomicEmbersDecayed reactor integrations are also supported (including a radius-16 standard explosion on reactor accidents that respects FTB Chunks explosion protection).
 - **GT parts:** Adds configurable automatic maintenance hatches, LV-and-up dual input/output hatches, high-amperage and substation energy/dynamo hatches (LV–HV 4A/16A and HV 64A with blockstates and models), wireless energy/laser hatches, mana and radioactive fluid hatches, GTLCore-ported `superflatcore:rotor_hatch` (supported up to `1` hatch on `large_rocket_engine`, `supercritical_steam_turbine`, and GTCEu's large steam/gas/plasma turbines to automatically refill empty rotor holders), and GT cover attachments for infinite water and air intake.
 
 ### World resources
