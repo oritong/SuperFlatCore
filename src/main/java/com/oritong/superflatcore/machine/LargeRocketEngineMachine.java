@@ -570,7 +570,9 @@ public class LargeRocketEngineMachine extends WorkableElectricMultiblockMachine 
 
     private static int invokeDrain(IRecipeHandler<FluidIngredient> handler, FluidStack stack, boolean simulate) {
         int requested = stack.getAmount();
-        List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, List.of(FluidIngredient.of(stack)), simulate);
+        List<FluidIngredient> ingredients = new ArrayList<>(1);
+        ingredients.add(FluidIngredient.of(stack));
+        List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, ingredients, simulate);
         if (leftover == null || leftover.isEmpty()) {
             return requested;
         }

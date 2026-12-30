@@ -424,6 +424,13 @@ public final class LargeRocketEngineRulesTest {
                 "LargeRocketEngineMachine must not emit pollution / environmental hazards");
         assertTrue(machineSrc.contains("rotorHolder.onWorking(this)"),
                 "LargeRocketEngineMachine must tick rotor holders for spinning and durability consumption");
+        assertTrue(!machineSrc.contains("handleRecipeInner(IO.IN, null, List.of("),
+                "LargeRocketEngineMachine must pass a mutable list to handleRecipeInner");
+        String heatExchangerSrc = Files.readString(
+                projectDir.resolve("src/main/java/com/oritong/superflatcore/machine/HeatExchangerMachine.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(!heatExchangerSrc.contains("List.of(FluidIngredient.of("),
+                "HeatExchangerMachine must pass a mutable list to handleRecipeInner");
         assertTrue(!machineSrc.contains("getTotalEfficiency")
                         && !machineSrc.contains("getTotalPower")
                         && !machineSrc.contains("getRotorEfficiency")

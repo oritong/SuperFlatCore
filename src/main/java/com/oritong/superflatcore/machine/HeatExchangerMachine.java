@@ -32,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class HeatExchangerMachine extends WorkableMultiblockMachine implements IFancyUIMachine, IDisplayUIMachine {
@@ -119,8 +120,9 @@ public class HeatExchangerMachine extends WorkableMultiblockMachine implements I
                 break;
             }
             var handler = (IRecipeHandler<FluidIngredient>) rawHandler;
-            List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null,
-                    List.of(FluidIngredient.of(new FluidStack(distilledWater, remaining))), simulate);
+            List<FluidIngredient> ingredients = new ArrayList<>(1);
+            ingredients.add(FluidIngredient.of(new FluidStack(distilledWater, remaining)));
+            List<FluidIngredient> leftover = handler.handleRecipeInner(IO.IN, null, ingredients, simulate);
             if (leftover == null || leftover.isEmpty()) {
                 remaining = 0;
             } else {
