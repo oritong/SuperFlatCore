@@ -82,6 +82,7 @@
     "WorkableElectricMultiblockMachineMixin",
     "ForgeFluidTankMixin",
     "GCYMMachinesMixin",
+    "GTMultiMachinesMixin",
     "GTQuantumTankFluidCacheMixin",
     "AE2BasicCellInventoryMixin",
     "AE2CreativeCellInventoryMixin",

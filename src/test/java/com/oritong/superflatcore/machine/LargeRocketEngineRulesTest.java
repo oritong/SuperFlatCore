@@ -326,8 +326,8 @@ public final class LargeRocketEngineRulesTest {
         String updateChecker = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/client/SFUpdateChecker.java"),
                 StandardCharsets.UTF_8);
-        assertTrue(updateChecker.contains("CURRENT_PACK_VERSION = \"0.3.1\""),
-                "SFUpdateChecker must declare pack version 0.3.1");
+        assertTrue(updateChecker.contains("CURRENT_PACK_VERSION = \"0.3.2\""),
+                "SFUpdateChecker must declare pack version 0.3.2");
 
         String registrySrc = Files.readString(
                 projectDir.resolve("src/main/java/com/oritong/superflatcore/registry/SFRocketEngineMachines.java"),
@@ -361,6 +361,14 @@ public final class LargeRocketEngineRulesTest {
         assertEquals(7, aisles.size(), "rocket engine aisle count");
         assertTrue(!registrySrc.contains("CASING_GRATE"),
                 "SFRocketEngineMachines must replace assembly_line_grating with heat_vent on the front face");
+        assertTrue(!registrySrc.contains("CASING_HIGH_TEMPERATURE_SMELTING"),
+                "SFRocketEngineMachines must replace smelting casings at z=11 with heat_vent");
+        assertEquals(' ', aisles.get(2).get(1).charAt(11),
+                "extra interior tungstensteel casing at aisle 2, row 1, z 11 must be removed");
+        assertEquals('H', aisles.get(1).get(3).charAt(11), "heat vent at aisle 1, row 3, z 11");
+        assertEquals('H', aisles.get(3).get(1).charAt(11), "heat vent at aisle 3, row 1, z 11");
+        assertEquals('H', aisles.get(3).get(5).charAt(11), "heat vent at aisle 3, row 5, z 11");
+        assertEquals('H', aisles.get(5).get(3).charAt(11), "heat vent at aisle 5, row 3, z 11");
         for (int aisle = 1; aisle <= 5; aisle++) {
             int minRow = (aisle >= 2 && aisle <= 4) ? 1 : 2;
             int maxRow = (aisle >= 2 && aisle <= 4) ? 5 : 4;

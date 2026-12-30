@@ -104,7 +104,8 @@ public final class SFRecipeTypes {
             public GTRecipe toGTrecipe(ResourceLocation id, Recipe<?> recipe) {
                 GTRecipe converted = super.toGTrecipe(id, recipe);
                 if (recipe instanceof ManaInfusionRecipe infusionRecipe) {
-                    converted.data.putLong(MANA_DATA_KEY, infusionRecipe.getManaToConsume());
+                    CompoundTag data = converted.data == null ? new CompoundTag() : converted.data.copy();
+                    data.putLong(MANA_DATA_KEY, infusionRecipe.getManaToConsume());
                     List<ItemStack> bases = infusionRecipe.getRecipeCatalyst() == null
                             ? List.of(new ItemStack(BotaniaBlocks.manaDiamondBlock))
                             : infusionRecipe.getRecipeCatalyst().getDisplayedStacks();
@@ -114,7 +115,8 @@ public final class SFRecipeTypes {
                             baseStacks.add(base.save(new CompoundTag()));
                         }
                     }
-                    converted.data.put(MANA_BASE_DATA_KEY, baseStacks);
+                    data.put(MANA_BASE_DATA_KEY, baseStacks);
+                    converted.data = data;
                 }
                 return converted;
             }

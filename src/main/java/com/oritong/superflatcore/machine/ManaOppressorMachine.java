@@ -27,6 +27,7 @@ import com.oritong.superflatcore.integration.mana.ManaFluidPolicy;
 import com.oritong.superflatcore.recipe.SFRecipeTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -108,9 +109,14 @@ public class ManaOppressorMachine extends WorkableMultiblockMachine
                 if (result == null) {
                     return null;
                 }
-                long mana = Math.max(0L, recipe.data.getLong(MANA_DATA_KEY));
+                long mana = Math.max(0L, recipe.data == null ? 0L : recipe.data.getLong(MANA_DATA_KEY));
                 long runs = Math.max(1, result.getTotalRuns());
-                result.data.putLong(MANA_DATA_KEY, saturatedMultiply(mana, runs));
+                if (result == modified) {
+                    result = modified.copy();
+                }
+                CompoundTag data = result.data == null ? new CompoundTag() : result.data.copy();
+                data.putLong(MANA_DATA_KEY, saturatedMultiply(mana, runs));
+                result.data = data;
                 return result;
             };
         }
@@ -127,8 +133,10 @@ public class ManaOppressorMachine extends WorkableMultiblockMachine
             }
             GTRecipe result = modified.copy(ContentModifier.multiplier(parallel), false);
             result.duration = 40;
-            result.data.putLong(MANA_DATA_KEY,
+            CompoundTag data = result.data == null ? new CompoundTag() : result.data.copy();
+            data.putLong(MANA_DATA_KEY,
                     saturatedMultiply(sourceRecipe.getManaToConsume(), parallel));
+            result.data = data;
             return result;
         };
     }

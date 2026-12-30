@@ -185,6 +185,16 @@ public final class GlimmerSoakingMachineTest {
                 "GlimmerSoakingMachine must apply int max parallel without EU");
         assertTrue(machineSrc.contains("IManaConsumerMachine"),
                 "GlimmerSoakingMachine must implement IManaConsumerMachine for MultipleRecipesLogic");
+        assertTrue(machineSrc.contains(".data.copy()"),
+                "GlimmerSoakingMachine must copy GTRecipe.data before mutating mana values");
+        String manaOppressorSrc = Files.readString(
+                javaRoot.resolve("machine/ManaOppressorMachine.java"), StandardCharsets.UTF_8);
+        assertTrue(manaOppressorSrc.split("\\.data\\.copy\\(\\)", -1).length - 1 >= 2,
+                "ManaOppressorMachine must copy GTRecipe.data before mutating mana in both modes");
+        String recipeTypesSrc = Files.readString(
+                javaRoot.resolve("recipe/SFRecipeTypes.java"), StandardCharsets.UTF_8);
+        assertTrue(recipeTypesSrc.contains(".data.copy()"),
+                "SFRecipeTypes must copy GTRecipe.data before writing mana infusion metadata");
 
         String multipleLogicSrc = Files.readString(
                 javaRoot.resolve("machine/MultipleRecipesLogic.java"), StandardCharsets.UTF_8);

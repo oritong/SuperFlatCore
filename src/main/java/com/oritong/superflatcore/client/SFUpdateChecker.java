@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Mod.EventBusSubscriber(modid = SuperFlatCore.MODID, value = Dist.CLIENT)
 public final class SFUpdateChecker {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String CURRENT_PACK_VERSION = "0.3.1";
+    private static final String CURRENT_PACK_VERSION = "0.3.2";
     private static final String MANIFEST_URL = "https://oritong.github.io/updates/superflatcore.json";
     private static final String FALLBACK_DOWNLOAD_URL =
             "https://www.xyebbs.com/res-id/diamond_continent_plus_and_plus_edition/downloads";

@@ -101,8 +101,13 @@ public class GlimmerSoakingMachine extends WorkableMultiblockMachine
             }
             if (requiredManaPerRun > 0L) {
                 long runs = Math.max(1, result.getTotalRuns());
-                result.data.putLong(MANA_DATA_KEY,
+                if (result == modified) {
+                    result = modified.copy();
+                }
+                CompoundTag data = result.data == null ? new CompoundTag() : result.data.copy();
+                data.putLong(MANA_DATA_KEY,
                         GlimmerSoakingRules.saturatedMultiply(requiredManaPerRun, runs));
+                result.data = data;
             }
             return result;
         };
