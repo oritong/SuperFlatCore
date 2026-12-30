@@ -365,6 +365,8 @@ public final class LargeRocketEngineRulesTest {
                 "SFRocketEngineMachines must replace smelting casings at z=11 with heat_vent");
         assertEquals(' ', aisles.get(2).get(1).charAt(11),
                 "extra interior tungstensteel casing at aisle 2, row 1, z 11 must be removed");
+        assertEquals('B', aisles.get(3).get(6).charAt(10),
+                "titanium turbine casing at aisle 3, row 6, z 10");
         assertEquals('H', aisles.get(1).get(3).charAt(11), "heat vent at aisle 1, row 3, z 11");
         assertEquals('H', aisles.get(3).get(1).charAt(11), "heat vent at aisle 3, row 1, z 11");
         assertEquals('H', aisles.get(3).get(5).charAt(11), "heat vent at aisle 3, row 5, z 11");
