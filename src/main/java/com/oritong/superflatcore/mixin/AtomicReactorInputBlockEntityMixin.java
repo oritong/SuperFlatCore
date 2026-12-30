@@ -10,6 +10,8 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,6 +20,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
@@ -33,6 +36,22 @@ public abstract class AtomicReactorInputBlockEntityMixin {
     @Unique
     private static final ThreadLocal<Set<BlockPos>> SUPER_FLAT_CORE_EXECUTING_ACCIDENTS =
             ThreadLocal.withInitial(HashSet::new);
+
+    @Redirect(
+            method = "tickReactorSecond",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraftforge/fluids/capability/IFluidHandler;fill(Lnet/minecraftforge/fluids/FluidStack;Lnet/minecraftforge/fluids/capability/IFluidHandler$FluidAction;)I"),
+            remap = false)
+    private int superflatcore$simulateCurrentFluidForSecondary(
+            IFluidHandler secondary, FluidStack hardcodedRedSalt, IFluidHandler.FluidAction action) {
+        FluidStack current = ((ReactorInputBlockEntity) (Object) this).inputTank().getFluid();
+        if (current.isEmpty()) {
+            return 0;
+        }
+        // Upstream hardcodes ModFluids.RED_SALT when probing secondary space; probe the actual input fluid instead.
+        return secondary.fill(new FluidStack(current.getFluid(), hardcodedRedSalt.getAmount()), action);
+    }
 
     @Inject(method = "triggerAccident", at = @At("HEAD"), cancellable = true, remap = false)
     private void superflatcore$deferAccident(ServerLevel server, BlockPos center, boolean destroyPump,

@@ -16,6 +16,7 @@
     "AtomicCentrifugeCoreBlockMixin",
     "AtomicReactorInputBlockEntityInvoker",
     "AtomicReactorInputBlockEntityMixin",
+    "AtomicReactorTankMixin",
     "AtomicReactorPortBlockMixin",
     "AtomicReactorMemberBlockMixin",
     "AtomicReactorStructureServiceMixin",
