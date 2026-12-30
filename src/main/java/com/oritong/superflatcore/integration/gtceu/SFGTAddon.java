@@ -89,6 +89,17 @@ public class SFGTAddon implements IGTAddon {
         addParallelHatchRecipes(provider);
         addRotorHatchRecipe(provider);
         addLiquidHydrogenRecipe(provider);
+        addCetaneDieselFuelRecipe(provider);
+    }
+
+    private static void addCetaneDieselFuelRecipe(Consumer<FinishedRecipe> provider) {
+        // Original GTCEu recipe is 2 mB for 45 ticks at 32 EU/t (720 EU/mB).
+        // Scaling to 8 mB for 315 ticks yields an exact 1.75x burn time (1,260 EU/mB).
+        GTRecipeTypes.COMBUSTION_GENERATOR_FUELS.recipeBuilder(SuperFlatCore.id("cetane_diesel"))
+                .inputFluids(CetaneBoostedDiesel.getFluid(8))
+                .duration(315)
+                .EUt(-V[LV])
+                .save(provider);
     }
 
     private static void addWindRotorRecipes(Consumer<FinishedRecipe> provider) {
@@ -532,6 +543,8 @@ public class SFGTAddon implements IGTAddon {
             consumer.accept(GTCEu.id("dynamo_hatch_" + name));
             consumer.accept(GTCEu.id("energy_hatch_" + name));
         }
+
+        consumer.accept(GTCEu.id("combustion_generator/cetane_diesel"));
 
         removeTieredRecipes(consumer, ENERGY_INPUT_HATCH.length, "energy_hatch");
         removeTieredRecipes(consumer, ENERGY_OUTPUT_HATCH.length, "dynamo_hatch");

@@ -2,7 +2,7 @@
 
 Minecraft Forge 1.20.1 core mod for the pack **Diamond Continent Jiahao Version**.
 
-Current version: `1.6.0-hotfix1`
+Current version: `1.6.1`
 
 EAEP-related features and their actual in-game entry points are listed in [EAEP_FEATURES.md](EAEP_FEATURES.md).
 
@@ -37,7 +37,7 @@ EAEP-related features and their actual in-game entry points are listed in [EAEP_
 - GT singleblock steam, gas, and combustion generators, plus GTNN rocket engines and naquadah reactors, produce up to `2 × tier voltage` EU/t and output 2A at their existing voltage. Their existing output tooltip reports this doubled EU/t while retaining the voltage tier. Fuel use scales with generation at the original efficiency.
 - **GT output through Pipez:** Prevents GT's EU-to-FE adapter from stalling when its buffered remainder is smaller than a destination's minimum energy packet. The adapter probes buffered energy together with incoming packets and retains GT's existing energy accounting.
 - **Pipez round-robin power:** Uses real transfer probes and finite buffer room when GregFluxology and Curvy Pipes wrap GT machines, so full destinations do not reserve simulated energy and starve other machines.
-- **Combustion Generator fuel:** GregTech combustion generators accept 4 mB of `gtceu:creosote` for 12 ticks (0.6 seconds) at 32 EU/t, generating 384 EU per batch.
+- **Combustion Generator fuel:** GregTech combustion generators accept 4 mB of `gtceu:creosote` for 12 ticks (0.6 seconds) at 32 EU/t, generating 384 EU per batch. Replaces `gtceu:combustion_generator/cetane_diesel` (2 mB / 45 ticks, 720 EU/mB) with `8 mB` of `gtceu:cetane_boosted_diesel` for `315` ticks at 32 EU/t (1,260 EU/mB, exact 1.75x burn time).
 - **Dwarven fuels:** Dwarven oil powers combustion generators at 32 EU/t for 12 ticks per mB (384 EU); dwarven gas powers gas turbines at 32 EU/t for 24 ticks per mB (768 EU). Both recipes work in LV generators and scale with higher-tier machines.
 - **Large Coke Oven:** An 11x11x11 multiblock using existing GT coke oven recipes with up to 32 parallel operations, without adding EU consumption or changing recipe duration. Coke bricks in the lower B positions accept item/fluid input and output parts; the top E position requires exactly one muffler hatch. The controller and formed hatches use the GT coke-brick casing appearance.
 - **Mechanical Mixing Tank (`superflatcore:mechanical_mixing_tank`):** Adds a 3×5×3 `gtceu:mixer` multiblock built from Clean Stainless Steel Casings, Stainless Steel Frames, a Create Mechanical Mixer, a Stainless Steel Gearbox, auto-abilities, and 1 Maintenance Hatch (`RotationState.NON_Y_AXIS`). Applies a `0.7x` EU/t discount before fixed `16` parallels and non-perfect subtick overclocking, and opts into the GregTech Chaos Value mechanic capped at `120.0` (`2400` ticks): its duration multiplier starts at `0.9x` (`0.0`) and linearly increases to `2.7x` at `120.0`.
