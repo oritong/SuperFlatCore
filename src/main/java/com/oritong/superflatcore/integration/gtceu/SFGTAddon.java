@@ -94,10 +94,11 @@ public class SFGTAddon implements IGTAddon {
 
     private static void addCetaneDieselFuelRecipe(Consumer<FinishedRecipe> provider) {
         // Original GTCEu recipe is 2 mB for 45 ticks at 32 EU/t (720 EU/mB).
-        // Scaling to 8 mB for 315 ticks yields an exact 1.75x burn time (1,260 EU/mB).
+        // Keep the 2 mB batch size so generator startup/parallel thresholds match vanilla,
+        // and use 79 ticks (1,264 EU/mB, ~1.7556x burn time) instead of 8 mB / 315 ticks.
         GTRecipeTypes.COMBUSTION_GENERATOR_FUELS.recipeBuilder(SuperFlatCore.id("cetane_diesel"))
-                .inputFluids(CetaneBoostedDiesel.getFluid(8))
-                .duration(315)
+                .inputFluids(CetaneBoostedDiesel.getFluid(2))
+                .duration(79)
                 .EUt(-V[LV])
                 .save(provider);
     }
