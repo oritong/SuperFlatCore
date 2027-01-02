@@ -107,6 +107,9 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
     private long currentC2;
 
     @DescSynced
+    private long currentHardCap;
+
+    @DescSynced
     private int activeBoostTierOrdinal = BoostTier.NORMAL.ordinal();
 
     @DescSynced
@@ -331,6 +334,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
         avgSpeedPercent = (int) Math.round(rotors.avgSpeedRatio() * 100.0);
         currentC1 = Math.round(rotors.baseC1Sum());
         currentC2 = Math.round(rotors.baseC1Sum() * MegaGasTurbineRules.SOFT_CAP_2_FACTOR);
+        currentHardCap = Math.round(MegaGasTurbineRules.hardCapOutputEUt(rotors.baseC1Sum(), rotors.maxSpeedC1Sum()));
 
         if (rotors.installedCount() == 0) {
             enterWaiting(logic, Component.translatable("superflatcore.multiblock.mega_gas_turbine.no_rotor"));
@@ -382,6 +386,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
         BoostTier selectedTier = null;
         Fluid selectedBoostFluid = null;
         double selectedC1 = 0.0;
+        double selectedFullSpeedC1 = 0.0;
         double selectedEBase = 0.0;
         long targetOutput = 0L;
 
@@ -391,6 +396,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
                 continue;
             }
             double c1 = rotors.baseC1Sum() * tier.softCapMultiplier();
+            double fullSpeedC1 = rotors.maxSpeedC1Sum() * tier.softCapMultiplier();
             double eBase = MegaGasTurbineRules.effectiveBaseEfficiency(
                     rotors.avgEfficiencyRatio(), rotors.fullBalance(), tier, problems);
             if (eBase <= 0.0) {
@@ -398,7 +404,8 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
             }
             double totalAvailFuel = availableFuelMb + activeFuelCredit;
             double maxFromFuel = MegaGasTurbineRules.outputEUtFromRawFuelEu(totalAvailFuel * euPerMb, c1, eBase);
-            long candidateOutput = Math.min(dynamoMaxEUt, (long) Math.floor(maxFromFuel));
+            long hardCapEUt = (long) Math.floor(MegaGasTurbineRules.hardCapOutputEUt(c1, fullSpeedC1));
+            long candidateOutput = Math.min(dynamoMaxEUt, Math.min(hardCapEUt, (long) Math.floor(maxFromFuel)));
             if (candidateOutput <= 0L) {
                 continue;
             }
@@ -417,6 +424,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
             selectedTier = tier;
             selectedBoostFluid = boostFluid;
             selectedC1 = c1;
+            selectedFullSpeedC1 = fullSpeedC1;
             selectedEBase = eBase;
             targetOutput = candidateOutput;
             break;
@@ -431,6 +439,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
         activeBoostTierOrdinal = selectedTier.ordinal();
         currentC1 = Math.round(selectedC1);
         currentC2 = Math.round(selectedC1 * MegaGasTurbineRules.SOFT_CAP_2_FACTOR);
+        currentHardCap = Math.round(MegaGasTurbineRules.hardCapOutputEUt(selectedC1, selectedFullSpeedC1));
         effectiveEfficiencyPercent = (int) Math.round(selectedEBase * 100.0);
         operatingZone = MegaGasTurbineRules.operatingZone(targetOutput, selectedC1);
 
@@ -618,6 +627,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
     private RotorSummary scanRotors() {
         int installedCount = 0;
         double baseC1Sum = 0.0;
+        double maxSpeedC1Sum = 0.0;
         double efficiencySum = 0.0;
         double speedRatioSum = 0.0;
         Material uniformMaterial = null;
@@ -638,6 +648,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
             int rotorEfficiency = Math.max(0, behaviour.getRotorEfficiency(stack));
 
             baseC1Sum += MegaGasTurbineRules.holderSoftCapContribution(holderTier, currentSpeed, maxSpeed, rotorPower);
+            maxSpeedC1Sum += MegaGasTurbineRules.holderSoftCapContribution(holderTier, maxSpeed, maxSpeed, rotorPower);
             efficiencySum += rotorEfficiency / 100.0;
             if (maxSpeed > 0) {
                 speedRatioSum += Math.min(1.0, Math.max(0.0, (double) currentSpeed / (double) maxSpeed));
@@ -659,7 +670,7 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
                 && uniformMaterial != null;
         double avgEff = installedCount > 0 ? efficiencySum / installedCount : 0.0;
         double avgSpeed = installedCount > 0 ? speedRatioSum / installedCount : 0.0;
-        return new RotorSummary(installedCount, baseC1Sum, avgEff, avgSpeed, fullBalance);
+        return new RotorSummary(installedCount, baseC1Sum, maxSpeedC1Sum, avgEff, avgSpeed, fullBalance);
     }
 
     private Fluid selectFuel(Map<Fluid, Long> storedFluids, Map<Fluid, Double> fuelMap) {
@@ -873,6 +884,8 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
                 FormattingUtil.formatNumbers(currentC1),
                 FormattingUtil.formatNumbers(currentC2),
                 zoneEff));
+        textList.add(Component.translatable("superflatcore.multiblock.mega_gas_turbine.hard_cap",
+                FormattingUtil.formatNumbers(currentHardCap)));
         BoostTier boost = BoostTier.values()[Math.max(0, Math.min(BoostTier.values().length - 1, activeBoostTierOrdinal))];
         textList.add(Component.translatable("superflatcore.multiblock.mega_gas_turbine.boost_mode",
                 Component.translatable("superflatcore.multiblock.mega_gas_turbine.boost." + boost.name().toLowerCase()))
@@ -905,8 +918,8 @@ public class MegaGasTurbineMachine extends WorkableElectricMultiblockMachine {
         getDefinition().getAdditionalDisplay().accept(this, textList);
     }
 
-    private record RotorSummary(int installedCount, double baseC1Sum, double avgEfficiencyRatio,
-                                double avgSpeedRatio, boolean fullBalance) {}
+    private record RotorSummary(int installedCount, double baseC1Sum, double maxSpeedC1Sum,
+                                double avgEfficiencyRatio, double avgSpeedRatio, boolean fullBalance) {}
 
     private record FluidTransferStep(IRecipeHandler<FluidIngredient> handler, FluidStack stack) {}
 

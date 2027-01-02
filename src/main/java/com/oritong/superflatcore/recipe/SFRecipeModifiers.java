@@ -15,8 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 public final class SFRecipeModifiers {
+    public static final double MIN_COIL_EUT_MULTIPLIER =
+            com.oritong.superflatcore.machine.ThermalMachinesRules.MIN_COIL_EUT_MULTIPLIER;
     public static final RecipeModifier MULTIPLERECIPE = new MultipleRecipeMarkerModifier();
     public static final RecipeModifier PROPORTIONAL_INPUT = new ProportionalInputModifier();
+    /** Safe heating-coil EU/t discount floored at 0.2x for high-tier coils. */
+    public static final RecipeModifier COIL_EUT_DISCOUNT = new SafeCoilEutDiscountModifier();
     /**
      * Gives the deep chemical distortion machine four parallel recipes for every
      * complete 100 K its coil is above the recipe temperature.
@@ -26,6 +30,10 @@ public final class SFRecipeModifiers {
             new MachineSoulActivityModifier(MachineSoulActivityRules.UNBOUNDED);
 
     private SFRecipeModifiers() {}
+
+    public static double safeCoilEutMultiplier(int coilTier) {
+        return com.oritong.superflatcore.machine.ThermalMachinesRules.safeCoilEutMultiplier(coilTier);
+    }
 
     public static RecipeModifier machineSoulActivityWithMaxTicks(long maxTicks) {
         return maxTicks <= 0L ? MACHINE_SOUL_ACTIVITY : new MachineSoulActivityModifier(maxTicks);
@@ -134,6 +142,23 @@ public final class SFRecipeModifiers {
         @Override
         public String toString() {
             return "SFRecipeModifiers.COIL_TEMPERATURE_PARALLEL";
+        }
+    }
+
+    private static final class SafeCoilEutDiscountModifier implements RecipeModifier {
+        @Override
+        public ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe) {
+            if (!(machine instanceof CoilWorkableElectricMultiblockMachine coilMachine)) {
+                return ModifierFunction.IDENTITY;
+            }
+            return ModifierFunction.builder()
+                    .eutMultiplier(safeCoilEutMultiplier(coilMachine.getCoilTier()))
+                    .build();
+        }
+
+        @Override
+        public String toString() {
+            return "SFRecipeModifiers.COIL_EUT_DISCOUNT";
         }
     }
 

@@ -75,6 +75,7 @@
     "LatexProcessingUnitTileMixin",
     "SlaughterFactoryTileMixin",
     "RecipeLogicMixin",
+    "TiabGtCostMixin",
     "OccultismOtherstoneTradeMixin",
     "OccultismDimensionalMineshaftMixin",
     "SpringItemBounceMixin",

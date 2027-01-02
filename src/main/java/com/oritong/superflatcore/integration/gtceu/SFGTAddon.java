@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.hepdd.gtmthings.data.CustomItems;
 import com.hepdd.gtmthings.data.WirelessMachines;
 import com.oritong.superflatcore.SuperFlatCore;
+import com.oritong.superflatcore.recipe.SFRecipeTypes;
 import com.oritong.superflatcore.registry.SFMachines;
 import com.oritong.superflatcore.registry.SFRegistrate;
 import com.oritong.superflatcore.registry.WindRotorPrefix;
@@ -90,6 +91,17 @@ public class SFGTAddon implements IGTAddon {
         addRotorHatchRecipe(provider);
         addLiquidHydrogenRecipe(provider);
         addCetaneDieselFuelRecipe(provider);
+        addLargeVoidMinerRandomRecipe(provider);
+    }
+
+    private static void addLargeVoidMinerRandomRecipe(Consumer<FinishedRecipe> provider) {
+        SFRecipeTypes.LARGE_VOID_MINER_RANDOM_RECIPES.recipeBuilder(SuperFlatCore.id("standard_ore_pool"))
+                .inputFluids(DrillingFluid.getFluid(500))
+                .inputFluids(DistilledWater.getFluid(1000))
+                .addData("random_ore_pool", true)
+                .duration(100)
+                .EUt(VA[IV])
+                .save(provider);
     }
 
     private static void addCetaneDieselFuelRecipe(Consumer<FinishedRecipe> provider) {

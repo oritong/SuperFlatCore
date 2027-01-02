@@ -54,19 +54,34 @@ public final class MegaGasTurbineRulesTest {
 
         double uvBaseSum = 24.0 * MegaGasTurbineRules.holderSoftCapContribution(8, 10000, 10000, 100);
         assertClose(9_437_184.0, uvBaseSum * BoostTier.DINITROGEN_TETROXIDE.softCapMultiplier(), 1e-6, "24 UV N2O4 C1");
+
+        double ivTungstenSteelC1 = 24.0 * MegaGasTurbineRules.holderSoftCapContribution(5, 7000, 7000, 160)
+                * BoostTier.DINITROGEN_TETROXIDE.softCapMultiplier();
+        assertEquals(5_662_310L, (long) Math.floor(MegaGasTurbineRules.hardCapOutputEUt(ivTungstenSteelC1, ivTungstenSteelC1)),
+                "24 IV TungstenSteel + N2O4 hard cap");
+        double luvHsseC1 = 24.0 * MegaGasTurbineRules.holderSoftCapContribution(6, 8000, 8000, 280)
+                * BoostTier.DINITROGEN_TETROXIDE.softCapMultiplier();
+        assertEquals(19_818_086L, (long) Math.floor(MegaGasTurbineRules.hardCapOutputEUt(luvHsseC1, luvHsseC1)),
+                "24 LuV HSS-E + N2O4 hard cap");
+        assertTrue(MegaGasTurbineRules.hardCapOutputEUt(0.0, ivTungstenSteelC1) > 0.0,
+                "cold-start hard cap floor must stay positive");
+        assertClose(3.0 * 0.01 * ivTungstenSteelC1, MegaGasTurbineRules.hardCapOutputEUt(0.0, ivTungstenSteelC1),
+                1e-6, "cold-start hard cap floor exact value");
     }
 
     private static void testPiecewiseFuelFormulaAndInverse() {
         double c1 = 196_608.0;
         double eBase = 1.45 * 1.15;
 
-        // Zone 1, boundary C1, Zone 2, boundary C2, Zone 3.
-        double[] outputs = {1.0, 50_000.0, c1, c1 + 50_000.0, 2.0 * c1, 2.0 * c1 + 123_456.0, 1_500_000.0};
+        // Zone 1, boundary C1, Zone 2, boundary C2, Zone 3 up to hard cap 3*C1.
+        double[] outputs = {1.0, 50_000.0, c1, c1 + 50_000.0, 2.0 * c1, 2.0 * c1 + 123_456.0, 3.0 * c1};
         for (double p : outputs) {
             double raw = MegaGasTurbineRules.rawFuelEuForOutput(p, c1, eBase);
             double back = MegaGasTurbineRules.outputEUtFromRawFuelEu(raw, c1, eBase);
             assertClose(p, back, 1e-6, "round-trip for P=" + p);
         }
+        assertClose(3.0 * c1, MegaGasTurbineRules.outputEUtFromRawFuelEu(1.0e12, c1, eBase),
+                1e-6, "huge raw fuel clamps strictly at 3*C1");
 
         // Exact piecewise efficiency verification with eBase=1.0.
         assertClose(100.0, MegaGasTurbineRules.rawFuelEuForOutput(100.0, 100.0, 1.0), 1e-6, "zone 1 raw");
@@ -206,6 +221,7 @@ public final class MegaGasTurbineRulesTest {
                 "block.superflatcore.mega_gas_turbine",
                 "superflatcore.multiblock.mega_gas_turbine.output",
                 "superflatcore.multiblock.mega_gas_turbine.soft_caps",
+                "superflatcore.multiblock.mega_gas_turbine.hard_cap",
                 "superflatcore.multiblock.mega_gas_turbine.boost_mode",
                 "superflatcore.multiblock.mega_gas_turbine.boost.normal",
                 "superflatcore.multiblock.mega_gas_turbine.boost.liquid_oxygen",
@@ -268,8 +284,12 @@ public final class MegaGasTurbineRulesTest {
                 "SFMegaGasTurbineMachines must not add unsolicited item tooltips");
         assertTrue(machineSrc.contains("if (part instanceof IRotorHolderMachine)"),
                 "MegaGasTurbineMachine must suppress rotor obstruction tooltips on controller");
-        assertTrue(registrySrc.contains(".setMaxGlobalLimited(16, 1)"),
-                "SFMegaGasTurbineMachines must allow up to 16 dynamo/substation/laser output hatches");
+        assertTrue(!registrySrc.contains("OUTPUT_LASER"),
+                "SFMegaGasTurbineMachines must not allow laser output hatches");
+        assertTrue(registrySrc.contains("PartAbility.OUTPUT_ENERGY")
+                        && registrySrc.contains("PartAbility.SUBSTATION_OUTPUT_ENERGY")
+                        && registrySrc.contains(".setMaxGlobalLimited(16, 1)"),
+                "SFMegaGasTurbineMachines must allow up to 16 dynamo/substation output hatches");
     }
 
     private static void assertEquals(long expected, long actual, String message) {

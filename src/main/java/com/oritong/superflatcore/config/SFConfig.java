@@ -51,6 +51,40 @@ public final class SFConfig {
             .translation("superflatcore.config.eaepExtendedPatternProviderPageMultiplier")
             .defineInRange("eaepExtendedPatternProviderPageMultiplier", 2, 1, 64);
 
+    public static final ForgeConfigSpec.BooleanValue TIAB_GT_COST_SCALING_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue TIAB_GT_REJECT_NOT_WORKING;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_ULV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_LV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_MV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_HV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_EV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_IV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_LUV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_ZPM;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_UV;
+    public static final ForgeConfigSpec.DoubleValue TIAB_GT_MULT_ABOVE_UV;
+
+    static {
+        BUILDER.push("tiabGtCostScaling");
+        TIAB_GT_COST_SCALING_ENABLED = BUILDER
+                .comment("Enable tier-based TIAB stored-time cost scaling on GT electric machines.")
+                .define("enabled", true);
+        TIAB_GT_REJECT_NOT_WORKING = BUILDER
+                .comment("Reject TIAB acceleration without consuming time when a GT electric machine is unformed, paused, idle, or waiting.")
+                .define("rejectWhenNotWorking", true);
+        TIAB_GT_MULT_ULV = BUILDER.defineInRange("multULV", 1.0, 0.1, 1000.0);
+        TIAB_GT_MULT_LV = BUILDER.defineInRange("multLV", 1.0, 0.1, 1000.0);
+        TIAB_GT_MULT_MV = BUILDER.defineInRange("multMV", 1.0, 0.1, 1000.0);
+        TIAB_GT_MULT_HV = BUILDER.defineInRange("multHV", 1.5, 0.1, 1000.0);
+        TIAB_GT_MULT_EV = BUILDER.defineInRange("multEV", 2.0, 0.1, 1000.0);
+        TIAB_GT_MULT_IV = BUILDER.defineInRange("multIV", 3.0, 0.1, 1000.0);
+        TIAB_GT_MULT_LUV = BUILDER.defineInRange("multLuV", 5.0, 0.1, 1000.0);
+        TIAB_GT_MULT_ZPM = BUILDER.defineInRange("multZPM", 8.0, 0.1, 1000.0);
+        TIAB_GT_MULT_UV = BUILDER.defineInRange("multUV", 12.0, 0.1, 1000.0);
+        TIAB_GT_MULT_ABOVE_UV = BUILDER.defineInRange("multAboveUV", 16.0, 0.1, 1000.0);
+        BUILDER.pop();
+    }
+
     private static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private SFConfig() {}

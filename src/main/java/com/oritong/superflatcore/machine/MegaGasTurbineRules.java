@@ -14,6 +14,8 @@ public final class MegaGasTurbineRules {
     public static final double FULL_BALANCE_WEAR_MULTIPLIER = 0.50;
 
     public static final double SOFT_CAP_2_FACTOR = 2.0;
+    public static final double HARD_CAP_FACTOR = 3.0;
+    public static final double COLD_START_C1_FLOOR_RATIO = 0.01;
     public static final double ZONE_2_EFFICIENCY = 0.75;
     public static final double ZONE_3_EFFICIENCY = 0.50;
 
@@ -132,7 +134,13 @@ public final class MegaGasTurbineRules {
         return (c1 + c1 / ZONE_2_EFFICIENCY + (outputEUt - c2) / ZONE_3_EFFICIENCY) / eBase;
     }
 
-    /** Exact inverse of {@link #rawFuelEuForOutput(double, double, double)}. */
+    /** Hard output cap at {@code 3.0 * C1}, with a small cold-start floor based on full-speed C1. */
+    public static double hardCapOutputEUt(double c1, double fullSpeedC1) {
+        double effectiveC1 = Math.max(Math.max(0.0, c1), Math.max(0.0, fullSpeedC1) * COLD_START_C1_FLOOR_RATIO);
+        return HARD_CAP_FACTOR * effectiveC1;
+    }
+
+    /** Exact inverse of {@link #rawFuelEuForOutput(double, double, double)}, clamped at {@code 3.0 * C1}. */
     public static double outputEUtFromRawFuelEu(double rawFuelEu, double c1, double eBase) {
         if (rawFuelEu <= 0.0 || eBase <= 0.0) {
             return 0.0;
@@ -148,7 +156,7 @@ public final class MegaGasTurbineRules {
         if (effEu <= zone2Cap) {
             return c1 + (effEu - c1) * ZONE_2_EFFICIENCY;
         }
-        return SOFT_CAP_2_FACTOR * c1 + (effEu - zone2Cap) * ZONE_3_EFFICIENCY;
+        return Math.min(HARD_CAP_FACTOR * c1, SOFT_CAP_2_FACTOR * c1 + (effEu - zone2Cap) * ZONE_3_EFFICIENCY);
     }
 
     public static int operatingZone(long outputEUt, double c1) {

@@ -10,7 +10,9 @@ import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.oritong.superflatcore.machine.LargeVoidMinerMachine;
+import com.oritong.superflatcore.recipe.SFRecipeTypes;
 
 import static com.gregtechceu.gtceu.api.pattern.Predicates.abilities;
 import static com.gregtechceu.gtceu.api.pattern.Predicates.blocks;
@@ -19,11 +21,17 @@ import static com.gregtechceu.gtceu.api.pattern.Predicates.frames;
 
 public final class SFVoidMachines {
     public static final MachineDefinition LARGE_VOID_MINER = SFRegistrate.REGISTRATE
-            .multiblock("large_void_miner", WorkableElectricMultiblockMachine::new)
+            .multiblock("large_void_miner", LargeVoidMinerMachine::new)
             .langValue("\u5927\u578b\u865a\u7a7a\u91c7\u77ff\u673a")
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
-            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .recipeTypes(SFRecipeTypes.LARGE_VOID_MINER_RANDOM_RECIPES, SFRecipeTypes.LARGE_VOID_MINER_TARGETED_RECIPES)
+            .recipeModifiers(
+                    GTRecipeModifiers.PARALLEL_HATCH,
+                    GTRecipeModifiers.OC_NON_PERFECT_SUBTICK,
+                    GTRecipeModifiers.BATCH_MODE,
+                    LargeVoidMinerMachine::randomPoolModifier)
+            .alwaysTryModifyRecipe(true)
             .appearanceBlock(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
             .pattern(definition -> FactoryBlockPattern.start()
                     .aisle("AAAAAAAAAAA", "AEEEEEEEEEA", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ")
@@ -39,12 +47,13 @@ public final class SFVoidMachines {
                     .aisle("AAABBBBBAAA", "A  BBBBB  A", "   BBCBB   ", "   DEEED   ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ")
                     .where('A', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get()))
                     .where('B', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
-                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.OUTPUT_ENERGY,
+                            .or(abilities(PartAbility.INPUT_ENERGY,
                                     PartAbility.IMPORT_ITEMS, PartAbility.EXPORT_ITEMS,
                                     PartAbility.IMPORT_FLUIDS, PartAbility.EXPORT_FLUIDS,
                                     PartAbility.IMPORT_FLUIDS_1X, PartAbility.EXPORT_FLUIDS_1X,
                                     PartAbility.IMPORT_FLUIDS_4X, PartAbility.EXPORT_FLUIDS_4X,
                                     PartAbility.IMPORT_FLUIDS_9X, PartAbility.EXPORT_FLUIDS_9X))
+                            .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
                             .or(abilities(PartAbility.PARALLEL_HATCH).setMaxGlobalLimited(1))
                             .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1)))
                     .where('C', controller(blocks(definition.get())))

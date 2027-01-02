@@ -95,6 +95,34 @@ public final class SFRecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_GAS_COLLECTOR, ProgressTexture.FillDirection.LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.BOILER);
 
+    public static final GTRecipeType LARGE_VOID_MINER_RANDOM_RECIPES = register(
+                    "large_void_miner_random", GTRecipeTypes.MULTIBLOCK)
+            .setEUIO(IO.IN)
+            .setMaxIOSize(1, 16, 2, 0)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, ProgressTexture.FillDirection.LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.MINER)
+            .addDataInfo(data -> Component.translatable(
+                    "recipe.superflatcore.large_void_miner.random_pool_info").getString())
+            .setUiBuilder(SFRecipeTypes::addVoidMinerPoolPreviewWidget);
+
+    public static final GTRecipeType LARGE_VOID_MINER_TARGETED_RECIPES = register(
+                    "large_void_miner_targeted", GTRecipeTypes.MULTIBLOCK)
+            .setEUIO(IO.IN)
+            .setMaxIOSize(4, 16, 2, 0)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, ProgressTexture.FillDirection.LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.MINER)
+            .addDataInfo(data -> {
+                if (!data.contains(com.oritong.superflatcore.machine.LargeVoidMinerRules.DRILL_CONSUME_CHANCE_KEY)) {
+                    return "";
+                }
+                double chance = com.oritong.superflatcore.machine.LargeVoidMinerMachine.readDrillConsumeChance(data);
+                if (chance <= 0.0) {
+                    return Component.translatable("recipe.superflatcore.large_void_miner.drill_no_consume").getString();
+                }
+                String percent = String.format(java.util.Locale.ROOT, "%.2f", chance * 100.0);
+                return Component.translatable("recipe.superflatcore.large_void_miner.drill_chance", percent).getString();
+            });
+
     private SFRecipeTypes() {}
 
     private static GTRecipeType registerManaInfusionType() {
@@ -143,6 +171,20 @@ public final class SFRecipeTypes {
         group.addWidget(new SlotWidget(handler, 0, x, y)
                 .setBackgroundTexture(GuiTextures.SLOT)
                 .setIngredientIO(IngredientIO.CATALYST)
+                .setCanTakeItems(false)
+                .setCanPutItems(false)
+                .setDrawHoverTips(true));
+    }
+
+    private static void addVoidMinerPoolPreviewWidget(GTRecipe recipe, WidgetGroup group) {
+        List<ItemStack> previews = com.oritong.superflatcore.machine.LargeVoidMinerPoolConfig.get().getPreviewStacks();
+        if (previews.isEmpty()) {
+            return;
+        }
+        CycleItemStackHandler handler = new CycleItemStackHandler(List.of(previews));
+        group.addWidget(new SlotWidget(handler, 0, 108, 22)
+                .setBackgroundTexture(GuiTextures.SLOT)
+                .setIngredientIO(IngredientIO.OUTPUT)
                 .setCanTakeItems(false)
                 .setCanPutItems(false)
                 .setDrawHoverTips(true));
