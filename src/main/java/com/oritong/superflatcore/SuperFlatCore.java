@@ -20,6 +20,7 @@ import com.oritong.superflatcore.registry.SFMobEffects;
 import com.oritong.superflatcore.registry.SFPreciseAssemblyMachines;
 import com.oritong.superflatcore.registry.SFRareEarthMachines;
 import com.oritong.superflatcore.registry.SFRocketEngineMachines;
+import com.oritong.superflatcore.registry.SFMegaGasTurbineMachines;
 import com.oritong.superflatcore.registry.SFGiantFusionReactorMachines;
 import com.oritong.superflatcore.registry.SFRegistrate;
 import com.oritong.superflatcore.registry.SFToolMachines;
@@ -94,6 +95,8 @@ public class SuperFlatCore {
         modBus.addListener(SFRocketEngineMachines::addCreativeTabItems);
         modBus.addGenericListener(MachineDefinition.class, SFMachines::registerMachines);
         modBus.addListener(SFMachines::addCreativeTabItems);
+        modBus.addGenericListener(MachineDefinition.class, SFMegaGasTurbineMachines::registerMachines);
+        modBus.addListener(SFMegaGasTurbineMachines::addCreativeTabItems);
         modBus.addGenericListener(MachineDefinition.class, SFOrbitalMachines::registerMachines);
         modBus.addListener(SFOrbitalMachines::addCreativeTabItems);
         modBus.addGenericListener(GTRecipeType.class, SFGlimmerRecipeTypes::registerRecipeTypes);
