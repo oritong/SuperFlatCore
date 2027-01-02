@@ -1,5 +1,7 @@
 package com.oritong.superflatcore.machine;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oritong.superflatcore.machine.LargeVoidMinerRules.WeightedOre;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ public final class LargeVoidMinerRulesTest {
         testDefaultOrePool();
         testWeightedRollConservationAndScaling();
         testDrillChanceParsing();
+        testLocalization(projectDir);
         testSourceGuards(projectDir);
         System.out.println("LargeVoidMinerRulesTest passed.");
     }
@@ -71,6 +74,31 @@ public final class LargeVoidMinerRulesTest {
         assertClose(0.0, LargeVoidMinerRules.parseDrillConsumeChanceString("invalid"), 1e-9, "invalid string");
         assertEquals(1, LargeVoidMinerRules.normalizeRecipeTypeIndex(-1, 2), "negative wrap");
         assertEquals(0, LargeVoidMinerRules.normalizeRecipeTypeIndex(2, 2), "positive wrap");
+    }
+
+    private static void testLocalization(Path projectDir) throws IOException {
+        Path res = projectDir.resolve("src/main/resources");
+        List<String> langKeys = List.of(
+                "block.superflatcore.large_void_miner",
+                "superflatcore.large_void_miner_random",
+                "gtceu.large_void_miner_random",
+                "superflatcore.large_void_miner_targeted",
+                "gtceu.large_void_miner_targeted",
+                "recipe.superflatcore.large_void_miner.random_pool_info",
+                "recipe.superflatcore.large_void_miner.drill_chance",
+                "recipe.superflatcore.large_void_miner.drill_no_consume",
+                "superflatcore.multiblock.large_void_miner.no_drill",
+                "superflatcore.multiblock.large_void_miner.pool_status",
+                "superflatcore.multiblock.large_void_miner.drill_chance"
+        );
+        for (String langFile : List.of("assets/superflatcore/lang/zh_cn.json", "assets/superflatcore/lang/en_us.json")) {
+            JsonObject lang = JsonParser.parseString(
+                    Files.readString(res.resolve(langFile), StandardCharsets.UTF_8)).getAsJsonObject();
+            for (String key : langKeys) {
+                assertTrue(lang.has(key) && !lang.get(key).getAsString().isBlank(),
+                        "missing lang key " + key + " in " + langFile);
+            }
+        }
     }
 
     private static void testSourceGuards(Path projectDir) throws IOException {

@@ -484,11 +484,5 @@
   "recipe.superflatcore.large_void_miner.drill_no_consume": "Drill Not Consumed (non-locking)",
   "superflatcore.multiblock.large_void_miner.no_drill": "Missing required drill",
   "superflatcore.multiblock.large_void_miner.pool_status": "Ore Pool: %s standard ores, %s per run",
-  "superflatcore.multiblock.large_void_miner.drill_chance": "Drill Consume Chance: %s%% / cycle",
-  "block.superflatcore.blaze_blast_furnace": "Blaze Blast Furnace",
-  "block.superflatcore.blaze_blast_smelter": "Blaze Blast Smelter",
-  "block.superflatcore.cold_ice_freezer": "Cold Ice Freezer",
-  "superflatcore.multiblock.blaze_blast.heat_capacity": "Heat Capacity: %sK",
-  "superflatcore.multiblock.blaze_blast.missing_blaze": "Missing Blaze fluid",
-  "superflatcore.multiblock.cold_ice_freezer.missing_ice": "Missing Liquid Ice"
+  "superflatcore.multiblock.large_void_miner.drill_chance": "Drill Consume Chance: %s%% / cycle"
 }

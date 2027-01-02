@@ -1,9 +1,13 @@
 package com.oritong.superflatcore.integration.tiab;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /** Verifies TIAB GT machine tier-cost scaling rules and mixin registration. */
 public final class TiabGtCostRulesTest {
@@ -42,6 +46,21 @@ public final class TiabGtCostRulesTest {
                 projectDir.resolve("src/main/resources/superflatcore.mixins.json"), StandardCharsets.UTF_8);
         assertTrue(mixinsJson.contains("\"TiabGtCostMixin\""),
                 "superflatcore.mixins.json must register TiabGtCostMixin");
+
+        Path res = projectDir.resolve("src/main/resources");
+        List<String> langKeys = List.of(
+                "message.superflatcore.tiab.machine_not_formed",
+                "message.superflatcore.tiab.machine_not_working",
+                "message.superflatcore.tiab.insufficient_time"
+        );
+        for (String langFile : List.of("assets/superflatcore/lang/zh_cn.json", "assets/superflatcore/lang/en_us.json")) {
+            JsonObject lang = JsonParser.parseString(
+                    Files.readString(res.resolve(langFile), StandardCharsets.UTF_8)).getAsJsonObject();
+            for (String key : langKeys) {
+                assertTrue(lang.has(key) && !lang.get(key).getAsString().isBlank(),
+                        "missing lang key " + key + " in " + langFile);
+            }
+        }
         System.out.println("TiabGtCostRulesTest passed.");
     }
 

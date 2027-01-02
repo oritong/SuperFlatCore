@@ -15,8 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 public final class SFRecipeModifiers {
-    public static final double MIN_COIL_EUT_MULTIPLIER =
-            com.oritong.superflatcore.machine.ThermalMachinesRules.MIN_COIL_EUT_MULTIPLIER;
+    public static final double MIN_COIL_EUT_MULTIPLIER = CoilDiscountRules.MIN_COIL_EUT_MULTIPLIER;
     public static final RecipeModifier MULTIPLERECIPE = new MultipleRecipeMarkerModifier();
     public static final RecipeModifier PROPORTIONAL_INPUT = new ProportionalInputModifier();
     /** Safe heating-coil EU/t discount floored at 0.2x for high-tier coils. */
@@ -32,7 +31,7 @@ public final class SFRecipeModifiers {
     private SFRecipeModifiers() {}
 
     public static double safeCoilEutMultiplier(int coilTier) {
-        return com.oritong.superflatcore.machine.ThermalMachinesRules.safeCoilEutMultiplier(coilTier);
+        return CoilDiscountRules.safeCoilEutMultiplier(coilTier);
     }
 
     public static RecipeModifier machineSoulActivityWithMaxTicks(long maxTicks) {

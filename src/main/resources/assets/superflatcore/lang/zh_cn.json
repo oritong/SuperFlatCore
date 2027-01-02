@@ -484,11 +484,5 @@
   "recipe.superflatcore.large_void_miner.drill_no_consume": "钻头不消耗（不锁并行）",
   "superflatcore.multiblock.large_void_miner.no_drill": "缺少配方所需的钻头",
   "superflatcore.multiblock.large_void_miner.pool_status": "矿池：%s 种标准矿石，每轮产出 %s 个",
-  "superflatcore.multiblock.large_void_miner.drill_chance": "当前钻头消耗概率：%s%% / 轮",
-  "block.superflatcore.blaze_blast_furnace": "炽炎高炉",
-  "block.superflatcore.blaze_blast_smelter": "炽炎熔铸炉",
-  "block.superflatcore.cold_ice_freezer": "凛冰冷冻机",
-  "superflatcore.multiblock.blaze_blast.heat_capacity": "热容：%sK",
-  "superflatcore.multiblock.blaze_blast.missing_blaze": "缺少液态烈焰",
-  "superflatcore.multiblock.cold_ice_freezer.missing_ice": "缺少液态冰"
+  "superflatcore.multiblock.large_void_miner.drill_chance": "当前钻头消耗概率：%s%% / 轮"
 }
