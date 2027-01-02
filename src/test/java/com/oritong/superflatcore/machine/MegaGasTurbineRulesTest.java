@@ -268,6 +268,8 @@ public final class MegaGasTurbineRulesTest {
                 "SFMegaGasTurbineMachines must not add unsolicited item tooltips");
         assertTrue(machineSrc.contains("if (part instanceof IRotorHolderMachine)"),
                 "MegaGasTurbineMachine must suppress rotor obstruction tooltips on controller");
+        assertTrue(registrySrc.contains(".setMaxGlobalLimited(16, 1)"),
+                "SFMegaGasTurbineMachines must allow up to 16 dynamo/substation/laser output hatches");
     }
 
     private static void assertEquals(long expected, long actual, String message) {

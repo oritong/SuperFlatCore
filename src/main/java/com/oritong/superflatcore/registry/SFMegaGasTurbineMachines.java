@@ -94,7 +94,7 @@ public final class SFMegaGasTurbineMachines {
         TraceabilityPredicate energyOutput = abilities(
                 PartAbility.OUTPUT_ENERGY,
                 PartAbility.SUBSTATION_OUTPUT_ENERGY,
-                PartAbility.OUTPUT_LASER).setMaxGlobalLimited(4, 1);
+                PartAbility.OUTPUT_LASER).setMaxGlobalLimited(16, 1);
         AbilityPredicateMetadata.record(energyOutput, new PartAbility[]{
                 PartAbility.OUTPUT_ENERGY,
                 PartAbility.SUBSTATION_OUTPUT_ENERGY,
