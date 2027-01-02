@@ -14,6 +14,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Verifies Mega Gas Turbine math rules, RLE pattern data, assets, localization, version, and source guards. */
 public final class MegaGasTurbineRulesTest {
@@ -236,9 +238,14 @@ public final class MegaGasTurbineRulesTest {
         String buildGradle = Files.readString(projectDir.resolve("build.gradle"), StandardCharsets.UTF_8);
         String modsToml = Files.readString(res.resolve("META-INF/mods.toml"), StandardCharsets.UTF_8);
         String readme = Files.readString(projectDir.resolve("README.md"), StandardCharsets.UTF_8);
-        assertTrue(buildGradle.contains("version = '1.6.3'"), "build.gradle must declare version 1.6.3");
-        assertTrue(modsToml.contains("version=\"1.6.3\""), "mods.toml must declare version 1.6.3");
-        assertTrue(readme.contains("Current version: `1.6.3`"), "README.md must declare version 1.6.3");
+        Matcher versionMatcher = Pattern.compile("(?m)^version\\s*=\\s*'([^']+)'").matcher(buildGradle);
+        assertTrue(versionMatcher.find(), "build.gradle must declare a version");
+        String version = versionMatcher.group(1);
+        assertTrue(!version.isBlank(), "build.gradle version must not be blank");
+        assertTrue(modsToml.contains("version=\"" + version + "\""),
+                "mods.toml must declare matching version " + version);
+        assertTrue(readme.contains("Current version: `" + version + "`"),
+                "README.md must declare matching version " + version);
     }
 
     private static void testSourceGuards(Path projectDir) throws IOException {

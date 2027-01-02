@@ -163,6 +163,7 @@
     "client.ModelDataManagerMixin",
     "client.ClientHandshakePacketListenerMixin",
     "client.GTModelUtilsMixin",
+    "client.UnbakedMachineModelMixin",
     "client.ExtendedAEPlusJeiRuntimeProxyMixin",
     "client.Ea2JeiStockOverlayMixin",
     "client.Ea2EmiStockOverlayMixin",

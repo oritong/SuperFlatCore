@@ -33,6 +33,7 @@ public final class SFClientRegistration {
     @SubscribeEvent
     public static void onModConstruction(FMLConstructModEvent event) {
         DynamicRenderManager.register(SuperFlatCore.id("wind_generator"), WindGeneratorDynamicRender.TYPE);
+        DynamicRenderManager.register(SuperFlatCore.id("digester_fluid"), DigesterFluidDynamicRender.TYPE);
         MinecraftForge.EVENT_BUS.register(BlackHoleClient.class);
     }
 
